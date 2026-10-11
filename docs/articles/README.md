@@ -23,5 +23,6 @@ rule changes, a before/after sample, and a CHANGELOG entry. Skill: `skills/inges
 ## Index
 | Date | Article | Effect |
 |---|---|---|
+| 2026-10-11 | @beamnxw — "Motion Engineering with Opus 5.5: Build Launch Videos You Can Sell" | `reference`, staged BRIEF, copy fit, 4-field corrections, `--range` preview, cue table + onset compensation, scene boundaries, cursor press (`2026-10-11-beamnxw-motion-engineering.md`) |
 | 2026-10-11 | Opus motion stack (X thread of animation repos) | springs, beat grid, design tokens, checkpoint critique, `K.morphCard`, harness rules (`2026-10-11-opus-motion-stack.md`) |
 | 2026-10-11 | Florence — "Opus 5.5 Motion Lab: Make Claude Animate Like a Studio" | motion-piece job, numeric prompt, render contract, critique loop, 1-frame SFX sync, banned moves (`2026-10-11-florence-motion-lab.md`) |

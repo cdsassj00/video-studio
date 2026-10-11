@@ -1,0 +1,350 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- export-demo: a 12 s launch shot built from BRIEF.md (staged review). 1:1, 30 fps, 360 frames, global inclusive frames.
+     Event: start state -> cursor to the action -> press (f195) -> result reveal (f210) -> readable hold. Every value is
+     a pure function of t (core/rules/render-contract.md). Copy is wrapped with CopyFit (the same function the
+     longest-copy check uses). -->
+<style>html,body{margin:0;background:#0E1116}canvas{display:block;max-width:100vw;max-height:100vh}</style>
+<script>/*<timing.js>*/
+/* timing.js — video-studio shared timing (one source for narrated canvas styles AND motion pieces).
+   Closed-form damped spring + presets, spring easings, BPM beat grid. Every function is pure in its inputs:
+   no Date.now, no timers, no integration, so window.seek(t) / window.renderAt(t) stay exact.
+   Episodes: staged before motion.js (MS.spring, MS.SPRINGS, E.spring*, MS.beat, 'b12' time specs).
+   Pieces:   inlined by `python -m studio piece sync` between the <timing.js> markers (Motion.* keeps its own aliases).
+   Rule: core/rules/motion-numbers.md, core/rules/beat-grid.md. */
+(function (G) {
+  'use strict';
+  // x(t) = 1 - e^{-ζωt} (cos ωd t + (ζω/ωd) sin ωd t),  ω = 2πf, ωd = ω√(1-ζ²)   (step response, 0 -> 1)
+  function spring(t, zeta = 0.78, f = 2.5) {
+    if (t <= 0) return 0;
+    const w = 2 * Math.PI * f;
+    if (zeta >= 1) return 1 - Math.exp(-w * t) * (1 + w * t);
+    const wd = w * Math.sqrt(1 - zeta * zeta);
+    return 1 - Math.exp(-zeta * w * t) * (Math.cos(wd * t) + (zeta * w / wd) * Math.sin(wd * t));
+  }
+  // peak overshoot of an underdamped spring: e^{-πζ/√(1-ζ²)}   (ζ 0.78 -> 2.0%)
+  const overshoot = (zeta) => (zeta >= 1 ? 0 : Math.exp(-Math.PI * zeta / Math.sqrt(1 - zeta * zeta)));
+  // time until the envelope stays within `tol` of 1 (default 0.1%)
+  const settle = (zeta, f, tol = 0.001) => (zeta >= 1 ? 9.2 / (2 * Math.PI * f) : Math.log(1 / (tol * Math.sqrt(1 - zeta * zeta))) / (zeta * 2 * Math.PI * f));
+  // Presets: UI moves overshoot ~2% (ζ 0.78); bouncy is for playful pops only (~20%).
+  const SPRINGS = {
+    snappy: { zeta: 0.78, f: 3.2 },   // ~2% overshoot, settles to 0.1% in ~0.47 s — buttons, cards, chips
+    gentle: { zeta: 0.78, f: 1.6 },   // ~2% overshoot, settles in ~0.94 s — panels, camera moves, big layout changes
+    bouncy: { zeta: 0.45, f: 2.4 },   // ~20% overshoot — mascots, stickers; never on text that must be read
+  };
+  const preset = (p) => (typeof p === 'string' ? SPRINGS[p] || SPRINGS.snappy : p || SPRINGS.snappy);
+  // Spring as an easing over p in [0,1]: the preset's settle time is stretched to the given duration.
+  // Ends exactly at 1 for p >= 1 (the envelope is already < 0.1% there, so no visible jump).
+  function springEase(p = 'snappy') {
+    const s = preset(p), T = settle(s.zeta, s.f);
+    return (x) => (x <= 0 ? 0 : x >= 1 ? 1 : spring(x * T, s.zeta, s.f));
+  }
+  // Spring in seconds since `t0` with a preset: value 0 -> 1 (overshoots per preset).
+  const springAt = (t, t0, p = 'snappy') => { const s = preset(p); return spring(t - t0, s.zeta, s.f); };
+
+  // ---- beat grid: beat n at offset + n * 60 / BPM, computed per beat, never accumulated ----
+  const beatTime = (n, bpm, offset = 0) => offset + n * 60 / bpm;
+  const beatFrame = (n, bpm, fps = 60, offset = 0) => Math.round((offset + n * 60 / bpm) * fps);
+  const beatOf = (t, bpm, offset = 0) => (t - offset) * bpm / 60;
+  // nearest beat (div 2 = half beats, 4 = sixteenths) at or after `t` when mode 'ceil', nearest when 'round'
+  const snapBeat = (t, bpm, offset = 0, div = 1, mode = 'round') => {
+    const b = beatOf(t, bpm, offset) * div; const n = mode === 'ceil' ? Math.ceil(b - 1e-9) : mode === 'floor' ? Math.floor(b + 1e-9) : Math.round(b);
+    return offset + n * 60 / bpm / div;
+  };
+  G.Timing = { spring, overshoot, settle, SPRINGS, preset, springEase, springAt, beatTime, beatFrame, beatOf, snapBeat };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/*</timing.js>*/</script>
+<script>/*<copyfit.js>*/
+// video-studio copy fit (core/rules/copy-fit.md): ONE line-wrapping function used both to draw text and to check it,
+// so the longest-copy check measures exactly what the render will show. Pure: depends only on the text, the font
+// and the box width. Pieces inline this file between /*<copyfit.js>*/ markers (`python -m studio piece sync`).
+(function (G) {
+  // greedy word wrap; a single word wider than the box is broken by characters (Korean, URLs)
+  function wrap(g, text, maxW) {
+    const out = [], fits = (t) => g.measureText(t).width <= maxW;
+    for (const para of String(text).split('\n')) {
+      let line = '';
+      for (const word of para.split(/ +/)) {
+        const t = line ? line + ' ' + word : word;
+        if (fits(t)) { line = t; continue; }
+        if (line) { out.push(line); line = ''; }
+        if (fits(word)) { line = word; continue; }
+        let cur = '';                                     // word alone is too wide: break by characters
+        for (const ch of word) { if (cur && !fits(cur + ch)) { out.push(cur); cur = ch; } else cur += ch; }
+        line = cur;
+      }
+      out.push(line);
+    }
+    return out;
+  }
+  const px = (font) => +(/([\d.]+)px/.exec(font) || [0, 40])[1];
+  // draw `text` into box {x, y, w, font, lineHeight (x font size), maxLines, align, color}; returns the wrap result
+  function draw(g, text, b) {
+    g.font = b.font; const lines = wrap(g, text, b.w); const lh = px(b.font) * (b.lineHeight || 1.15);
+    g.textBaseline = 'top'; g.textAlign = b.align || 'left';
+    const x = b.align === 'center' ? b.x + b.w / 2 : b.align === 'right' ? b.x + b.w : b.x;
+    lines.forEach((l, i) => g.fillText(l, x, b.y + i * lh));
+    return { lines, lh, height: lines.length * lh };
+  }
+  // check one box spec against a list of strings; returns rows {text, lines, widest, ok, why}
+  function check(g, b, strings) {
+    g.font = b.font; const lh = px(b.font) * (b.lineHeight || 1.15);
+    return strings.map((text) => {
+      const lines = wrap(g, text, b.w); const widest = Math.max(...lines.map((l) => g.measureText(l).width));
+      const why = [];
+      if (b.maxLines && lines.length > b.maxLines) why.push(`${lines.length} lines > max ${b.maxLines}`);
+      if (widest > b.w + 0.5) why.push(`widest ${widest.toFixed(0)} px > box ${b.w}`);
+      if (b.h && lines.length * lh > b.h + 0.5) why.push(`height ${(lines.length * lh).toFixed(0)} > box ${b.h}`);
+      return { text, lines, n: lines.length, widest: Math.round(widest), ok: !why.length, why: why.join('; ') };
+    });
+  }
+  G.CopyFit = { wrap, draw, check, px };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/*</copyfit.js>*/</script>
+<script>/*<motion.js>*/
+/* motion.js — motion-lab tokens. Paste inline into every piece (tools/sync_motion.py does it).
+   Every function here is pure: same input, same output. No Date.now, no timers, no Math.random. */
+(function (G) {
+  'use strict';
+  // ---- easing tokens (cubic-bezier control points) ----
+  const EASE_PTS = {
+    enter: [0.16, 1, 0.3, 1],     // ease-out-expo-ish: arrive fast, settle long
+    move: [0.76, 0, 0.24, 1],     // in-out for on-screen travel
+    exit: [0.7, 0, 0.84, 0],      // ease-in: leave, accelerating. Exits run 40-50% shorter than enters
+    pop: [0.34, 1.56, 0.64, 1],   // overshoot for small UI pops only
+    linear: [0, 0, 1, 1],
+  };
+  function cubicBezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t) => ((ax * t + bx) * t + cx) * t;
+    const sy = (t) => ((ay * t + by) * t + cy) * t;
+    const dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return function (x) {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-7) return sy(t); if (Math.abs(d) < 1e-6) break; t -= e / d; }
+      let lo = 0, hi = 1; t = x;
+      for (let i = 0; i < 30; i++) { const v = sx(t); if (Math.abs(v - x) < 1e-7) break; if (v < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+      return sy(t);
+    };
+  }
+  const EASE = {};
+  for (const k in EASE_PTS) EASE[k] = cubicBezier(...EASE_PTS[k]);
+
+  // ---- time helpers ----
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const seg = (t, a, b) => clamp((t - a) / (b - a));            // local 0..1 progress inside [a,b]
+  const tween = (t, a, b, from, to, ease = EASE.move) => lerp(from, to, ease(seg(t, a, b)));
+  const F = (frames, fps = 60) => frames / fps;                 // frames -> seconds
+  const frameOf = (t, fps = 60) => Math.round(t * fps);
+  const exitDur = (enterDur) => enterDur * 0.55;                // exits 40-50% shorter (0.55 = 45% shorter)
+
+  // Closed-form damped spring step response, 0 -> 1. zeta = damping ratio, f = natural frequency (Hz).
+  // zeta 0.7-0.85 for UI settle, 0.3-0.5 for rubbery bounces. t in seconds since release (t<0 -> 0).
+  function spring(t, zeta = 0.75, f = 2.5) {
+    if (t <= 0) return 0;
+    const w = 2 * Math.PI * f;
+    if (zeta >= 1) return 1 - Math.exp(-w * t) * (1 + w * t);
+    const wd = w * Math.sqrt(1 - zeta * zeta);
+    return 1 - Math.exp(-zeta * w * t) * (Math.cos(wd * t) + (zeta * w / wd) * Math.sin(wd * t));
+  }
+  // Impulse-style wobble (starts at 0, rings, decays): good for jiggle after contact.
+  function wobble(t, zeta = 0.25, f = 3) {
+    if (t <= 0) return 0;
+    const w = 2 * Math.PI * f, wd = w * Math.sqrt(1 - Math.min(zeta * zeta, 0.999));
+    return Math.exp(-zeta * w * t) * Math.sin(wd * t);
+  }
+
+  // ---- stagger / hold ----
+  const STAGGER = { letterFrames: 1, wordMs: [60, 120] };
+  const staggerLetter = (i, fps = 60) => i * STAGGER.letterFrames / fps;
+  const staggerWord = (i, ms = 90) => i * ms / 1000;
+  const holdFor = (words) => 0.3 * words + 0.5;                  // seconds a text state must stay still, counted from its first LEGIBLE frame
+  // Secondary move: starts `delay` s after the hero and travels `travel` of its distance.
+  const secondary = (t, heroStart, heroDur, { delay = 0.15, travel = 0.6, ease = EASE.enter } = {}) =>
+    travel * ease(seg(t, heroStart + delay, heroStart + delay + heroDur));
+
+  // ---- beat grid: computed per beat from time, never accumulated ----
+  const beatTime = (n, bpm) => n * 60 / bpm;
+  const beatFrame = (n, bpm, fps = 60) => Math.round(n * 60 / bpm * fps);
+  const beatPhase = (t, bpm) => { const b = t * bpm / 60; return b - Math.floor(b); };
+
+  // ---- loop-safe noise / random ----
+  function mulberry32(seed) { let a = seed >>> 0; return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const hash = (i, seed = 1) => mulberry32((i * 2654435761 + seed * 97) >>> 0)();
+  // periodic 1D value noise: period P seconds, `k` knots per period -> exactly loops at P
+  function loopNoise(t, P, k = 6, seed = 1) {
+    const x = ((t / P) % 1 + 1) % 1 * k, i = Math.floor(x), fr = x - i;
+    const a = hash(i % k, seed) * 2 - 1, b = hash((i + 1) % k, seed) * 2 - 1;
+    const s = fr * fr * (3 - 2 * fr); return a + (b - a) * s;
+  }
+  // loop phase helper: whole cycles per loop so frame N-1 flows into frame 0
+  const loopPhase = (t, D, cycles = 1) => 2 * Math.PI * cycles * t / D;
+
+  // shared spring presets + beat snapping from core/web/timing.js (inline it above this file with `piece sync`)
+  const TM = G.Timing || null;
+  const SPRINGS = TM ? TM.SPRINGS : { snappy: { zeta: 0.78, f: 3.2 }, gentle: { zeta: 0.78, f: 1.6 }, bouncy: { zeta: 0.45, f: 2.4 } };
+  const springAt = (t, t0, p = 'snappy') => { const s = typeof p === 'string' ? SPRINGS[p] : p; return spring(t - t0, s.zeta, s.f); };
+  const springEase = TM ? TM.springEase : null;
+  const snapBeat = TM ? TM.snapBeat : null;
+  // cursor press: scale 1 -> 0.92 at tPress -> 1 (down 2 frames, up 4 frames at 30 fps; time-based)
+  const pressScale = (t, tPress, depth = 0.92, down = 2 / 30, up = 4 / 30) => {
+    const d = t - tPress; if (d < -down || d > up) return 1;
+    return d <= 0 ? lerp(1, depth, (d + down) / down) : lerp(depth, 1, 1 - Math.pow(1 - d / up, 3));
+  };
+  G.Motion = { SPRINGS, springAt, pressScale, springEase, snapBeat, EASE, EASE_PTS, cubicBezier, clamp, lerp, seg, tween, F, frameOf, exitDur, spring, wobble,
+    STAGGER, staggerLetter, staggerWord, holdFor, secondary, beatTime, beatFrame, beatPhase, mulberry32, hash, loopNoise, loopPhase };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/*</motion.js>*/</script>
+</head><body>
+<canvas id="c"></canvas>
+<script type="module">
+const M = window.Motion, { lerp, clamp } = M, CF = window.CopyFit;
+const Q = new URLSearchParams(location.search);
+const FMT = Q.get('fmt') || 'sq';
+const W = +(Q.get('w') || 1080), H = +(Q.get('h') || 1080), SC = W / 1080;
+// ---- BRIEF.md numbers (global frames, 30 fps, inclusive) ----
+const FPS = 30, N = 360, D = N / FPS, BPM = 120;
+const C = { bg: '#0E1116', panel: '#171B22', line: '#2A303B', text: '#F2F4F7', muted: '#8A93A3', accent: '#4C7DFF',
+  accentDown: '#3A66D9', ok: '#2FBF71', thumb: '#24324F' };
+const COPY = { headline: 'Export in one click', label: 'Every launch cut, ready in seconds',
+  file: 'launch_v3.mov', meta: '4K · 2:14 · H.264', result: 'Exported · 312 MB', resultSub: 'Ready to share', closing: 'Ship your launch today.' };
+const BOX = { headline: { x: 96, y: 112, w: 888, font: '800 76px AXI800', lineHeight: 1.08, maxLines: 2 },
+  label: { w: 888, font: '500 34px AXI500', lineHeight: 1.25, maxLines: 1, gap: 22 },
+  closing: { x: 96, y: 440, w: 888, font: '800 76px AXI800', lineHeight: 1.08, maxLines: 2, align: 'center' } };
+const CARD = { x: 156, y: 420, w: 768, h: 420, r: 28 };
+const BTN = { w: 240, h: 88, r: 18 }; BTN.x = CARD.x + CARD.w - 48 - BTN.w; BTN.y = CARD.y + CARD.h - 48 - BTN.h;
+const F = { hIn: 6, lIn: 9, inDur: 18, cardIn: 60, cardDur: 24, pushA: 84, pushB: 174, curA: 150, curB: 186, press: 195,
+  reveal: 210, exitA: 270, exitDur: 8, closeIn: 280, closeDur: 18, closeOut: 350 };
+const outCubic = (k) => 1 - Math.pow(1 - clamp(k), 3), inCubic = (k) => Math.pow(clamp(k), 3);
+const FONT = (w) => `https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/files/inter-latin-${w}-normal.woff2`;
+
+const cv = document.getElementById('c'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+
+function state(t) {
+  const f = t * FPS;
+  const ex = inCubic((f - F.exitA) / F.exitDur);                                  // S5 exit: 8 f (entrances 18-24 f)
+  const hk = M.springAt(t, F.hIn / FPS, 'snappy'), lk = M.springAt(t, F.lIn / FPS, 'snappy');   // label +3 f = 0.1 s
+  const head = { a: clamp((f - F.hIn) / 12) * (1 - ex), dy: 40 * (1 - hk) - 24 * ex };
+  const lab = { a: clamp((f - F.lIn) / 12) * (1 - ex), dy: 40 * (1 - lk) - 24 * ex };
+  const ck = M.springAt(t, F.cardIn / FPS, 'snappy');
+  const card = { a: clamp((f - F.cardIn) / 10) * (1 - ex), dy: 60 * (1 - ck) - 24 * ex, s: lerp(0.96, 1, ck),
+    blur: f >= F.cardIn && f < F.cardIn + 8 ? 6 * (1 - (f - F.cardIn) / 8) : 0,          // blur only on the fast entrance
+    push: 1 + 0.03 * clamp((f - F.pushA) / (F.pushB - F.pushA)) };                       // 1.00 -> 1.03 linear, additive
+  const bx = BTN.x + BTN.w * 0.62, by = BTN.y + BTN.h * 0.58;
+  const ck2 = outCubic((f - F.curA) / (F.curB - F.curA));
+  const cur = { x: lerp(1180, bx, ck2), y: lerp(1160, by, ck2), s: 1.6 * M.pressScale(t, F.press / FPS), a: (f >= F.curA ? 1 : 0) * (1 - clamp((f - 214) / 8)) * (1 - ex) };   // pass 1 #2: fades f214-222
+  const pressed = f >= F.press && f < F.reveal;
+  const rk = M.springAt(t, F.reveal / FPS, 'snappy');                                   // reveal: visible ON f210
+  const rv = { a: f >= F.reveal + 1 ? clamp((f - F.reveal) / 6) * (1 - ex) : 0, dy: 12 * (1 - rk),     // critique pass 1 #1: row from f211
+    badge: f >= F.reveal ? lerp(0.6, 1, rk) * (1 - ex) : 0, btnA: (1 - clamp((f - F.reveal + 1) / 2)) * (1 - ex),   // button out in 2 f
+    shimmer: clamp((f - 222) / 40) };                                                     // quiet support motion in the hold
+  const ci = M.springAt(t, F.closeIn / FPS, 'snappy'), co = inCubic((f - F.closeOut) / F.exitDur);
+  const close = { a: clamp((f - F.closeIn) / 12) * (1 - co), dy: 40 * (1 - ci) - 24 * co };
+  return { f, head, lab, card, cur, pressed, rv, close };
+}
+
+function cursor(x, y, s, a) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(s, s); g.fillStyle = '#FFFFFF'; g.strokeStyle = '#0E1116'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 34); g.lineTo(9, 26); g.lineTo(16, 40); g.lineTo(22, 37); g.lineTo(15, 23); g.lineTo(27, 23); g.closePath();
+  g.fill(); g.stroke(); g.restore();
+}
+
+function draw(t) {
+  const S = state(t);
+  g.setTransform(SC, 0, 0, SC, 0, 0); g.globalAlpha = 1; g.filter = 'none';
+  g.fillStyle = C.bg; g.fillRect(0, 0, 1080, 1080);
+  // S1 headline + label (label follows the headline's real line count)
+  g.font = BOX.headline.font; const hl = CF.wrap(g, COPY.headline, BOX.headline.w).length;
+  const ly = BOX.headline.y + hl * 76 * BOX.headline.lineHeight + BOX.label.gap;
+  if (S.head.a > 0) { g.globalAlpha = S.head.a; g.fillStyle = C.text; CF.draw(g, COPY.headline, { ...BOX.headline, y: BOX.headline.y + S.head.dy }); }
+  if (S.lab.a > 0) { g.globalAlpha = S.lab.a; g.fillStyle = C.muted; CF.draw(g, COPY.label, { ...BOX.label, x: 96, y: ly + S.lab.dy }); }
+  g.globalAlpha = 1;
+  // S2-S4 card group (push scales the whole group about the card centre; the cursor rides in the same space)
+  if (S.card.a > 0) {
+    const cx = CARD.x + CARD.w / 2, cy = CARD.y + CARD.h / 2, k = S.card.s * S.card.push;
+    g.save(); g.translate(cx, cy + S.card.dy); g.scale(k, k); g.translate(-cx, -cy);
+    if (S.card.blur > 0.05) g.filter = `blur(${S.card.blur.toFixed(2)}px)`;
+    g.globalAlpha = S.card.a;
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.roundRect(CARD.x, CARD.y + 16, CARD.w, CARD.h, CARD.r); g.fill();   // flat shadow
+    g.fillStyle = C.panel; g.beginPath(); g.roundRect(CARD.x, CARD.y, CARD.w, CARD.h, CARD.r); g.fill();
+    g.strokeStyle = C.line; g.lineWidth = 2; g.stroke();
+    g.fillStyle = C.thumb; g.beginPath(); g.roundRect(CARD.x + 48, CARD.y + 52, 120, 80, 12); g.fill();
+    g.fillStyle = C.accent; g.beginPath(); g.moveTo(CARD.x + 98, CARD.y + 76); g.lineTo(CARD.x + 98, CARD.y + 108); g.lineTo(CARD.x + 124, CARD.y + 92); g.closePath(); g.fill();
+    g.textBaseline = 'top'; g.textAlign = 'left';
+    g.fillStyle = C.text; g.font = '700 40px AXI700'; g.fillText(COPY.file, CARD.x + 196, CARD.y + 54);
+    g.fillStyle = C.muted; g.font = '500 30px AXI500'; g.fillText(COPY.meta, CARD.x + 196, CARD.y + 104);
+    g.fillStyle = C.line; g.fillRect(CARD.x + 48, CARD.y + 172, CARD.w - 96, 2);
+    ['MP4', '4K', '60 fps'].forEach((c, i) => { const x = CARD.x + 48 + i * 128; g.strokeStyle = C.line; g.lineWidth = 2; g.beginPath(); g.roundRect(x, CARD.y + 204, 112, 52, 26); g.stroke();
+      g.fillStyle = C.text; g.font = '700 26px AXI700'; g.textAlign = 'center'; g.fillText(c, x + 56, CARD.y + 216); g.textAlign = 'left'; });
+    // export button (fades out at the reveal) -> result row
+    if (S.rv.btnA > 0) { g.globalAlpha = S.card.a * S.rv.btnA; g.fillStyle = S.pressed ? C.accentDown : C.accent;
+      g.beginPath(); g.roundRect(BTN.x, BTN.y, BTN.w, BTN.h, BTN.r); g.fill();
+      g.fillStyle = '#FFFFFF'; g.font = '800 36px AXI800'; g.textAlign = 'center'; g.fillText('Export', BTN.x + BTN.w / 2, BTN.y + 24); g.textAlign = 'left'; }
+    if (S.rv.a > 0) {
+      g.globalAlpha = S.rv.a; const ry = CARD.y + CARD.h - 136 + S.rv.dy, bw = CARD.w - 96;
+      g.fillStyle = C.line; g.beginPath(); g.roundRect(CARD.x + 48, ry, bw, 12, 6); g.fill();
+      g.fillStyle = C.ok; g.beginPath(); g.roundRect(CARD.x + 48, ry, bw, 12, 6); g.fill();
+      if (S.rv.shimmer > 0 && S.rv.shimmer < 1) { g.save(); g.beginPath(); g.roundRect(CARD.x + 48, ry, bw, 12, 6); g.clip();
+        g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(CARD.x + 48 + (bw + 120) * S.rv.shimmer - 120, ry, 120, 12); g.restore(); }
+      g.fillStyle = C.text; g.font = '700 36px AXI700'; g.fillText(COPY.result, CARD.x + 48, ry + 36);
+      g.fillStyle = C.muted; g.font = '500 30px AXI500'; g.fillText(COPY.resultSub, CARD.x + 48, ry + 82);
+    }
+    if (S.rv.badge > 0) { const bxc = CARD.x + CARD.w - 64, byc = CARD.y + 92, r = 40 * S.rv.badge; g.globalAlpha = S.card.a;
+      g.fillStyle = C.ok; g.beginPath(); g.arc(bxc, byc, r, 0, 7); g.fill();
+      g.strokeStyle = '#FFFFFF'; g.lineWidth = 7 * S.rv.badge; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(bxc - r * 0.42, byc + r * 0.02); g.lineTo(bxc - r * 0.1, byc + r * 0.32); g.lineTo(bxc + r * 0.45, byc - r * 0.3); g.stroke(); }
+    g.filter = 'none'; g.globalAlpha = 1;
+    cursor(S.cur.x, S.cur.y, S.cur.s, S.cur.a * (S.card.a > 0 ? 1 : 0));
+    g.restore();
+  }
+  // S5 closing copy
+  if (S.close.a > 0) { g.globalAlpha = S.close.a; g.fillStyle = C.text; CF.draw(g, COPY.closing, { ...BOX.closing, y: BOX.closing.y + S.close.dy }); g.globalAlpha = 1; }
+}
+
+window.renderAt = (t) => draw(t);
+window.probe = (t) => { const S = state(t); return { head: [S.head.a, S.head.dy], close: [S.close.a, S.close.dy], card: [S.card.a, S.card.dy, S.card.s * S.card.push],
+  cursor: [S.cur.x, S.cur.y, S.cur.s], reveal: [S.rv.a, S.rv.badge] }; };
+window.audit = () => {
+  const fr = (f) => state(f / FPS);
+  const legible = (key, from) => { for (let f = from; f < N; f++) { const s = fr(f)[key]; if (s.a >= 0.9 && Math.abs(s.dy) <= 2) return f; } return -1; };
+  const hL = legible('head', 0), cL = legible('close', F.closeIn);
+  let rL = -1; for (let f = F.reveal; f < N; f++) { const s = fr(f).rv; if (s.a >= 0.9 && Math.abs(s.dy) <= 2) { rL = f; break; } }
+  let pmin = 1e9, pf = -1; for (let f = F.curB; f < F.reveal; f++) { const s = fr(f).cur.s; if (s < pmin) { pmin = s; pf = f; } }
+  let land = -1; for (let f = F.cardIn; f < F.pushA; f++) { if (Math.abs(fr(f).card.dy) <= 2) { land = f; break; } }
+  const empty = (f) => { const s = fr(f); return s.head.a + s.lab.a + s.card.a + s.close.a + s.cur.a === 0 ? 1 : 0; };
+  const need = (w) => Math.ceil(M.holdFor(w) * FPS);
+  return [
+    { name: 'press frame (cursor scale min 0.92)', planned: F.press, actual: pf, tol: 0 },
+    { name: 'reveal: badge first drawn', planned: F.reveal, actual: (() => { for (let f = F.press; f < N; f++) if (fr(f).rv.badge > 0) return f; return -1; })(), tol: 0 },
+    { name: `card lands (settled <= 2 px) by f${F.pushA}: f${land}`, planned: 1, actual: land >= 0 && land <= F.pushA ? 1 : 0, tol: 0 },
+    { name: 'headline legible hold >= holdFor', planned: 1, actual: hL >= 0 && F.exitA - hL >= need(4) ? 1 : 0, tol: 0 },
+    { name: 'result legible hold >= holdFor', planned: 1, actual: rL >= 0 && F.exitA - rL >= need(4) ? 1 : 0, tol: 0 },
+    { name: 'closing legible hold >= holdFor', planned: 1, actual: cL >= 0 && F.closeOut - cL >= need(4) ? 1 : 0, tol: 0 },
+    { name: 'exit 40-50% shorter than entrance', planned: 1, actual: F.exitDur / F.inDur >= 0.4 && F.exitDur / F.inDur <= 0.6 ? 1 : 0, tol: 0 },
+    { name: 'seam: frame 0 and N-1 empty', planned: 2, actual: empty(0) + empty(N - 1), tol: 0 },
+  ];
+};
+window.LEGIBLE = () => { const fr = (f) => state(f / FPS); const out = {};
+  for (const k of ['head', 'close']) for (let f = 0; f < N; f++) { const s = fr(f)[k]; if (s.a >= 0.9 && Math.abs(s.dy) <= 2) { out[k] = f; break; } }
+  for (let f = F.reveal; f < N; f++) { const s = fr(f).rv; if (s.a >= 0.9 && Math.abs(s.dy) <= 2) { out.result = f; break; } } return out; };
+window.META = { title: 'export-demo', fps: FPS, duration: D, loop: true, bpm: BPM,
+  stills: { f000: 0, f018: 18, f042: 42, f060: 60, f119: 119, press: F.press, reveal: F.reveal, f230: 230, f320: 320 },
+  cues: [{ f: F.cardIn, kind: 'whoosh', len: 14, event: 'card entrance' },
+    { f: F.press, kind: 'sample', file: 'sfx/click.wav', align: 'onset', event: 'cursor press' },
+    { f: F.reveal, kind: 'sample', file: 'sfx/reveal.wav', align: 'peak', event: 'result reveal (strongest hit)' },
+    { f: F.closeIn, kind: 'tick', pitch: 2, event: 'closing copy' }],
+  sound: { bpm: BPM, root: 110, chord: [0, 7, 12, 16], pad_lp: 1500, hit_db: 4.5, hats: false, sub: 0.6 } };
+const T = Q.get('t');
+for (const w of [500, 700, 800]) { const ff = new FontFace(`AXI${w}`, `url(${FONT(w)})`, { weight: String(w) }); await ff.load(); document.fonts.add(ff); }
+await document.fonts.ready;
+window.renderAt(T !== null ? +T : 0);
+window.__ready = true;
+if (T === null) { const t0 = performance.now(); const loop = () => { window.renderAt(((performance.now() - t0) / 1000) % D); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script>
+</body></html>

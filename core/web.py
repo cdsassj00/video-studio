@@ -97,3 +97,16 @@ def grab_thumb(ep, t):
     run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", ep.video_path, "-frames:v", "1",
          "-vf", f"scale={tw}:{th}:flags=lanczos", *(["-q:v", "2"] if ep.landscape else []), out])
     print("->", out)
+
+
+def copyfit(target, web=None, fmt="sq", strict=False):
+    """longest-copy check (core/rules/copy-fit.md): <target>/layout.json strings wrapped with the page's own fonts.
+    Returns True when every string fits; prints PASS/FAIL rows and writes <target>/out/copyfit.png/.json."""
+    cmd = [node(), str(WEB_DIR / "copyfit.mjs"), str(target), "--fmt", fmt] + (["--web", str(web)] if web else [])
+    sys.stdout.flush()
+    r = subprocess.run(cmd, cwd=str(STUDIO_DIR))
+    if r.returncode and strict:
+        sys.exit("copy fit failed: shorten the copy, widen the box or move it (core/rules/copy-fit.md)")
+    if r.returncode:
+        print("  [!!] copy fit failed (see above): shorten / widen / move before going further")
+    return r.returncode == 0

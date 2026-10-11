@@ -1,0 +1,92 @@
+{
+ "threshold": 8,
+ "max_passes": 2,
+ "passes": [
+  {
+   "n": 1,
+   "at": [
+    1.0,
+    2.4,
+    6.2,
+    6.5,
+    7.0,
+    7.67,
+    10.67
+   ],
+   "sheet": "docs/articles/2026-10-11-beamnxw/critique_pass1.jpg",
+   "time": "2026-10-11T21:44:27",
+   "score": 7.0,
+   "defects": [
+    "on the reveal frame the opaque Export button overlaps the result row text (both drawn)",
+    "cursor rests on the result row next to 'Exported' after the reveal",
+    "pressed button colour #3A66D9 vs #4C7DFF is hard to see at phone size"
+   ],
+   "note": "stage 1 (f0-149) stills 0,18,42,60,119 + range clip 0-149 reviewed and approved by the agent for this tool demo (no user approval was asked)",
+   "corrections": [
+    {
+     "kind": "info",
+     "location": "f210",
+     "observed": "on the reveal frame the opaque Export button overlaps the result row text (both drawn)",
+     "change": "button exits in 2 f (f210-211) and the result row starts at f211",
+     "keep": "badge pop on f210, hit cue f210, row position"
+    },
+    {
+     "kind": "detail",
+     "location": "f230",
+     "observed": "cursor rests on the result row next to 'Exported' after the reveal",
+     "change": "cursor fades out f214-222 (8 f, 0.27 s)",
+     "keep": "card, result row, press f195, reveal f210"
+    },
+    {
+     "kind": "detail",
+     "location": "f195",
+     "observed": "pressed button colour #3A66D9 vs #4C7DFF is hard to see at phone size",
+     "change": "keep (press scale 0.92 carries the press)",
+     "keep": "everything"
+    }
+   ],
+   "decision": "FIX",
+   "fix": [
+    "[info] f210 | on the reveal frame the opaque Export button overlaps the result row text (both drawn) | change: button exits in 2 f (f210-211) and the result row starts at f211 | keep: badge pop on f210, hit cue f210, row position",
+    "[detail] f230 | cursor rests on the result row next to 'Exported' after the reveal | change: cursor fades out f214-222 (8 f, 0.27 s) | keep: card, result row, press f195, reveal f210"
+   ]
+  },
+  {
+   "n": 2,
+   "at": [
+    1.0,
+    2.4,
+    6.2,
+    6.5,
+    7.0,
+    7.67,
+    10.67
+   ],
+   "sheet": "docs/articles/2026-10-11-beamnxw/critique_pass2.jpg",
+   "time": "2026-10-11T21:44:43",
+   "score": 8.0,
+   "defects": [
+    "opening holds still for 1.4 s with the lower two-thirds empty",
+    "badge starts at 0.6 scale on the reveal frame, reads small for one frame"
+   ],
+   "note": "both pass-1 fixes held: f210 shows only the button leaving + badge, f230 has no cursor",
+   "corrections": [
+    {
+     "kind": "detail",
+     "location": "f018-059",
+     "observed": "opening holds still for 1.4 s with the lower two-thirds empty",
+     "change": "keep (inside the 1.7 s reading window of the headline)",
+     "keep": "everything"
+    },
+    {
+     "kind": "detail",
+     "location": "f210",
+     "observed": "badge starts at 0.6 scale on the reveal frame, reads small for one frame",
+     "change": "keep (the hit lands f211; full size by f214)",
+     "keep": "everything"
+    }
+   ],
+   "decision": "ACCEPT"
+  }
+ ]
+}

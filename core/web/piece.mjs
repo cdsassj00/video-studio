@@ -4,6 +4,8 @@
 //
 //   node core/web/render.mjs --piece <dir> --fmt sq|vt|ls [--fps 60] [--scale 1] [--blur 1] [--shutter 0.5]
 //                    [--workers 4] [--frames a-b] [--step 1] [--list f1,f2,..] [--stills-only] [--no-encode] [--tag final]
+//                    [--range a-b]   partial clip of global frames a..b (inclusive) -> out/<fmt>_<tag>/<name>_<fmt>_range_a-b.mp4,
+//                                    with the matching slice of out/audio/<name>.wav when it exists (scene-boundary review)
 //   node core/web/render.mjs --probe <dir> [--fmt sq]   window.probe(t) per frame + window.audit() -> out/probe_<fmt>.json
 // (normally via `python -m studio piece render|preview|probe ...`)
 import fs from 'node:fs';
@@ -81,7 +83,8 @@ export async function render(argv) {
   await p0.close(); await b0.close();
 
   let frames = [];
-  if (a.list) frames = String(a.list).split(',').map((x) => parseInt(x, 10)).filter((x) => x >= 0 && x < N);   // checkpoint frames
+  if (a.range) { const [r0, r1] = String(a.range).split('-').map(Number); for (let f = r0; f <= Math.min(r1, N - 1); f++) frames.push(f); }
+  else if (a.list) frames = String(a.list).split(',').map((x) => parseInt(x, 10)).filter((x) => x >= 0 && x < N);   // checkpoint frames
   else if (a['stills-only']) frames = Object.values(meta.stills || {}).map((f) => Math.round(f * fps / (meta.fps || fps)));
   else {
     let [f0, f1] = a.frames ? a.frames.split('-').map(Number) : [0, N - 1];
@@ -135,6 +138,17 @@ export async function render(argv) {
     }
   }
 
+  if (a.range) {
+    const [r0] = String(a.range).split('-').map(Number); const r1 = frames[frames.length - 1];
+    const clip = path.join(outDir, `${name}_${fmt}_range_${r0}-${r1}.mp4`);
+    const wav = path.join(pieceDir, 'out', 'audio', `${name}.wav`);
+    const au = fs.existsSync(wav) ? ['-ss', (r0 / fps).toFixed(4), '-t', ((r1 - r0 + 1) / fps).toFixed(4), '-i', wav, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '192k'] : [];
+    const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(fps), '-start_number', String(r0), '-i', path.join(frameDir, 'f_%05d.png'), ...au,
+      '-frames:v', String(r1 - r0 + 1), '-c:v', 'libx264', '-profile:v', 'main', '-pix_fmt', 'yuv420p', '-crf', '18', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-movflags', '+faststart', clip]);
+    if (r.status !== 0) throw new Error(r.stderr.toString());
+    console.log(`wrote ${clip} (frames ${r0}-${r1}${au.length ? ', with audio' : ''})`);
+    return;
+  }
   const full = frames.length === N && !a['stills-only'] && !a['no-encode'];
   if (full) {
     const mp4 = path.join(outDir, `${name}_${fmt}_silent.mp4`);

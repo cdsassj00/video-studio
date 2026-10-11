@@ -62,7 +62,7 @@
   const STAGGER = { letterFrames: 1, wordMs: [60, 120] };
   const staggerLetter = (i, fps = 60) => i * STAGGER.letterFrames / fps;
   const staggerWord = (i, ms = 90) => i * ms / 1000;
-  const holdFor = (words) => 0.3 * words + 0.5;                  // seconds a text state must stay still
+  const holdFor = (words) => 0.3 * words + 0.5;                  // seconds a text state must stay still, counted from its first LEGIBLE frame
   // Secondary move: starts `delay` s after the hero and travels `travel` of its distance.
   const secondary = (t, heroStart, heroDur, { delay = 0.15, travel = 0.6, ease = EASE.enter } = {}) =>
     travel * ease(seg(t, heroStart + delay, heroStart + delay + heroDur));
@@ -90,7 +90,12 @@
   const springAt = (t, t0, p = 'snappy') => { const s = typeof p === 'string' ? SPRINGS[p] : p; return spring(t - t0, s.zeta, s.f); };
   const springEase = TM ? TM.springEase : null;
   const snapBeat = TM ? TM.snapBeat : null;
-  G.Motion = { SPRINGS, springAt, springEase, snapBeat, EASE, EASE_PTS, cubicBezier, clamp, lerp, seg, tween, F, frameOf, exitDur, spring, wobble,
+  // cursor press: scale 1 -> 0.92 at tPress -> 1 (down 2 frames, up 4 frames at 30 fps; time-based)
+  const pressScale = (t, tPress, depth = 0.92, down = 2 / 30, up = 4 / 30) => {
+    const d = t - tPress; if (d < -down || d > up) return 1;
+    return d <= 0 ? lerp(1, depth, (d + down) / down) : lerp(depth, 1, 1 - Math.pow(1 - d / up, 3));
+  };
+  G.Motion = { SPRINGS, springAt, pressScale, springEase, snapBeat, EASE, EASE_PTS, cubicBezier, clamp, lerp, seg, tween, F, frameOf, exitDur, spring, wobble,
     STAGGER, staggerLetter, staggerWord, holdFor, secondary, beatTime, beatFrame, beatPhase, mulberry32, hash, loopNoise, loopPhase };
 })(typeof window !== 'undefined' ? window : globalThis);
 

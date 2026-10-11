@@ -88,6 +88,12 @@ K.cursor = (g, x, y, s = 1, col = C.white) => {
   g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = col; g.strokeStyle = '#000'; g.lineWidth = 2;
   g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 34); g.lineTo(9, 26); g.lineTo(16, 40); g.lineTo(22, 37); g.lineTo(15, 23); g.lineTo(27, 23); g.closePath(); g.fill(); g.stroke(); g.restore();
 };
+// cursor press (core/rules/scene-boundaries.md): scale 1 -> 0.92 AT the press time -> 1; down 2 frames, up 4 frames
+// (at 30 fps; time-based so 60 fps pieces match). Pure in lt. Use as K.cursor(g, x, y, s * K.pressScale(lt, tPress)).
+K.pressScale = (lt, tPress, depth = 0.92, down = 2 / 30, up = 4 / 30) => {
+  const d = lt - tPress; if (d < -down || d > up) return 1;
+  return d <= 0 ? lerp(1, depth, (d + down) / down) : lerp(depth, 1, E.outCubic(d / up));
+};
 K.button = (g, cx, cy, w, h, label, press = 0, col = C.yel) => {
   g.save(); g.translate(cx, cy + press * 4); g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 18 * (1 - press * 0.5);
   g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 12); g.fill(); g.restore();
@@ -106,7 +112,7 @@ K.pill = (g, cx, cy, label, { w = 150, h = 44, color = C.red, text = '#fff', siz
 
 // ---------- 1. formSubmit: AI chip moves a cursor to a form's submit button, click -> ping + stamp ----------
 K.formSubmit = (g, lt, { title = '제보하기', url = 'web form', text = '…', button = '제출', tClick = 2.4, stampText = '가짜',
-  stampColor = C.red, chip = true, chipLabel = 'AI' } = {}) => {
+  stampColor = C.red, chip = true, chipLabel = 'AI', pressCursor = false } = {}) => {
   K.browser(g, 250, 40, 700, 390, url, prog(lt, 0, 0.4));
   txt(g, title, 600, 120, { font: f(900, 40), color: C.line, alpha: prog(lt, 0.2, 0.5) });
   K.panel(g, 300, 160, 600, 130, { fill: '#0b1220', stroke: C.dim, lw: 2, a: prog(lt, 0.25, 0.5) });
@@ -115,7 +121,7 @@ K.formSubmit = (g, lt, { title = '제보하기', url = 'web form', text = '…',
   K.button(g, 600, 360, 200, 64, button, press);
   if (chip) K.chip(g, 130, 230, 70, 0.6 + 0.4 * Math.sin(lt * 6), C.blue, chipLabel);
   const cp = E.inOutCubic(prog(lt, 0.4, tClick - 0.1));
-  K.cursor(g, lerp(170, 640, cp), lerp(240, 370, cp), 1.1);
+  K.cursor(g, lerp(170, 640, cp), lerp(240, 370, cp), 1.1 * (pressCursor ? K.pressScale(lt, tClick) : 1));
   if (lt > tClick && stampText) { ping(g, 600, 360, lt - tClick, { r1: 220, color: stampColor }); stamp(g, stampText, 600, 225, lt - tClick - 0.05, { color: stampColor, size: 80 }); }
 };
 
@@ -262,13 +268,13 @@ K.cableSnap = (g, lt, { a = '내부 테스트', b = '인터넷', tCut = 1.5, sta
 };
 
 // ---------- 14. questionButton: AI chip, cursor glides to a big button, button pulses from tPress; question on top ----------
-K.questionButton = (g, lt, { question = '여러분이라면?', button = '제출', tPress = 1.4, chipLabel = 'AI' } = {}) => {
+K.questionButton = (g, lt, { question = '여러분이라면?', button = '제출', tPress = 1.4, chipLabel = 'AI', pressCursor = false } = {}) => {
   K.chip(g, 250, 230, 90, 0.5 + 0.5 * Math.sin(lt * 5), C.blue, chipLabel);
   const press = 0.5 + 0.5 * Math.sin(lt * 7);
   K.button(g, 680, 230, 300, 100, button, lt > tPress ? press * 0.6 : 0);
   if (lt > tPress) ping(g, 680, 230, lt - tPress, { r1: 260, every: 0.9 });
   const cp = E.inOutCubic(prog(lt, 0.2, tPress));
-  K.cursor(g, lerp(300, 700, cp), 250, 1.4);
+  K.cursor(g, lerp(300, 700, cp), 250, 1.4 * (pressCursor ? K.pressScale(lt, tPress) : 1));
   txt(g, question, 540, 80, { font: f(900, 56), color: C.yel, alpha: prog(lt, 0.1, 0.4) });
 };
 

@@ -57,3 +57,20 @@ pieces/<name>/             your working pieces (gitignored; renders in out/)
 - Tokens: `python -m studio tokens ref.png -o pieces/<name>/design-tokens.json`, copy the values into prompt.md LOOK.
 - Checkpoint critique per round: `python -m studio critique pieces/<name> --fmt sq --at 0.5,2,4,6,7.9` → score →
   below 8 fix the top two, max two passes (the long ten-note rounds in critique-prompts.md stay for finals).
+
+## Reference, staged brief, copy fit, range preview, cues (2.2.0)
+Worked example: `examples/pieces/export-demo` (BRIEF.md, layout.json, REFERENCE.md, LOG.md, critique/).
+1. Reference (optional): `python -m studio reference ref.mp4 --out pieces/<name>/ref --around 6.5,7` → fill REFERENCE.md,
+   labelling every value measured / visual estimate / creative proposal (core/rules/reference-analysis.md).
+2. Brief: `python -m studio brief pieces/<name>` → BRIEF.md (goal → delivery + assets → layout → scene table with
+   incoming / outgoing state → staged review) + layout.json (text boxes, current + longest copy).
+3. Copy fit: `python -m studio copyfit pieces/<name>` before animating; fail = shorten / widen / move (core/rules/copy-fit.md).
+   Text hold counts from the first LEGIBLE frame (`Motion.holdFor`).
+4. Direction stills (3): `piece preview pieces/<name> --list 30,230,320` → approve palette / layout.
+5. Stage 1 (first scenes): `--list` stills + `piece preview pieces/<name> --range 0-149` → approval → the rest.
+   Scene boundaries: `--range <last 15 f of A>-<first 15 f of B>` (core/rules/scene-boundaries.md).
+6. Corrections: `python -m studio critique pieces/<name> --correction "[timing] f210 | observed | change | keep"`
+   (info → timing → detail, max 5, fix the top two per pass; core/rules/critique-prompts.md #8).
+7. Sound: META.cues may use samples `{f, kind:'sample', file:'sfx/click.wav', align:'onset'|'peak'|'start'}`; the
+   tool measures the sample's onset (or peak) and places it so THAT lands 1 frame after f. `python -m studio cues
+   pieces/<name>` prints the table (core/rules/sfx-sync.md). Cursor presses: `Motion.pressScale(t, tPress)`.

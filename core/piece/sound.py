@@ -6,6 +6,9 @@
 Rules it enforces (from the lab notebook):
   * each transient hit starts exactly 1 frame after its visual event, cosine phase, so the first waveform
     peak is sample 0 of the hit = frame f+1;
+  * sample cues {f, kind: 'sample', file: 'sfx/x.wav', align: 'onset'|'peak'|'start', thresh_db: -20, transient: true}
+    are moved earlier by their measured leading quiet part (core/onset.py) so the AUDIBLE onset (or the peak) lands
+    on frame f+1; synthesized cues accept the same "align" (default: none = sample 0, old behaviour);
   * hits sit 3-6 dB over the bed, K-weighted (BS.1770 K filter), solved per hit (target 4.5 dB);
   * phone band (200 Hz - 6 kHz) energy share is reported per hit;
   * loop-seamless: bed partials snapped to whole cycles per loop, beat hits placed per beat from n*60/BPM,
@@ -17,6 +20,7 @@ import numpy as np
 from scipy.signal import lfilter, resample_poly, butter, sosfilt
 from scipy.ndimage import minimum_filter1d
 import wave
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))   # repo root, for core.onset
 
 SR = 48000
 
@@ -186,12 +190,23 @@ def build(piece, fmt='sq'):
     mix = B.copy(); report = []; stems = []
     target = cfg.get('hit_db', 4.5)
     cues = sorted(meta['cues'], key=lambda c: c['f'])
+    onsets = []
     for ci, c in enumerate(cues):
-        h, transient = hit(c['kind'], seed=ci, pitch=c.get('pitch', 0), length_frames=c.get('len', 0), fps=fps)
-        s0 = round((c['f'] + 1) / fps * SR)                      # exactly 1 frame after the visual event
+        if c['kind'] == 'sample':                                # recorded/designed file (core/onset.py)
+            from core.onset import load
+            h = load(piece / c['file'], SR); h = h / (np.max(np.abs(h)) + 1e-12); transient = c.get('transient', True)
+        else:
+            h, transient = hit(c['kind'], seed=ci, pitch=c.get('pitch', 0), length_frames=c.get('len', 0), fps=fps)
+        on = 0
+        if c['kind'] == 'sample' or c.get('align'):
+            from core.onset import onset
+            on = onset(h, SR, c.get('align', 'onset'), c.get('thresh_db', -20.0))
+        onsets.append(on)
+        s0 = round((c['f'] + 1) / fps * SR) - on                 # audible onset exactly 1 frame after the visual event
         idx = (s0 + np.arange(len(h))) % n
         stem = np.zeros(n); np.add.at(stem, idx, h)
         if transient:
+            s0 += on                                             # windows / QA start at the audible onset (on = 0: unchanged)
             nxt = [round((d['f'] + 1) / fps * SR) for d in cues[ci + 1:] if d['f'] > c['f']]
             w = min(int(0.06 * SR), (nxt[0] - s0) if nxt else int(0.06 * SR)); w = max(w, int(0.012 * SR))
             sk = circ(kfilter, stem); mk = circ(kfilter, mix)
@@ -207,16 +222,18 @@ def build(piece, fmt='sq'):
         else:
             g = 10 ** (c.get('gain', -8) / 20) * np.sqrt(np.mean(B ** 2)) / (np.sqrt(np.mean(h ** 2)) + 1e-9)
         mix += g * stem
-        stems.append((c, s0, g * h, transient))
+        stems.append((c, s0, g * (h[on:] if transient else h), transient))
     # final per-hit delta (with everything in place), phone band share
     mk = circ(kfilter, mix)
     for c, s0, h, tr in stems:
         if not tr: report.append({'f': c['f'], 'kind': c['kind'], 'transient': False}); continue
+        oi = onsets[[x[0] for x in stems].index(c)]
         nxt = [s for (_, s, _, _) in stems if s > s0]; w = min(int(0.06 * SR), (min(nxt) - s0) if nxt else int(0.06 * SR)); w = max(w, int(0.012 * SR))
         win = (s0 + np.arange(w)) % n
         d = 10 * np.log10(np.mean(mk[win] ** 2) + 1e-20) - 10 * np.log10(np.mean(Bk[win] ** 2) + 1e-20)
         report.append({'f': c['f'], 'kind': c['kind'], 'transient': True, 'start_s': s0 / SR, 'delta_kdb': round(float(d), 2),
-                       'phone_band_share': round(band_share(h), 3)})
+                       'phone_band_share': round(band_share(h), 3), 'align': c.get('align', 'onset' if c['kind'] == 'sample' else 'start'),
+                       'onset_ms': round(oi / SR * 1000, 2), 'audible_frame': round(s0 / SR * fps, 3)})
     # loudness: normalise, limit, re-normalise (2 passes)
     y = mix.copy(); ceil = cfg.get('tp_ceiling', -1.5)
     for _ in range(3):

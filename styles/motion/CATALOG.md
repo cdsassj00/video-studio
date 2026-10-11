@@ -67,7 +67,7 @@ stage y≈440. First used in the AI-news preset (`templates/motion/presets/ainew
 
 | Component | Shows | Main options (defaults in kit.js) | Impact time |
 |---|---|---|---|
-| `formSubmit` | browser form, AI chip moves a cursor to the submit button, click → ping + stamp | title, url, text (typed), button, stampText, stampColor, chip, chipLabel | `tClick` |
+| `formSubmit` | browser form, AI chip moves a cursor to the submit button, click → ping + stamp | title, url, text (typed), button, stampText, stampColor, chip, chipLabel, pressCursor (2.2.0, cursor 1 → 0.92 → 1 at the click) | `tClick` |
 | `cityPin` | line skyline, typed city name, red pin drop, optional site chip | city, site, xs (building x list), seed, pinColor | `tSite` |
 | `nightClock` | time string scrambles into place under a moon + stars | time, x, y, lock (s), moon, stars | — |
 | `envelopeIn` | envelope flies in from the right, badge pill + ping | x, y, s, badge, badgeColor | `tArrive` |
@@ -80,7 +80,7 @@ stage y≈440. First used in the AI-news preset (`templates/motion/presets/ainew
 | `dateCounter` | date A → date B bar fills while a big number counts up ("72일") | from, to, value, unit, start | `tLand` |
 | `policeStamp` | flashing red/blue light bar, a line, big stamp | line, stampText, color | `tStamp` |
 | `cableSnap` | node A box — data dots — globe B; the cable snaps, stamp | a, b, stampText, color | `tCut` |
-| `questionButton` | AI chip, cursor glides to a big button that pulses; question on top | question, button, chipLabel | `tPress` |
+| `questionButton` | AI chip, cursor glides to a big button that pulses; question on top | question, button, chipLabel, pressCursor (2.2.0) | `tPress` |
 | `commentPoll` | glowing comment bubble with kinetic "A vs B" options | options [a, 'vs', b], colors, delay, size | — |
 | `morphCard` | ONE card morphs between UI states (chip → search bar → answer modal → chart → button); geometry on a closed-form spring, contents crossfade (out 0.15 s, in 0.08-0.30 s), colours from design tokens `MS.T` | states ['search','modal','chart','button','chip' or {kind, w, h, r, cx, cy}], spring ('snappy' \| 'gentle' \| 'bouncy' \| {zeta, f} \| 'cubic' = old easing), query, title, lines, chartTitle, bars, label, cx, cy | `tS1`, `tS2`, `tS3` |
 

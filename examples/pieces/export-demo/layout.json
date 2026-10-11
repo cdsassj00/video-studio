@@ -1,0 +1,71 @@
+{
+ "size": [
+  1080,
+  1080
+ ],
+ "fps": 30,
+ "boxes": [
+  {
+   "name": "headline",
+   "x": 96,
+   "y": 112,
+   "w": 888,
+   "font": "800 76px AXI800",
+   "lineHeight": 1.08,
+   "maxLines": 2,
+   "current": "Export in one click",
+   "longest": [
+    "Export every launch cut in one click",
+    "Export every cut and caption in one click"
+   ]
+  },
+  {
+   "name": "label",
+   "x": 96,
+   "y": 216,
+   "w": 888,
+   "font": "500 34px AXI500",
+   "lineHeight": 1.25,
+   "maxLines": 1,
+   "current": "Every launch cut, ready in seconds",
+   "longest": [
+    "Every launch cut and caption, ready in seconds"
+   ]
+  },
+  {
+   "name": "result",
+   "x": 204,
+   "y": 740,
+   "w": 672,
+   "font": "700 36px AXI700",
+   "lineHeight": 1.2,
+   "maxLines": 1,
+   "current": "Exported · 312 MB",
+   "longest": [
+    "Exported · 1.24 GB · 4K HDR"
+   ]
+  },
+  {
+   "name": "closing",
+   "x": 96,
+   "y": 440,
+   "w": 888,
+   "font": "800 76px AXI800",
+   "lineHeight": 1.08,
+   "maxLines": 2,
+   "align": "center",
+   "current": "Ship your launch today.",
+   "longest": [
+    "Ship your product launch video today."
+   ]
+  }
+ ],
+ "limits": {
+  "headline": "w 888 px, max 2 lines at 76 px / 82 px line; the longest planned copy 'Export every cut and caption in one click' uses 2 lines (widest 777 px). A 3rd line is a stop: shorten the copy (the 'caption and thumbnail in one single click' variant failed with 4 lines).",
+  "label": "1 line, w 888; y = headline bottom + 22 px (moves down 82 px when the headline takes 2 lines; still 80 px above the card at y 420)",
+  "result": "1 line, w 672 inside the card",
+  "closing": "centered, max 2 lines; the current copy is 1 line with 10 px to spare (878/888) — any longer wraps to 2 lines (allowed)",
+  "logo": "no logo in this shot (none supplied)",
+  "final positions": "headline x96 y112; card 156,420 768x420 r28; button 588,684 240x88 r18; badge centre 860,512 r40; closing centred y440"
+ }
+}

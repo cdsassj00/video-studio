@@ -3,6 +3,22 @@
 One entry per change set; one article = one commit (see docs/articles/README.md). Versions: new rule/style/job =
 minor, fix = patch, layout change = major.
 
+## 2.2.0 — 2026-10-11 — article: @beamnxw motion engineering
+- `python -m studio reference <video>`: metadata, 2 fps overview sheet, motion curve / cuts / segments (`motion.json`),
+  consecutive frames `--around`, REFERENCE.md skeleton (measured / visual estimate / creative proposal).
+- `templates/brief/BRIEF.md` + `layout.json` (`python -m studio brief`): staged review (3 direction stills → stage 1 →
+  rest) wired into motion-piece, narrated-video and product-shorts skills; harness rule #6.
+- Copy fit: `python -m studio copyfit` wraps current + longest copy in the page's real fonts (`core/web/copyfit.js`);
+  runs in `preview` when layout.json exists; text hold counts from the first legible frame.
+- Corrections: `critique --correction "[info|timing|detail] <f212|f210-215|s3+f12> | observed | change | keep"`,
+  ordered info → timing → detail, max 5; partial clips `preview --range a-b` / `piece preview --range a-b`.
+- Sound: sample cues with `align` onset / peak / start (`core/onset.py`) for pieces and narrated hits; cue table
+  `python -m studio cues`; narrated builds write `build/cues.json`.
+- Scene-boundary rule (`core/rules/scene-boundaries.md`); cursor press `Motion.pressScale` / `K.pressScale`,
+  `pressCursor` option on `formSubmit` / `questionButton`; motion-numbers rows (label +0.1 s, push 1.00 → 1.03, blur).
+- Fix: single-frame preview sheet (`preview --at 1`); `piece preview --list` sheet shows exactly the listed frames.
+- Example `examples/pieces/export-demo`. All opt-in: existing episodes and pieces render byte-identical.
+
 ## 2.1.0 — 2026-10-11 — article: Opus motion stack
 - Closed-form springs (`core/web/timing.js`): presets snappy / gentle / bouncy for narrated canvas styles (`MS.E.spring*`,
   `MS.springAt`, PLAN `ease`) and pieces (`Motion.springAt`, `Motion.springEase`).

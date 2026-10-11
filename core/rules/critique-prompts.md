@@ -53,3 +53,17 @@ into `critique/pass<N>/sheet.png`. Look at it, score 1-10 (8 = would post as is)
 first; record with `--score N --defect ".." --defect ".."`. Below 8: fix ONLY the top two, re-render, run critique
 again. At most two passes; a defect that comes back is a circuit-breaker stop (use #4). Everything lands in
 `critique/LOG.md`. Use it after the manual rounds for pieces, and as the only round for daily Shorts.
+
+## 8. Corrections in four fields (independent review)
+Run the review as a separate pass that only sees the frames (a fresh session / a sub-agent with the sheet, not the
+code), and limit it to **5 frame-specific corrections**. Each correction has four fields:
+```
+[info|timing|detail] <location: global frame f212 / f210-215, or scene-local s3+f12 — always say which>
+| <observed defect, in visual terms, with the number that causes it>
+| <the ONE change (one number / one line)>
+| <what stays fixed (so the fix does not move other things)>
+```
+Fix order: **missing information / unreadable text first, then timing, then detail.** After a fix, re-render the
+affected stills AND a `--range` clip across the nearest scene boundary. Record with
+`python -m studio critique <target> --score N --correction "..." [--correction ...]` (max 5; the tool sorts them
+in fix order, fixes the top two below 8, and logs all four fields).

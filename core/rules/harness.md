@@ -15,4 +15,8 @@
 5. **Acceptance (all must hold before showing a video):** the MP4 exists; ffprobe duration = planned duration (±0.25 s
    narrated, exact frame count for pieces); QA passes (-14 LUFS, TP, codec, faststart); first frame shows the hook and
    the last frame fades (narrated) or the last→first frame seam passes (loops, `piece qa`); critique ended in ACCEPT or
-   STOP with the weak spots written down.
+   STOP with the weak spots written down; copy fit PASS when the job has layout.json; cue table checked.
+6. **Staged review** (templates/brief/BRIEF.md): three direction stills (opening, product result, closing) → build
+   the FIRST stage only → named stills (e.g. 0, 18, 42, 60, 119) + a moving `--range` preview of that stage →
+   **wait for approval** → later stages one at a time with their listed check frames → boundary clips. Never build
+   all stages before the first one is approved on a user job.

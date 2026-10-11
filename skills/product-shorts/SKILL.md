@@ -15,7 +15,9 @@ Repo root = two folders up (agent box: `/workspace/video-studio`). Core recipe: 
    are generated) or motion (how it works). `python -m studio new episodes/<slug> --style <s>`.
 3. **Script**: problem hook in 2.5 s (3 alternative hooks) → reveal → 3-4 benefit beats (one per shot, cut every
    0.6-1.6 s) → CTA ("링크는 설명란 · 프로필에!") → disclosure on the last 3-4 s.
-4. `tts` → style steps → `preview` → `build` (QA as usual). The real product image appears briefly + on the end card.
+4. `tts` → style steps → `preview` → `build` (QA as usual). Launch / product-UI shots: model each as an event
+   (start → cursor to the action → press → result → readable hold; `core/rules/scene-boundaries.md`), check the
+   longest product name / price line with `copyfit`, and use a reference video only through `python -m studio reference`. The real product image appears briefly + on the end card.
 5. **Copy per platform**: YouTube title < 70 chars + #shorts, description with link + disclosure; Reels "link in
    profile"; Threads short hook + link + disclosure. Coupang disclosure: "이 포스팅은 쿠팡 파트너스 활동의 일환으로,
    이에 따른 일정액의 수수료를 제공받습니다."

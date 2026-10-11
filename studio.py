@@ -17,6 +17,10 @@ and style (story / motion / chart / whiteboard / scrapbook / footage / capture /
   python -m studio crosspost episodes/<slug>      optional: write a cross-post payload (dry run unless --run)
   python -m studio tokens <screenshot> -o design-tokens.json      design tokens from one reference screenshot
   python -m studio critique <episode|piece> [--at ..] | --score N --defect ..   checkpoint critique loop (max 2 passes)
+  python -m studio reference <video> [--around 1.2,3.4]   reference analysis -> REFERENCE.md (core/rules/reference-analysis.md)
+  python -m studio brief <piece|episode>      copy the staged-review BRIEF.md + layout.json template
+  python -m studio copyfit <piece|episode>    longest-copy check from layout.json (also runs in preview)
+  python -m studio cues <episode|piece>        sound cue table: event frame, align, onset ms, audible frame
   python -m studio piece <new|sync|probe|preview|render|lab|sound|qa|gif|log> pieces/<name> ...   motion pieces (core/piece/cli.py)
 Run from the repo root (or `python path/to/video-studio/studio.py ...`)."""
 import argparse, json, os, shutil, sys
@@ -73,6 +77,7 @@ def main(argv=None):
     p = ep_cmd("preview", "stills / contact sheet without the full render")
     p.add_argument("--at", help="comma list of seconds, or a number N for N evenly spaced frames")
     p.add_argument("--sheet", action="store_true", help="chart: force a contact sheet for a comma list")
+    p.add_argument("--range", help="partial clip a-b (global frames, inclusive) around a scene boundary -> out/frames/range_a-b.mp4 (canvas styles; pieces: piece preview --range)")
     p = ep_cmd("build", "render + sound + mux + thumb + QA")
     p.add_argument("--allow-missing", action="store_true", help="story: gray placeholder for missing images")
     p.add_argument("--workers", type=int, help="motion/chart: parallel browser pages (default config render.workers=2)")
@@ -96,6 +101,17 @@ def main(argv=None):
     p.add_argument("target", help="episodes/<slug> or pieces/<name>"); p.add_argument("--at", help="comma list of seconds (default: 6 evenly spaced)")
     p.add_argument("--fmt", default="sq", help="pieces: sq|vt|ls"); p.add_argument("--score", type=float, help="record the score (1-10) for the latest pass")
     p.add_argument("--defect", action="append", default=[], help="a defect, most important first (repeat)"); p.add_argument("--note", default="")
+    p.add_argument("--correction", action="append", default=[], help="'[info|timing|detail] f212 | observed | the one change | what stays fixed' (max 5)")
+    p = sub.add_parser("copyfit", help="longest-copy check: layout.json strings vs box width / max lines (core/rules/copy-fit.md)")
+    p.add_argument("target", help="episodes/<slug> (after preview) or pieces/<name>"); p.add_argument("--fmt", default="sq")
+    p = sub.add_parser("reference", help="reference-video analysis: metadata, 2 fps overview sheet, --around frames, REFERENCE.md")
+    p.add_argument("video"); p.add_argument("--out", help="output folder (default: <video name>_reference next to it)")
+    p.add_argument("--around", help="comma list of seconds: consecutive source frames around each (entrance, landing)")
+    p.add_argument("--span", type=int, default=8, help="frames before/after each --around time (default 8)")
+    p = sub.add_parser("brief", help="copy templates/brief (BRIEF.md + layout.json) into a piece or episode folder")
+    p.add_argument("target")
+    p = sub.add_parser("cues", help="sound cue table beside the visual events (onset ms, audible frame)")
+    p.add_argument("target", help="episodes/<slug> or pieces/<name>"); p.add_argument("--fmt", default="sq")
     from core.piece import cli as piece_cli
     piece_cli.add_parser(sub)
     a = ap.parse_args(argv)
@@ -105,6 +121,30 @@ def main(argv=None):
     if a.cmd == "tokens":
         from core.tokens import main as tokens_main
         return tokens_main(a.image, a.out, a.k)
+    if a.cmd == "copyfit":
+        from core import web as W
+        d = Path(a.target)
+        web = d / "build" / "web" if (d / "episode.json").exists() else None
+        if web is not None and not (web / "index.html").exists():
+            sys.exit(f"{web}/index.html missing: run `python -m studio preview {d}` first")
+        if not W.copyfit(d, web, a.fmt):
+            sys.exit(1)
+        return 0
+    if a.cmd == "reference":
+        from core.reference import main as reference_main
+        return reference_main(a)
+    if a.cmd == "brief":
+        d = Path(a.target); d.mkdir(parents=True, exist_ok=True)
+        for f in ("BRIEF.md", "layout.json"):
+            src = Path(__file__).resolve().parent / "templates" / "brief" / f
+            if (d / f).exists():
+                print("keep", d / f)
+            else:
+                shutil.copy2(src, d / f); print("wrote", d / f)
+        return 0
+    if a.cmd == "cues":
+        from core.cues import main as cues_main
+        return cues_main(a)
     if a.cmd == "critique":
         from core.critique import main as critique_main
         return critique_main(a)
@@ -122,6 +162,9 @@ def main(argv=None):
     if a.cmd == "excerpt":
         from core.excerpt import excerpt
         return excerpt(a.src, a.dst, a.words, a.style, a.format)
+    if a.cmd in ("preview", "build") and not (Path(a.episode) / "episode.json").exists() and (Path(a.episode) / "index.html").exists():
+        sys.exit(f"{a.episode} is a motion piece: use `python -m studio piece {a.cmd if a.cmd == 'preview' else 'render'} {a.episode} ...`"
+                 + (f" (e.g. --range {a.range})" if getattr(a, "range", None) else ""))
     ep = Episode(a.episode, load_config(a.episode, a.config))
     if a.cmd not in ("login", "upload", "crosspost", "shots", "chapters") and not ep.style:
         sys.exit(f"{ep.dir}/episode.json 에 \"style\" 이 없습니다 ({'|'.join(STYLES)})")

@@ -262,3 +262,14 @@ general updates those files, not this recipe (see skill `ingest-article`).
   passes; a repeated defect trips the circuit breaker (STOP, ship with the weak spots logged or ask the user).
   Log: `critique/LOG.md`, state `critique/state.json`.
 - **Acceptance** before showing the MP4: QA all OK, duration as planned, critique ACCEPT or STOP-with-notes.
+
+## Reference, brief, copy fit, range preview, cues, corrections (2.2.0)
+- `python -m studio reference <video>` → REFERENCE.md skeleton (measured vs visual estimate vs proposal).
+- `python -m studio brief <ep>` → BRIEF.md + layout.json; `python -m studio copyfit <ep>` checks the layout boxes in the
+  episode's own fonts (`build/web`, run `preview` once first); `preview` re-runs it when layout.json exists.
+- `python -m studio preview <ep> --range 285-315` → `out/frames/range_285-315.mp4` around a scene boundary (with
+  `build/mix.wav` audio when present).
+- sound.json hits can be samples: `{"at": "w:10", "type": "sample", "file": "sfx/click.wav", "align": "onset"}`;
+  synth hits accept `"align"` too. Old hits are unchanged. `python -m studio cues <ep>` → cue table (`s3+f12` labels).
+- `K.formSubmit` / `K.questionButton` take `pressCursor: true` for the 1 → 0.92 → 1 cursor press (default off).
+- Corrections: `critique <ep> --correction "[info] s3+f12 | observed | change | keep"`.

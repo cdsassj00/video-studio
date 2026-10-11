@@ -1,0 +1,3 @@
+Independent check: decoded AAC vs a 40 ms ground-truth window centred on each sample's true onset/peak (generator timings: click transient at 25.000 ms, reveal hit at 150.000 ms), normalised cross-correlation, +-200 ms search.
+compensated (align onset / peak): click (event f195) audible at f195.996 = +0.996 f (r 0.49); reveal (event f210) audible at f211.000 = +1.000 f (r 0.71)
+uncompensated (align start): click (event f195) audible at f196.750 = +1.750 f (r 0.51); reveal (event f210) audible at f215.500 = +5.500 f (r 0.84)

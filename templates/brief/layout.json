@@ -1,0 +1,11 @@
+{
+ "size": [1080, 1080],
+ "fps": 30,
+ "boxes": [
+  {"name": "headline", "x": 96, "y": 120, "w": 888, "font": "800 76px Inter", "lineHeight": 1.08, "maxLines": 2,
+   "current": "Your opening line", "longest": ["The longest headline this slot will ever need to hold"]},
+  {"name": "label", "x": 96, "y": 330, "w": 700, "font": "500 34px Inter", "lineHeight": 1.25, "maxLines": 1,
+   "current": "Support copy", "longest": ["Longest expected support copy"]}
+ ],
+ "limits": {"headline": "w 888 px, max 2 lines at 76 px", "logo": "none", "final positions": "fill in after the check"}
+}

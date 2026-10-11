@@ -6,16 +6,47 @@ re-render -> at most two passes. Every pass is logged in <target>/critique/LOG.m
   python -m studio critique <target> --score 7 --defect "most important" --defect "second" [--note ".."]
         -> ACCEPT (score >= 8) | FIX (fix only the top two, re-render, run critique again) | STOP (2 passes used, or a
            defect repeated = circuit breaker: the fix did not hold -> core/rules/critique-prompts.md #4, tell the user)
+  python -m studio critique <target> --score 6 --correction "[info] f212 | headline wraps to 3 lines | font 76 -> 68 px | card rect, timing"
+        4-field corrections (location | observed defect | the ONE change | what stays fixed), at most 5 per pass,
+        location = global frame f212 (or f210-215) or scene-local s3+f12; sorted fix-first: [info] missing info /
+        unreadable text, then [timing], then [detail] (core/rules/critique-prompts.md #8).
 The agent looks at critique/pass<N>/sheet.png itself and scores it; this tool keeps the numbers honest and the loop bounded.
 Rules: core/rules/critique-prompts.md #7, core/rules/harness.md."""
-import datetime, json, shutil, subprocess, sys
+import datetime, json, re, shutil, subprocess, sys
 from pathlib import Path
 
-THRESHOLD, MAX_PASSES = 8, 2
+THRESHOLD, MAX_PASSES, MAX_CORRECTIONS = 8, 2, 5
+ORDER = {"info": 0, "timing": 1, "detail": 2}
+LOC = re.compile(r"^(f\d+(-\d+)?|s\d+\+f\d+(-\d+)?)$")
+
+
+def parse_corrections(items):
+    """'[kind] location | observed | change | keep' -> dicts sorted fix-first (info, timing, detail, untagged)"""
+    if len(items) > MAX_CORRECTIONS:
+        sys.exit(f"{len(items)} corrections: the cap is {MAX_CORRECTIONS} per pass — keep the {MAX_CORRECTIONS} that matter most")
+    out = []
+    for i, c in enumerate(items):
+        parts = [x.strip() for x in c.split("|")]
+        if len(parts) != 4 or not all(parts):
+            sys.exit(f"correction {i + 1} needs 4 fields 'location | observed defect | the one change | what stays fixed': {c!r}")
+        m = re.match(r"^\[(info|timing|detail)\]\s*(.*)$", parts[0]); kind = m.group(1) if m else None
+        loc = m.group(2) if m else parts[0]
+        if not LOC.match(loc):
+            sys.exit(f"correction {i + 1}: location {loc!r} must be a labelled frame: global f212 / f210-215, or scene-local s3+f12")
+        out.append({"kind": kind, "location": loc, "observed": parts[1], "change": parts[2], "keep": parts[3], "i": i})
+    out.sort(key=lambda x: (ORDER.get(x["kind"], 3), x["i"]))
+    for x in out:
+        x.pop("i")
+    return out
+
+
+def fmt_corr(x):
+    return f"{('[' + x['kind'] + '] ') if x['kind'] else ''}{x['location']} | {x['observed']} | change: {x['change']} | keep: {x['keep']}"
 PROMPT = """Review {sheet} (checkpoints at {at} s). You are a senior motion designer looking at frames, not code.
 Score 1-10 (8 = would post as is). List defects, most important first, each with the checkpoint time and the
 number that causes it (font size, ease, duration, position). Check core/rules/banned-moves.md.
-Then record: python -m studio critique {target} --score <n> --defect "<1st>" --defect "<2nd>" ..."""
+Then record: python -m studio critique {target} --score <n> --correction "[info|timing|detail] f<global frame> | observed |
+the one change | what stays fixed" (max 5; fix order info -> timing -> detail) — or short --defect "<1st>" --defect "<2nd>"."""
 
 
 def _state(d):
@@ -85,7 +116,12 @@ def main(a):
     if a.score is not None:
         if not P or P[-1].get("score") is not None:
             sys.exit("no unscored pass: run `python -m studio critique <target>` first")
+        corr = parse_corrections(getattr(a, "correction", []) or [])
+        if corr:
+            a.defect = [x["observed"] for x in corr] + [d for d in a.defect if d not in [x["observed"] for x in corr]]
         cur = P[-1]; cur["score"] = a.score; cur["defects"] = a.defect; cur["note"] = a.note
+        if corr:
+            cur["corrections"] = corr
         prev = {x.strip().lower() for p in P[:-1] for x in p.get("defects", [])}
         repeated = [x for x in a.defect[:2] if x.strip().lower() in prev]
         if a.score >= st["threshold"]:
@@ -95,14 +131,16 @@ def main(a):
         elif cur["n"] >= st["max_passes"]:
             cur["decision"] = "STOP"; cur["why"] = f"{st['max_passes']} passes used"
         else:
-            cur["decision"] = "FIX"; cur["fix"] = a.defect[:2]
+            cur["decision"] = "FIX"; cur["fix"] = [fmt_corr(x) for x in corr[:2]] if corr else a.defect[:2]
         _save(d, st)
         _log(d, f"- score {a.score:g}/10 → **{cur['decision']}**" + (f" ({cur.get('why')})" if cur.get("why") else "")
-             + "".join(f"\n  - defect {i + 1}{' (fix)' if cur['decision'] == 'FIX' and i < 2 else ''}: {x}" for i, x in enumerate(a.defect))
+             + ("".join(f"\n  - correction {i + 1}{' (fix)' if cur['decision'] == 'FIX' and i < 2 else ''}: {fmt_corr(x)}" for i, x in enumerate(corr)) if corr else
+                "".join(f"\n  - defect {i + 1}{' (fix)' if cur['decision'] == 'FIX' and i < 2 else ''}: {x}" for i, x in enumerate(a.defect)))
              + (f"\n  - note: {a.note}" if a.note else "") + "\n")
         print(f"pass {cur['n']}: {a.score:g}/10 -> {cur['decision']}")
         if cur["decision"] == "FIX":
-            print("fix ONLY these two, re-render, then run critique again:\n  1. " + "\n  2. ".join(cur["fix"]))
+            print("fix ONLY these two, re-render the affected stills + a --range preview across the boundary, then run critique again:\n  1. "
+                  + "\n  2. ".join(cur["fix"]))
         elif cur["decision"] == "STOP":
             print("stop iterating:", cur["why"], "— ship with the weak spots logged, or ask the user.")
         return 0

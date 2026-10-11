@@ -20,9 +20,16 @@ Hits  : {"type": clank|knock|boom|riser|bell|bells|whoosh|pop|sparkle|creak
                  |thunk (cutout placed on paper) |tape (tape tear) |click (UI click: "freq" 1800, "decay" 0.012), "at", "gain", ...}
 BGM: when music is on (core/music.py, env SHORTS_MUSIC=1) the musical beds pad|ostinato|drone|warm|plucks|musicbox
        are skipped (add "with_music": true to keep one); foley beds and all hits stay.
+Samples: {"type": "sample", "file": "sfx/click.wav" (relative to the episode), "at", "gain", "align": "onset" (default)
+         | "peak" | "start", "thresh_db": -20}: the file's leading quiet part is measured (core/onset.py) and the cue is
+         moved earlier so the AUDIBLE onset (or the peak, e.g. a reveal's strongest hit) lands on "at". Synthesized hits
+         take the same "align" (default none = sample 0, unchanged).
+Cue list: every hit is written to build/cues.json (event time/frame, align, onset ms, audible time);
+         `python -m studio cues <episode>` prints it beside the visual events.
 Hit options: "keep": seconds the hit is NOT ducked under the voice (impacts). "silence": [[a,b],...] dips beds before impacts.
 """
 import json, re, subprocess, sys, wave
+sys.path.insert(0, __import__('os').path.abspath(__import__('os').path.join(__file__, '..', '..', '..')))   # repo root (core.onset)
 import numpy as np
 from scipy.signal import lfilter, butter
 
@@ -40,7 +47,7 @@ rng = np.random.default_rng(cfg.get('seed', 1))
 # shared rule (core/rules/sfx-sync.md): a hit lands N video frames AFTER the visual event it marks. 1 = recommended;
 # default 0 keeps old episodes byte-identical. New templates set "hitOffsetFrames": 1.
 _ej = os.path.join(ep, 'episode.json'); BEAT = (rd(_ej).get('beat') if os.path.exists(_ej) else None) or None
-HOFF = float(cfg.get('hitOffsetFrames', 0)) / float(TL.get('fps', 30))
+FPS = float(TL.get('fps', 30)); HOFF = float(cfg.get('hitOffsetFrames', 0)) / FPS
 
 def T(v):
     if isinstance(v, (int, float)): return float(v)
@@ -64,7 +71,14 @@ def bp(x, lo, hi, o=2):
 def win(a, b, fi=0.5, fo=0.5): return np.clip((t - a) / fi, 0, 1) * np.clip((b - t) / fo, 0, 1)
 def seg(d): n = int(d * SR); return n, np.arange(n) / SR
 def noise(n): return rng.standard_normal(n)
+ALIGN = [None]   # (mode, thresh_db) while a hit with "align" is being placed; None = place at sample 0 (old)
+CUES = []
 def add(dst, c, s, pan=0.0, g=1.0):
+    if CUES and 'audible_s' not in CUES[-1]:   # first sound of the current hit: measure (report only) / align (opt-in)
+        from core.onset import onset
+        on = onset(s, SR, *(ALIGN[0] or ('onset', -20.0)))
+        if ALIGN[0]: c -= on / SR
+        CUES[-1].update(onset_ms=round(on / SR * 1000, 2), start_s=round(c, 4), audible_s=round(c + on / SR, 4))
     i = int(c * SR); m = max(0, min(len(s), N - i))
     if m <= 0 or i < 0: return
     dst[i:i + m, 0] += s[:m] * (1 - pan) * g; dst[i:i + m, 1] += s[:m] * (1 + pan) * g
@@ -172,7 +186,19 @@ def bed(b):
 
 def hit(h, dst):
     typ = h['type']; c = T(h['at']) + HOFF; g = h.get('gain', 1.0); pan = h.get('pan', 0)
-    if typ == 'clank': add(dst, c, clank(0.5 * g, h.get('freq', 1200)), pan)
+    al = h.get('align', 'onset' if typ == 'sample' else None)
+    ALIGN[0] = (al, h.get('thresh_db', -20.0)) if al and al != 'start' else None
+    CUES.append({'type': typ, 'at': h['at'], 'event_s': round(T(h['at']), 4), 'event_frame': round(T(h['at']) * FPS, 2),
+                 'offset_frames': cfg.get('hitOffsetFrames', 0), 'align': al or 'start'})
+    try: _hit(typ, h, dst, c, g, pan)
+    finally: ALIGN[0] = None
+    if 'audible_s' in CUES[-1]: CUES[-1]['audible_frame'] = round(CUES[-1]['audible_s'] * FPS, 2)
+
+def _hit(typ, h, dst, c, g, pan):
+    if typ == 'sample':
+        from core.onset import load
+        x = load(os.path.join(ep, h['file']), SR); add(dst, c, x / (np.max(np.abs(x)) + 1e-12) * 0.45 * g, pan)
+    elif typ == 'clank': add(dst, c, clank(0.5 * g, h.get('freq', 1200)), pan)
     elif typ == 'knock': add(dst, c, knock(0.4 * g), pan)
     elif typ == 'boom': add(dst, c, boom(0.75 * g, h.get('bell', 74)), pan)
     elif typ == 'riser': d = h.get('dur', 1.0); add(dst, c - d, riser(d, 0.35 * g), pan)   # ends AT the time
@@ -224,5 +250,7 @@ for h in cfg.get('hits', []):
 gh = np.maximum(gh, mask)
 mix = voice[:, None] + st * cfg.get('bedLevel', 0.30) * g[:, None] + hits * cfg.get('hitLevel', 0.45) * gh[:, None]
 mix *= 0.9 / np.max(np.abs(mix))
+json.dump({'fps': FPS, 'hitOffsetFrames': cfg.get('hitOffsetFrames', 0), 'cues': CUES},
+          open(os.path.join(os.path.dirname(os.path.abspath(out)), 'cues.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 wv = wave.open(out, 'wb'); wv.setnchannels(2); wv.setsampwidth(2); wv.setframerate(SR); wv.writeframes((mix * 32767).astype(np.int16).tobytes()); wv.close()
 print(f'✓ {out} ({TOTAL}s, {len(cfg.get("beds", []))} beds, {len(cfg.get("hits", []))} hits)')

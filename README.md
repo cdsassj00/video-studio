@@ -45,7 +45,11 @@ python -m studio piece lab onion pieces/<이름>/out/sq_r1 60 120 --step 4      
 python -m studio piece render pieces/<이름> --fmt sq --blur 4               # 최종 (세로 --fmt vt, 가로 --fmt ls)
 python -m studio piece sound pieces/<이름> && python -m studio piece qa pieces/<이름> --fmt sq
 python -m studio piece gif pieces/<이름> --fmt sq && python -m studio piece log pieces/<이름> "약점"
+python -m studio piece preview pieces/<이름> --fmt sq --range 180-249        # 장면 경계 부분 클립 (소리 있으면 같이)
 ```
+브리프 단계 검토(2.2.0): `python -m studio reference <참고영상>` → `python -m studio brief pieces/<이름>` (BRIEF.md + layout.json)
+→ `python -m studio copyfit pieces/<이름>` (가장 긴 문구까지) → 방향 정지 화면 3장 → 1단계(첫 장면들) 승인 → 나머지 → 수정은
+4칸 형식 `critique --correction` → `python -m studio cues pieces/<이름>` (효과음 큐 표). 예제: `examples/pieces/export-demo`.
 자세한 절차: `docs/recipes/piece.md`. GPU 없는 박스에서는 레이마칭 3D 가 느려요 (1080 서브프레임당 1~2.5초).
 
 ## 스타일 섞기
@@ -109,6 +113,12 @@ ElevenLabs 키: 윈도우 `setx ELEVENLABS_API_KEY "키"` (터미널 새로 열�
 | `python -m studio footage <ep> [--shots 3,9] [--dry] [--refresh]` | (footage) 장면별 스톡 영상 검색·다운로드(캐시), 출처를 설명란에 자동 기록, 검토용 `out/stock_sheet.png` |
 | `python -m studio preview <ep> --at 1,10,20` | 본 렌더 전 정지 화면 확인 (`--at 24` = 24장 컷 모음) |
 | `python -m studio critique <ep\|piece> --at 1.5,4,7.5,10,13` | 체크포인트 정지 화면 → 1~10점 채점 기록(`--score 7 --defect ".." --defect ".."`). 8점 미만이면 상위 결함 2개만 고치고 다시, 최대 2회, 같은 결함 반복 시 중단. 기록 `critique/LOG.md` |
+| `python -m studio preview <ep> --range 180-249` | 부분 클립 (전역 프레임, 양끝 포함) → `out/frames/range_180-249.mp4` (`build/mix.wav` 가 있으면 소리 포함). 장면 경계 확인용 |
+| `python -m studio critique <ep\|piece> --correction "[info] f212 \| 보이는 것 \| 바꿀 것 \| 유지할 것"` | 4칸 수정 지시 추가 (위치는 `f212`·`f210-215`·`s3+f12`, 순서 정보→타이밍→디테일, 한 번에 최대 5개, 위 2개만 이번 패스에 고침) |
+| `python -m studio reference <영상> [--out 폴더] [--around 6.5,7] [--span 8]` | 참고 영상 분석: 메타데이터(측정), 2fps 개요 시트, 움직임 곡선·컷·구간·박스(`motion.json`), 지정 시각 연속 프레임, `REFERENCE.md` 틀 (측정 / 눈대중 / 창작 제안 구분) |
+| `python -m studio brief <ep\|piece>` | `templates/brief/BRIEF.md` + `layout.json` 복사 (없을 때만): 목표 → 납품·소스 → 레이아웃 → 장면 표 → 단계 검토 |
+| `python -m studio copyfit <ep\|piece> [--fmt sq]` | `layout.json` 의 글상자에 지금 문구 + 가장 긴 문구를 실제 페이지 폰트로 줄바꿈해 검사 → `out/copyfit.png`·`.json`, 넘치면 종료 코드 1. `preview` 도 layout.json 이 있으면 자동 실행 |
+| `python -m studio cues <ep\|piece> [--fmt sq]` | 효과음 큐 표: 이벤트 프레임, 소리, 정렬(onset/peak/start), 측정한 시작 지점(ms), 들리는 프레임, QA 측정값 |
 | `python -m studio tokens <참고화면.png> -o episodes/<이름>/design-tokens.json` | 참고 스크린샷 한 장에서 색 팔레트·역할(배경/면/글자/강조) 추출 → episode.json `"tokens"` 로 사용 (모서리·여백·글자 크기는 직접 재서 기입) |
 | `python -m studio music <ep> [--force] [--prompt "..."] [--synth]` | 배경음악(BGM): ElevenLabs 연주곡(보컬 없음, 길이 = 내레이션 + 1초)을 `music.mp3` 로 저장(캐시). 분위기는 episode.json `music_mood` (ainews = 긴장감 있는 뉴스/테크 비트 116 BPM). API 실패 시 같은 분위기의 합성 배경음 |
 | `python -m studio build <ep> [--no-music]` | 렌더 + 사운드 + BGM(쇼츠 기본) + 음량 + 썸네일 + QA → `out/<이름>.mp4`. 소리만 다시: `step <ep> mux` |

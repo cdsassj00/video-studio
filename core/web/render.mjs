@@ -8,6 +8,7 @@
 //   node core/web/render.mjs <webdir> <outdir> --stills 1,6.5,13          # full-size PNG stills
 //   node core/web/render.mjs <webdir> <sheet.png> --sheet 24              # contact sheet, N evenly spaced frames
 //   node core/web/render.mjs <webdir> <sheet.png> --sheet 16.0,16.3,16.6  # contact sheet at given times
+//   node core/web/render.mjs <webdir> <clip.mp4> --range 180-249          # partial range (global frames, inclusive)
 //   node core/web/render.mjs <webdir> --info                              # only write <webdir>/timeline.json
 //
 // Env: CHROMIUM_PATH (use a specific Chromium), FORMAT=jpeg (faster, lossy), FFMPEG (ffmpeg binary).
@@ -76,7 +77,7 @@ if (opt('--stills') || opt('--sheet')) {
     for (let i = 0; i < pad; i++) fl.push(`color=black:s=${TW}x${TH}:d=1[p${i}]`);
     const ins = files.map((_, i) => `[v${i}]`).join('') + Array.from({ length: pad }, (_, i) => `[p${i}]`).join('');
     const layout = Array.from({ length: cols * rows }, (_, i) => `${(i % cols) * TW}_${Math.floor(i / cols) * TH}`).join('|');
-    fl.push(`${ins}xstack=inputs=${cols * rows}:layout=${layout}[o]`);
+    fl.push(cols * rows === 1 ? `${ins}null[o]` : `${ins}xstack=inputs=${cols * rows}:layout=${layout}[o]`);   // xstack needs >= 2 inputs
     try { execFileSync(FF, [...args, '-filter_complex', fl.join(';'), '-map', '[o]', '-frames:v', '1', out], { stdio: 'pipe' }); }
     catch { // ffmpeg without fontconfig/drawtext: same sheet without time labels
       const fl2 = fl.map((x) => x.replace(/,drawtext=[^\[]*/, ''));
@@ -85,6 +86,22 @@ if (opt('--stills') || opt('--sheet')) {
     console.log(`✓ contact sheet ${out} (${files.length} frames)`);
   } else console.log(`✓ ${files.length} stills in ${out}`);
   await browser.close(); process.exit(0);
+}
+
+// partial range: global frames a..b inclusive, one page, silent clip (scene-boundary review; core/rules/scene-boundaries.md)
+if (opt('--range')) {
+  const total = Math.round(duration * fps);
+  let [a, b] = opt('--range').split('-').map(Number); b = Math.min(b, total - 1);
+  if (!(a >= 0 && b >= a)) { console.error(`bad --range ${opt('--range')} (frames 0-${total - 1})`); process.exit(1); }
+  fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
+  const ff = spawn(FF, ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', FMT === 'jpeg' ? 'mjpeg' : 'png', '-i', '-',
+    '-c:v', 'libx264', '-profile:v', 'main', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(fps), '-movflags', '+faststart', out],
+  { stdio: ['pipe', 'ignore', 'inherit'] });
+  for (let i = a; i <= b; i++) { const buf = await grab(page0, i / fps); if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r)); }
+  ff.stdin.end(); const code = await new Promise((r) => ff.on('close', r)); await browser.close();
+  if (code !== 0) process.exit(1);
+  console.log(`✓ range ${a}-${b} (${b - a + 1} frames, ${(a / fps).toFixed(2)}-${((b + 1) / fps).toFixed(2)} s) -> ${out}`);
+  process.exit(0);
 }
 
 // full render: split frames across workers, each encodes a segment, then concat (stream copy)

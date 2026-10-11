@@ -2,9 +2,12 @@
 shared core. Method: core/rules/ (numeric prompt, render contract, critique loop, 1-frame SFX sync, banned moves).
 
   piece new <dir>                       pieces/<name>/ with prompt.md (numeric template), LOG.md, starter index.html
-  piece sync [<index.html> ...]         inline core/piece/motion.js between /*<motion.js>*/ markers (default: pieces/* + examples/pieces/*)
+  piece sync [<index.html> ...]         inline core/web/timing.js, core/web/copyfit.js, core/piece/motion.js between their /*<name>*/ markers (default: pieces/* + examples/pieces/*)
   piece probe <dir> [--fmt sq]          planned-vs-actual audit + per-frame probe values (no pixels)
   piece preview <dir> [--fmt sq] [--scale 0.5] [--tag r1] [--workers 4] [--frames a-b] [--step 1]   draft render + contact sheet
+        [--list 0,18,42,60,119]   named stills only (staged review, templates/brief/BRIEF.md)
+        [--range 180-249]         partial clip around a scene boundary (+ audio slice when out/audio exists)
+        (+ longest-copy check when the piece has layout.json)
   piece render <dir> [--fmt sq] [--blur 4] [--workers 4] [--tag final]                              final render (resumable)
   piece lab <stills|sheet|onion|speed|pair> ...   lab views (see core/piece/lab.py)
   piece sound <dir> [--fmt sq]          synthesized sound, hits exactly 1 frame after the visual event (needs probe)
@@ -58,7 +61,8 @@ def _fmt_args(rest):
 def sync(targets):
     """Inline core/web/timing.js and core/piece/motion.js between their markers (pieces stay one self-contained file).
     Only markers present in the page are filled, so old pieces without a timing.js marker are left as they were."""
-    libs = {"timing.js": STUDIO_DIR / "core" / "web" / "timing.js", "motion.js": HERE / "motion.js"}
+    libs = {"timing.js": STUDIO_DIR / "core" / "web" / "timing.js", "copyfit.js": STUDIO_DIR / "core" / "web" / "copyfit.js",
+            "motion.js": HERE / "motion.js"}
     files = [Path(t) for t in targets] or sorted(list(STUDIO_DIR.glob("pieces/*/index.html")) + list(STUDIO_DIR.glob("examples/pieces/*/index.html")))
     for p in files:
         s0 = s = p.read_text(encoding="utf-8")
@@ -102,10 +106,16 @@ def main(a):
                 extra += ["--tag", "preview"]
         elif "--tag" not in extra:
             extra += ["--tag", "final"]
+        if "--range" in extra:                                   # boundary clip: own folder, never resume stale frames
+            extra[extra.index("--tag") + 1] = f"range_{_opt(extra, '--range')}"
+            shutil.rmtree(Path(d) / "out" / f"{_opt(extra, '--fmt')}_{_opt(extra, '--tag')}", ignore_errors=True)
         _node("--piece", d, *extra)
         outdir = Path(d) / "out" / f"{_opt(extra, '--fmt')}_{_opt(extra, '--tag')}"
-        if act == "preview" and (outdir / "frames").is_dir():
-            _py("lab.py", "sheet", outdir, "--every", _opt(extra, "--every", "12"))
+        if act == "preview" and (outdir / "frames").is_dir() and "--range" not in extra:
+            _py("lab.py", "sheet", outdir, "--every", _opt(extra, "--every", "1" if "--list" in extra else "12"))
+        if act == "preview" and (Path(d) / "layout.json").exists():   # longest-copy check, opt-in (core/rules/copy-fit.md)
+            from core.web import copyfit
+            copyfit(d, fmt=_opt(extra, "--fmt"))
         return
     if act == "lab":
         return _py("lab.py", *rest)

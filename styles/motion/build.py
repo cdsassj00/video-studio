@@ -66,9 +66,24 @@ class Canvas:
     def preview(self, ep, a):
         web = self.prepare(ep)
         (ep.out / "frames").mkdir(parents=True, exist_ok=True)
+        if getattr(a, "range", None):                 # partial-range clip around a scene boundary (global frames)
+            clip = ep.out / "frames" / f"range_{a.range}.mp4"
+            W.render(ep, web, clip, "--range", a.range)
+            mix = ep.build / "mix.wav"
+            if mix.exists():                          # add the matching audio from the last build (same frames)
+                fps = W.timeline(web).get("fps", 30)
+                f0 = int(a.range.split("-")[0]); tmp = clip.with_suffix(".a.mp4")
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(clip), "-ss", f"{f0 / fps:.4f}", "-i", str(mix), "-map", "0:v",
+                                "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", str(tmp)], check=True)
+                tmp.replace(clip); print("  + audio from", mix)
+            print("range preview ->", clip)
+            if not a.at:
+                return
         out = ep.out / "frames" / "sheet.png"
         W.render(ep, web, out, "--sheet", a.at or ("16" if ep.landscape else "24"))
         print("preview ->", out, f"(live: open {web / 'index.html'}?play in a browser)")
+        if (ep.dir / "layout.json").exists():          # longest-copy check (core/rules/copy-fit.md), opt-in
+            W.copyfit(ep.dir, web)
 
     def sound(self, ep, web):
         from core import music
