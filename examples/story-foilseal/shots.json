@@ -1,0 +1,360 @@
+{
+ "narration": "narration.mp3",
+ "duration": 55.52,
+ "timing_note": "Timed to Bin narration (speed 1.15, single with-timestamps take). Cuts at midpoint of pauses; last shot holds 1.1s after narration ends.",
+ "aspect_note": "Generate 16:9 stills; render composes into 1080x1920 (fixed question title top, 16:9 band center, subtitles over band bottom).",
+ "shots": [
+  {
+   "id": 1,
+   "type": "video",
+   "line": "약 뚜껑을 열면, 은박 막이 붙어 있죠.",
+   "overlay": "지금, 약병 뚜껑 아래",
+   "prompt": "Extreme close-up of hands unscrewing the white child-resistant cap of a plain unlabeled white plastic medicine bottle on a bathroom counter, revealing a shiny intact silver foil seal stretched tight over the bottle mouth, soft morning window light, everyday and intriguing. Cinematic, photorealistic, modern-day look, anamorphic lighting, shallow depth of field, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "The cap twists off and lifts away, revealing the gleaming silver foil seal; light glints across the foil; slow push-in.",
+   "start": 0.0,
+   "end": 3.3,
+   "speech_start": 0.0,
+   "speech_end": 2.74,
+   "first_word": 0,
+   "file": "gen/01.jpg",
+   "clip": "gen/01.mp4"
+  },
+  {
+   "id": 2,
+   "type": "image",
+   "line": "1982년 9월, 시카고.",
+   "overlay": "1982년 9월 · 미국 시카고",
+   "prompt": "An early-1980s Chicago suburban street on an early autumn morning, modest houses with lawns, early-80s sedans parked at the curb, first yellow leaves, the distant city skyline hazy on the horizon, calm and ordinary. Cinematic, photorealistic, early-1980s period film look, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "",
+   "start": 3.3,
+   "end": 6.29,
+   "speech_start": 3.866,
+   "speech_end": 6.072,
+   "first_word": 7,
+   "file": "gen/02.jpg"
+  },
+  {
+   "id": 3,
+   "type": "image",
+   "line": "열두 살 소녀가 진통제 캡슐을 먹고 숨집니다.",
+   "overlay": "12살 소녀 · 진통제 캡슐 한 알",
+   "prompt": "An early-1980s family kitchen at dawn: on the counter a glass of water, an open plain unlabeled medicine bottle and a single two-tone capsule beside it, a child's school backpack and a cereal bowl softly out of focus, cold blue light, quietly ominous, no people. Cinematic, photorealistic, early-1980s period film look, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "",
+   "start": 6.29,
+   "end": 10.14,
+   "speech_start": 6.513,
+   "speech_end": 9.578,
+   "first_word": 10,
+   "file": "gen/03.jpg"
+  },
+  {
+   "id": 4,
+   "type": "image",
+   "line": "같은 날, 한 가족 세 명도 같은 약병의 캡슐을 먹고 쓰러집니다.",
+   "overlay": "같은 날 · 한 가족 3명",
+   "prompt": "A dim early-1980s suburban living room in the evening, a dining table with three empty chairs pushed back, the same plain unlabeled medicine bottle standing on the table with its cap off, red ambulance light flashing through the window curtains, no people. Cinematic, photorealistic, early-1980s period film look, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "",
+   "start": 10.14,
+   "end": 15.8,
+   "speech_start": 10.704,
+   "speech_end": 15.442,
+   "first_word": 17,
+   "file": "gen/04.jpg"
+  },
+  {
+   "id": 5,
+   "type": "video",
+   "line": "사흘 만에 일곱 명.",
+   "overlay": "사흘 만에 7명 사망",
+   "prompt": "An early-1980s ambulance parked on a wet suburban street at night, red emergency lights flashing and reflecting on the wet asphalt and nearby house walls, no people visible, grim and urgent. Cinematic, photorealistic, early-1980s period film look, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "Red and white emergency lights rotate and sweep across the wet street and houses, rain drizzles, slow lateral camera drift.",
+   "flash": false,
+   "start": 15.8,
+   "end": 17.94,
+   "speech_start": 16.15,
+   "speech_end": 17.59,
+   "first_word": 28,
+   "file": "gen/05.jpg",
+   "clip": "gen/05.mp4"
+  },
+  {
+   "id": 6,
+   "type": "image",
+   "line": "캡슐엔 청산가리가 들어 있었습니다.",
+   "overlay": "캡슐 속 청산가리",
+   "prompt": "A 1980s forensic laboratory bench: gloved hands holding a two-tone capsule pulled apart over a glass dish, revealing grainy off-white powder, test tubes and a microscope behind, cold fluorescent light, clinical and chilling. Cinematic, photorealistic, early-1980s period film look, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "",
+   "start": 17.94,
+   "end": 21.21,
+   "speech_start": 18.298,
+   "speech_end": 20.55,
+   "first_word": 32,
+   "file": "gen/06.jpg"
+  },
+  {
+   "id": 7,
+   "type": "image",
+   "line": "누가 넣었을까요?",
+   "overlay": "누가 넣었을까?",
+   "prompt": "An empty early-1980s drugstore aisle at night under flickering fluorescent lights, shelves of plain unbranded medicine boxes and bottles, one conspicuous gap on a shelf, long shadows, suspenseful. Cinematic, photorealistic, early-1980s period film look, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "",
+   "start": 21.21,
+   "end": 23.17,
+   "speech_start": 21.862,
+   "speech_end": 22.872,
+   "first_word": 36,
+   "file": "gen/07.jpg"
+  },
+  {
+   "id": 8,
+   "type": "image",
+   "line": "범행 장소는 공장이 아니라,",
+   "overlay": "공장이 아니라",
+   "prompt": "An early-1980s pharmaceutical factory production line, rows of plain white bottles moving on a conveyor through clean stainless machinery, workers in white coats and caps seen from behind and blurred, bright and orderly. Cinematic, photorealistic, early-1980s period film look, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "",
+   "start": 23.17,
+   "end": 25.4,
+   "speech_start": 23.476,
+   "speech_end": 25.183,
+   "first_word": 38,
+   "file": "gen/08.jpg"
+  },
+  {
+   "id": 9,
+   "type": "video",
+   "line": "가게 진열대였습니다.",
+   "overlay": "가게 진열대",
+   "prompt": "A long early-1980s retail drugstore shelf of plain unbranded medicine bottles and boxes under buzzing fluorescent light, an empty aisle, a shopping basket left on the floor, uneasy stillness. Cinematic, photorealistic, early-1980s period film look, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "Slow tracking dolly along the shelf, the fluorescent tube overhead flickers briefly, the bottles pass in the foreground in shallow focus.",
+   "start": 25.4,
+   "end": 27.64,
+   "speech_start": 25.624,
+   "speech_end": 27.226,
+   "first_word": 42,
+   "file": "gen/09.jpg",
+   "clip": "gen/09.mp4"
+  },
+  {
+   "id": 10,
+   "type": "image",
+   "line": "누군가 약병을 열어 독을 넣고, 다시 선반에 올려놓은 겁니다.",
+   "overlay": "누군가 열고, 다시 선반에",
+   "prompt": "Close-up of a gloved hand setting a plain unlabeled medicine bottle back into its place on a 1980s drugstore shelf among identical bottles, the person's face and body out of frame, harsh overhead light, sinister and quiet. Cinematic, photorealistic, early-1980s period film look, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "",
+   "start": 27.64,
+   "end": 33.01,
+   "speech_start": 28.05,
+   "speech_end": 32.601,
+   "first_word": 44,
+   "file": "gen/10.jpg"
+  },
+  {
+   "id": 11,
+   "type": "image",
+   "line": "열었던 흔적은, 남지 않았습니다.",
+   "overlay": "열었던 흔적이 없다",
+   "prompt": "Macro close-up of the open mouth of an early-1980s plain medicine bottle with its cap removed, a small wad of cotton visible inside, no seal of any kind on the rim, the cap lying beside it, cold light, unsettling simplicity. Cinematic, photorealistic, early-1980s period film look, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "",
+   "start": 33.01,
+   "end": 36.47,
+   "speech_start": 33.426,
+   "speech_end": 35.91,
+   "first_word": 53,
+   "file": "gen/11.jpg"
+  },
+  {
+   "id": 12,
+   "type": "image",
+   "line": "한 달여 뒤, 미국은 열면 티가 나는 포장을 의무화합니다.",
+   "overlay": "한 달여 뒤 · '열면 티 나는 포장' 의무화",
+   "prompt": "An early-1980s packaging line close-up: plain white bottles passing under a sealing machine that bonds shiny foil seals onto their mouths, clear plastic shrink bands around caps, workers' gloved hands, bright industrial light, sense of change. Cinematic, photorealistic, early-1980s period film look, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "",
+   "flash": true,
+   "reveal": true,
+   "start": 36.47,
+   "end": 42.0,
+   "speech_start": 37.036,
+   "speech_end": 41.518,
+   "first_word": 57,
+   "file": "gen/12.jpg"
+  },
+  {
+   "id": 13,
+   "type": "video",
+   "line": "은박 막은 그렇게 퍼졌습니다.",
+   "overlay": "은박 막의 시작",
+   "prompt": "Macro close-up of a fingertip pressing gently on an intact silver foil seal over the mouth of a plain white bottle, the foil reflecting light like a small mirror, clean modern background. Cinematic, photorealistic, modern-day look, anamorphic lighting, shallow depth of field, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "The fingertip presses lightly and the taut foil flexes and shimmers, reflections ripple across it; slow orbit around the bottle mouth.",
+   "start": 42.0,
+   "end": 44.89,
+   "speech_start": 42.481,
+   "speech_end": 44.478,
+   "first_word": 66,
+   "file": "gen/13.jpg",
+   "clip": "gen/13.mp4"
+  },
+  {
+   "id": 14,
+   "type": "image",
+   "line": "범인은 지금도 잡히지 않았습니다.",
+   "overlay": "범인은 지금도 미상",
+   "prompt": "A cold-case archive room: an old cardboard evidence box with faded files and sealed plastic evidence bags holding plain medicine bottles (no readable labels or text), a desk lamp, dust in the light beam, unresolved mood. Cinematic, photorealistic, early-1980s period film look, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "",
+   "start": 44.89,
+   "end": 47.9,
+   "speech_start": 45.303,
+   "speech_end": 47.485,
+   "first_word": 70,
+   "file": "gen/14.jpg"
+  },
+  {
+   "id": 15,
+   "type": "image",
+   "line": "다음에 약 뚜껑을 열면, 은박을 보세요.",
+   "overlay": "다음엔, 은박을 확인하세요",
+   "prompt": "A modern bathroom shelf in soft morning light, a person's hand holding a plain white medicine bottle with the cap just removed, checking the intact silver foil seal, face out of frame, calm and everyday. Cinematic, photorealistic, modern-day look, anamorphic lighting, shallow depth of field, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "",
+   "start": 47.9,
+   "end": 51.28,
+   "speech_start": 48.309,
+   "speech_end": 51.014,
+   "first_word": 74,
+   "file": "gen/15.jpg"
+  },
+  {
+   "id": 16,
+   "type": "image",
+   "line": "그 얇은 막은, 일곱 명이 남긴 답입니다.",
+   "overlay": "7명이 남긴 답",
+   "prompt": "Macro close-up of an intact silver foil seal over a plain white bottle mouth, warm golden light reflecting across its surface like a tiny mirror, dark soft background, quiet and reverent ending. Cinematic, photorealistic, modern-day look, anamorphic lighting, shallow depth of field, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "motion_prompt": "",
+   "start": 51.28,
+   "end": 55.52,
+   "speech_start": 51.537,
+   "speech_end": 54.52,
+   "first_word": 80,
+   "file": "gen/16.jpg"
+  }
+ ],
+ "style_suffix": "Cinematic, photorealistic, anamorphic lighting, shallow depth of field, no text, no letters, no logos, no brand names, no identifiable real people, 16:9.",
+ "sound": {
+  "seed": 1982,
+  "events": [
+   {
+    "kind": "room",
+    "from": 1,
+    "to": 1
+   },
+   {
+    "kind": "clicks",
+    "at": 1,
+    "offset": 0.35,
+    "dur": 0.8
+   },
+   {
+    "kind": "crinkle",
+    "at": 1,
+    "offset": 1.25
+   },
+   {
+    "kind": "shimmer",
+    "at": 1,
+    "offset": 1.3
+   },
+   {
+    "kind": "birds",
+    "from": 2,
+    "to": 3
+   },
+   {
+    "kind": "traffic",
+    "from": 2,
+    "to": 3
+   },
+   {
+    "kind": "heartbeat",
+    "from": 3,
+    "to": 4
+   },
+   {
+    "kind": "drone",
+    "from": 3,
+    "to": 5
+   },
+   {
+    "kind": "siren",
+    "from": 5,
+    "to": 5
+   },
+   {
+    "kind": "boom",
+    "at": 5,
+    "offset": 0.05,
+    "bell": null
+   },
+   {
+    "kind": "hum",
+    "from": 6,
+    "to": 6
+   },
+   {
+    "kind": "sad_pad",
+    "from": 6,
+    "to": 6
+   },
+   {
+    "kind": "pluck_question",
+    "at": 7
+   },
+   {
+    "kind": "buzz",
+    "from": 9,
+    "to": 11
+   },
+   {
+    "kind": "ticks",
+    "from": 10,
+    "to": 11
+   },
+   {
+    "kind": "drone",
+    "from": 9,
+    "to": 11
+   },
+   {
+    "kind": "thud",
+    "at": 10,
+    "offset": 3.0
+   },
+   {
+    "kind": "reveal",
+    "at": 12
+   },
+   {
+    "kind": "piano",
+    "from": 12,
+    "to": 13
+   },
+   {
+    "kind": "shimmer",
+    "at": 13,
+    "offset": 0.2
+   },
+   {
+    "kind": "cold_pad",
+    "from": 14,
+    "to": 14
+   },
+   {
+    "kind": "ending",
+    "from": 15,
+    "to": 16
+   },
+   {
+    "kind": "chime",
+    "at": 16,
+    "offset": 0.05
+   }
+  ]
+ }
+}

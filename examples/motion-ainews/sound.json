@@ -1,0 +1,38 @@
+{
+ "seed": 718,
+ "bedLevel": 0.30,
+ "hitLevel": 0.45,
+ "beds": [
+  {"type": "drone", "from": 0, "to": "s:4", "notes": [[38, 1], [45, 0.5]], "fade": 0.5},
+  {"type": "typing", "from": 0.4, "to": "k:1-0.2", "cps": 12},
+  {"type": "tick", "from": "s:3", "to": "s:3+0.9", "every": 0.09},
+  {"type": "heartbeat", "from": "s:4", "to": "s:5", "every": 0.6},
+  {"type": "ostinato", "from": "s:5", "to": "s:9", "notes": [50, 57, 53, 57], "step": 0.3},
+  {"type": "pad", "from": "s:9", "to": "s:11", "notes": [45, 52, 57, 60], "fade": 0.6},
+  {"type": "drone", "from": "s:11", "to": "s:13", "notes": [[38, 1], [45, 0.6]], "fade": 0.5},
+  {"type": "warm", "from": "s:13", "to": "end"}
+ ],
+ "hits": [
+  {"type": "clank", "at": "k:1", "freq": 900, "gain": 1.0, "keep": 0.5},
+  {"type": "boom", "at": "k:1+0.02", "keep": 0.8},
+  {"type": "whoosh", "at": "s:2-0.1", "dur": 0.5, "gain": 0.8},
+  {"type": "thunk", "at": "s:2+0.85"},
+  {"type": "whoosh", "at": "k:3-0.3", "dur": 0.4, "gain": 0.7},
+  {"type": "ding", "at": "k:3"},
+  {"type": "type", "at": "s:4+0.25"},
+  {"type": "riser", "at": "k:5", "dur": 1.0},
+  {"type": "boom", "at": "k:5", "keep": 0.8},
+  {"type": "pop", "at": "k:6", "gain": 0.7, "freq": 650},
+  {"type": "clank", "at": "k:7", "freq": 1100, "gain": 1.0},
+  {"type": "knock", "at": "k:8-0.7"},
+  {"type": "pop", "at": "k:8", "gain": 0.7, "freq": 800},
+  {"type": "thunk", "at": "k:9"},
+  {"type": "ding", "at": "k:10+0.2"},
+  {"type": "boom", "at": "k:11", "keep": 0.6},
+  {"type": "riser", "at": "k:12", "dur": 0.9},
+  {"type": "clank", "at": "k:12", "freq": 700, "gain": 1.1, "keep": 0.6},
+  {"type": "pop", "at": "k:13", "gain": 0.7, "freq": 600},
+  {"type": "bells", "at": "s:14+0.05", "notes": [84, 88, 91]}
+ ],
+ "silence": [["k:5-0.25", "k:5"], ["k:12-0.2", "k:12"]]
+}

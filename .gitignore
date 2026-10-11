@@ -1,0 +1,20 @@
+# work folders (renders, episodes, pieces in progress)
+/episodes/
+/pieces/
+**/build/
+**/out/
+*.tmp.png
+# dependencies / environments
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+# secrets and per-machine config (ship config.example.json only)
+config.json
+.env
+*.env
+client_secret*.json
+token*.json
+*.pem
+*.key

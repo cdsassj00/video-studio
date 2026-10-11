@@ -1,0 +1,16 @@
+{
+ "name": "ainews",
+ "styles": [
+  "motion"
+ ],
+ "one_line": "AI 뉴스 쇼츠: 놀라운 AI 소식 한 건, 첫 2초 강한 훅, 빠른 템포, 댓글 유도 마무리 (ai_fake_tip 룩)",
+ "episode": {
+  "preset": "ainews",
+  "footer": [
+   "AI 뉴스 · Work by AX",
+   "※ 그래픽은 이해를 돕기 위한 재구성입니다"
+  ],
+  "music_mood": "ainews"
+ },
+ "next": "facts.md (2개 이상 출처·날짜 확인) -> script.txt (첫 문장 훅) -> metadata.json (출처를 설명 맨 위에) -> tts (문장 사이 쉼 자동 0.3초로 정리) -> scenes.js 의 TEXT/PLAN 수정 -> preview --at 24 -> build -> upload (private)"
+}

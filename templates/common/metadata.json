@@ -1,0 +1,12 @@
+{
+ "title": "[물건] 왜 ~일까? (짧은 스테이크) #Shorts",
+ "video_title_lines": ["[물건] ~하면,", "<y>왜 ~일까?</y>"],
+ "subtitle_keywords": ["핵심단어1", "숫자"],
+ "thumbnail": {"top": "[물건] ~하면,", "big": "<y>왜 ~?</y>", "bottom1": "마지막 문장 앞부분", "bottom2": "<y>마지막 문장 핵심</y>", "shot": 1},
+ "description": "첫 줄: 제목의 질문을 다시 묻기.\n\n본문: 실화 요약 3-5줄.\n\n다음에 ~하면, ~를 보세요.\n\n출처\n- ...\n\n※ 영상 속 이미지와 영상은 AI로 생성한 재현 장면입니다.\n\n#Shorts #생활상식",
+ "tags": ["생활 상식", "실화", "원리", "shorts"],
+ "categoryId": "27",
+ "defaultLanguage": "ko",
+ "defaultAudioLanguage": "ko",
+ "containsSyntheticMedia": true
+}

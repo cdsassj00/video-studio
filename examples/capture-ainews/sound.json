@@ -1,0 +1,404 @@
+{
+ "seed": 731,
+ "bedLevel": 0.28,
+ "hitLevel": 0.45,
+ "beds": [
+  {
+   "type": "drone",
+   "from": 0,
+   "to": "s:4",
+   "notes": [
+    [
+     38,
+     1
+    ],
+    [
+     45,
+     0.5
+    ]
+   ],
+   "fade": 0.5
+  },
+  {
+   "type": "tick",
+   "from": "s:3-0.3",
+   "to": "s:3+0.9",
+   "every": 0.09
+  },
+  {
+   "type": "ostinato",
+   "from": "s:4",
+   "to": "s:9",
+   "notes": [
+    50,
+    57,
+    53,
+    57
+   ],
+   "step": 0.3
+  },
+  {
+   "type": "pad",
+   "from": "s:9",
+   "to": "s:11",
+   "notes": [
+    45,
+    52,
+    57,
+    60
+   ],
+   "fade": 0.6
+  },
+  {
+   "type": "drone",
+   "from": "s:11",
+   "to": "s:13",
+   "notes": [
+    [
+     38,
+     1
+    ],
+    [
+     45,
+     0.6
+    ]
+   ],
+   "fade": 0.5
+  },
+  {
+   "type": "warm",
+   "from": "s:13",
+   "to": "end"
+  }
+ ],
+ "hits": [
+  {
+   "type": "scribble",
+   "at": "w:1+0.15",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:1+0.50",
+   "gain": 0.45,
+   "freq": 700
+  },
+  {
+   "type": "scribble",
+   "at": "w:11+0.15",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:11+0.50",
+   "gain": 0.45,
+   "freq": 740
+  },
+  {
+   "type": "scribble",
+   "at": "w:16+0.15",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:16+0.50",
+   "gain": 0.45,
+   "freq": 780
+  },
+  {
+   "type": "scribble",
+   "at": "w:18+0.15",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:18+0.50",
+   "gain": 0.45,
+   "freq": 820
+  },
+  {
+   "type": "scribble",
+   "at": "w:21+0.35",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:21+0.70",
+   "gain": 0.45,
+   "freq": 860
+  },
+  {
+   "type": "scribble",
+   "at": "w:28+0.15",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:28+0.50",
+   "gain": 0.45,
+   "freq": 700
+  },
+  {
+   "type": "scribble",
+   "at": "w:32+0.15",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:32+0.50",
+   "gain": 0.45,
+   "freq": 740
+  },
+  {
+   "type": "scribble",
+   "at": "w:42+0.15",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:42+0.50",
+   "gain": 0.45,
+   "freq": 780
+  },
+  {
+   "type": "scribble",
+   "at": "w:48+0.15",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:48+0.50",
+   "gain": 0.45,
+   "freq": 820
+  },
+  {
+   "type": "scribble",
+   "at": "w:51+0.15",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:51+0.50",
+   "gain": 0.45,
+   "freq": 860
+  },
+  {
+   "type": "scribble",
+   "at": "w:56+0.00",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:56+0.35",
+   "gain": 0.45,
+   "freq": 700
+  },
+  {
+   "type": "scribble",
+   "at": "w:59+0.15",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:59+0.50",
+   "gain": 0.45,
+   "freq": 740
+  },
+  {
+   "type": "scribble",
+   "at": "w:64+0.25",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:64+0.60",
+   "gain": 0.45,
+   "freq": 780
+  },
+  {
+   "type": "scribble",
+   "at": "w:70+0.15",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:70+0.50",
+   "gain": 0.45,
+   "freq": 820
+  },
+  {
+   "type": "scribble",
+   "at": "w:74-0.05",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:74+0.30",
+   "gain": 0.45,
+   "freq": 860
+  },
+  {
+   "type": "scribble",
+   "at": "w:77+0.15",
+   "dur": 0.5,
+   "gain": 0.8
+  },
+  {
+   "type": "pop",
+   "at": "w:77+0.50",
+   "gain": 0.45,
+   "freq": 700
+  },
+  {
+   "type": "paper",
+   "at": "s:2",
+   "gain": 0.9
+  },
+  {
+   "type": "whoosh",
+   "at": "s:2-0.05",
+   "dur": 0.35,
+   "gain": 0.5
+  },
+  {
+   "type": "paper",
+   "at": "s:4",
+   "gain": 0.9
+  },
+  {
+   "type": "whoosh",
+   "at": "s:4-0.05",
+   "dur": 0.35,
+   "gain": 0.5
+  },
+  {
+   "type": "paper",
+   "at": "s:8",
+   "gain": 0.9
+  },
+  {
+   "type": "whoosh",
+   "at": "s:8-0.05",
+   "dur": 0.35,
+   "gain": 0.5
+  },
+  {
+   "type": "paper",
+   "at": "s:9",
+   "gain": 0.9
+  },
+  {
+   "type": "whoosh",
+   "at": "s:9-0.05",
+   "dur": 0.35,
+   "gain": 0.5
+  },
+  {
+   "type": "paper",
+   "at": "s:10",
+   "gain": 0.9
+  },
+  {
+   "type": "whoosh",
+   "at": "s:10-0.05",
+   "dur": 0.35,
+   "gain": 0.5
+  },
+  {
+   "type": "paper",
+   "at": "s:11",
+   "gain": 0.9
+  },
+  {
+   "type": "whoosh",
+   "at": "s:11-0.05",
+   "dur": 0.35,
+   "gain": 0.5
+  },
+  {
+   "type": "paper",
+   "at": "s:12",
+   "gain": 0.9
+  },
+  {
+   "type": "whoosh",
+   "at": "s:12-0.05",
+   "dur": 0.35,
+   "gain": 0.5
+  },
+  {
+   "type": "paper",
+   "at": "s:13",
+   "gain": 0.9
+  },
+  {
+   "type": "whoosh",
+   "at": "s:13-0.05",
+   "dur": 0.35,
+   "gain": 0.5
+  },
+  {
+   "type": "paper",
+   "at": "s:14",
+   "gain": 0.9
+  },
+  {
+   "type": "whoosh",
+   "at": "s:14-0.05",
+   "dur": 0.35,
+   "gain": 0.5
+  },
+  {
+   "type": "clank",
+   "at": "w:5",
+   "freq": 900,
+   "gain": 0.9,
+   "keep": 0.5
+  },
+  {
+   "type": "boom",
+   "at": "w:5+0.02",
+   "keep": 0.7
+  },
+  {
+   "type": "boom",
+   "at": "w:65",
+   "keep": 0.6
+  },
+  {
+   "type": "riser",
+   "at": "w:74",
+   "dur": 0.8
+  },
+  {
+   "type": "bells",
+   "at": "s:14+0.3",
+   "notes": [
+    84,
+    88,
+    91
+   ]
+  }
+ ],
+ "silence": [
+  [
+   "w:65-0.25",
+   "w:65"
+  ]
+ ]
+}

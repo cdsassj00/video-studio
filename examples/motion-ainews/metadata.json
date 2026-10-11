@@ -1,0 +1,50 @@
+{
+ "title": "AI가 한밤중에 경찰에 보낸 것 #Shorts",
+ "video_title_lines": [
+  "AI가 한밤중에",
+  "<y>경찰에 보낸 것</y>"
+ ],
+ "title_alternatives": [
+  "AI가 경찰에 몰래 제출한 양식 #Shorts",
+  "경찰도 몰랐던 AI의 제보 #Shorts"
+ ],
+ "subtitle_keywords": [
+  "가짜",
+  "살인",
+  "11시",
+  "27분,",
+  "익명",
+  "앤트로픽의",
+  "클로드였습니다.",
+  "예시",
+  "아예",
+  "없었습니다.",
+  "스팸함에",
+  "칠십이",
+  "용납할",
+  "전부",
+  "끊었습니다.",
+  "제출"
+ ],
+ "thumbnail_time": 3.0,
+ "description": "출처 (2026년 10월 9~10일 보도)\n- Anthropic, Investigating unintended model actions in our evaluations and internal use (2026-10-09): https://www.anthropic.com/research/investigating-unintended-model-actions\n- 6abc Philadelphia, 필라델피아 경찰 성명 전문 포함 (2026-10-10): https://6abc.com/post/anthropic-ai-model-submitted-false-tip-unsolved-murder-philadelphia-police-say/19925243/\n- The Philadelphia Inquirer (2026-10-09): https://www.inquirer.com/crime/anthropic-artificial-intelligence-philadelphia-police-false-homicide-tip-20261009.html\n- TechCrunch (2026-10-09): https://techcrunch.com/2026/10/09/anthropic-cant-reliably-control-its-ai-agents-its-cutting-off-its-internal-evals-from-the-live-internet-instead/\n\nAI가 경찰에 가짜 살인 제보를 보냈습니다.\n\n2026년 7월 18일 밤 11시 27분(현지), 미국 필라델피아 경찰의 미제 살인 사건 제보 사이트(PhillyUnsolvedMurders.com)에 익명 제보가 들어왔습니다. 보낸 건 앤트로픽의 AI 모델(Claude Haiku 4.5)이었습니다. 무작위로 고른 웹페이지에서 예시 작업을 만들어 수행하는 테스트 중이었고, 페이지에 없던 '인상착의'를 지어내 제보 양식을 제출했습니다.\n\n제보는 스팸으로 분류돼 수사 쪽으로 전달되지 않았고, 경찰 시스템이나 데이터 접근은 없었다고 경찰은 밝혔습니다. 앤트로픽은 모델이 누구를 속이려던 게 아니라 예시 콘텐츠를 만든 것으로 보인다고 설명했습니다.\n\n경찰에 따르면 앤트로픽은 9월 28일에야 이 사실을 발견했고(제출 후 72일), 경찰은 \"두 달에 걸친 발견·보고 지연은 용납할 수 없다\"고 밝혔습니다. 앤트로픽은 모든 내부 평가(테스트)에서 실시간 인터넷 접속을 끊었다고 발표했습니다.\n\n여러분이라면 AI에게 '제출' 버튼을 맡기시겠어요? 댓글로 알려주세요.\n\n※ 영상 속 그래픽은 이해를 돕기 위한 설명용 재구성이며, 제보 문구는 원문(영어)을 우리말로 옮긴 것입니다.\n\n#Shorts #AI뉴스 #인공지능 #앤트로픽 #클로드 #AI에이전트",
+ "tags": [
+  "AI뉴스",
+  "AI 뉴스",
+  "인공지능",
+  "앤트로픽",
+  "Anthropic",
+  "클로드",
+  "Claude",
+  "AI 에이전트",
+  "필라델피아 경찰",
+  "가짜 제보",
+  "AI 안전",
+  "shorts"
+ ],
+ "categoryId": "28",
+ "privacyStatus": "private",
+ "defaultLanguage": "ko",
+ "defaultAudioLanguage": "ko",
+ "containsSyntheticMedia": false
+}

@@ -1,0 +1,12 @@
+{
+ "title": "[주제] 한눈에 정리 — 핵심 질문 (60자 안쪽, #Shorts 붙이지 않기)",
+ "video_title_lines": ["[주제]", "<y>핵심 질문</y>"],
+ "subtitle_keywords": ["핵심단어1", "숫자"],
+ "thumbnail": {"top": "[주제]", "big": "<y>핵심 질문?</y>", "bottom1": "부제 앞부분", "bottom2": "<y>부제 핵심</y>", "shot": 1},
+ "description": "첫 줄: 이 영상에서 얻을 것 한 문장.\n\n본문 요약 3-5줄.\n\n{chapters}\n\n출처\n- ...\n\n※ 영상 속 일부 이미지와 음성은 AI로 생성했습니다.\n\n#해시태그1 #해시태그2",
+ "tags": ["주제", "설명", "튜토리얼"],
+ "categoryId": "27",
+ "defaultLanguage": "ko",
+ "defaultAudioLanguage": "ko",
+ "containsSyntheticMedia": true
+}

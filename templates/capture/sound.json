@@ -1,0 +1,20 @@
+{
+ "seed": 11,
+ "hitOffsetFrames": 1,
+ "bedLevel": 0.28,
+ "hitLevel": 0.45,
+ "beds": [
+  {"type": "pad", "from": 0, "to": "end", "notes": [45, 52, 57, 60], "fade": 0.6},
+  {"type": "tick", "from": 0, "to": "s:2", "every": 0.25}
+ ],
+ "hits": [
+  {"type": "paper", "at": "s:3"},
+  {"type": "paper", "at": "s:4"},
+  {"type": "scribble", "at": "k:1+0.45", "dur": 0.5},
+  {"type": "scribble", "at": "k:3+0.45", "dur": 0.5},
+  {"type": "scribble", "at": "k:4+0.45", "dur": 0.5},
+  {"type": "pop", "at": "k:1+0.8", "gain": 0.6},
+  {"type": "sparkle", "at": "s:5+0.3"}
+ ],
+ "silence": []
+}

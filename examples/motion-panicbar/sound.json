@@ -1,0 +1,43 @@
+{
+  "seed": 1883,
+  "bedLevel": 0.30,
+  "hitLevel": 0.45,
+  "beds": [
+    {"type": "hum", "from": 0, "to": "s:2+0.2"},
+    {"type": "birds", "from": "s:2", "to": "s:3+0.5", "n": 8},
+    {"type": "hooves", "from": "s:2+0.2", "to": "s:3"},
+    {"type": "tick", "from": "s:2", "to": "s:2+1.1", "every": 0.09},
+    {"type": "murmur", "from": "s:3", "to": "s:6+0.3", "fade": [0.4, 0.3]},
+    {"type": "plucks", "from": "s:4+0.1", "notes": [[72,0],[76,0.22],[79,0.44],[84,0.66],[79,0.88],[76,1.1],[77,1.32],[81,1.54],[84,1.76]]},
+    {"type": "footsteps", "from": "w:22-0.6", "to": "s:7+0.4", "n": 90},
+    {"type": "rumble", "from": "s:6", "to": "s:9+0.3", "fade": [0.3, 0.4]},
+    {"type": "drone", "from": "s:6", "to": "s:10", "notes": [[38,1],[45,0.5],[50,0.3]], "fade": 0.8},
+    {"type": "heartbeat", "from": "s:9", "to": "s:10-0.2", "every": 0.6},
+    {"type": "pad", "from": "s:10-0.1", "to": "s:11+0.3", "notes": [45,52,57,60], "fade": 1.0},
+    {"type": "ostinato", "from": "s:11+0.2", "to": "s:14-0.1", "notes": [57,64,60,64], "step": 0.36},
+    {"type": "warm", "from": "s:15-0.3", "to": "end"},
+    {"type": "musicbox", "from": "s:15+0.2", "to": "end", "melody": [[77,1],[76,1],[72,2],[74,1],[72,1],[69,2],[77,1],[79,1],[81,3]]}
+  ],
+  "hits": [
+    {"type": "clank", "at": "w:4", "freq": 900, "gain": 1.0, "keep": 0.6, "keepLevel": 0.9},
+    {"type": "knock", "at": "w:4+0.05", "gain": 1.0},
+    {"type": "pop", "at": "s:3+0.1", "gain": 0.6, "freq": 700},
+    {"type": "whoosh", "at": "s:2-0.1", "dur": 0.5, "gain": 0.8},
+    {"type": "sparkle", "at": "w:13"},
+    {"type": "sparkle", "at": "w:17-0.1", "notes": [88, 91, 96]},
+    {"type": "creak", "at": "w:29-0.2", "pan": 0.2},
+    {"type": "clank", "at": "w:36", "freq": 1200, "gain": 1.2},
+    {"type": "riser", "at": "w:43", "dur": 1.2},
+    {"type": "boom", "at": "w:43", "bell": null, "keep": 1.0},
+    {"type": "bell", "at": "s:10+0.05", "note": 57, "dur": 3.5, "keep": 1.5, "keepLevel": 0.9},
+    {"type": "creak", "at": "w:55-0.1", "pan": -0.2, "gain": 0.8},
+    {"type": "pop", "at": "w:58", "gain": 0.8, "freq": 500},
+    {"type": "riser", "at": "w:60+0.47", "dur": 1.0, "gain": 0.714},
+    {"type": "clank", "at": "w:60+0.47", "freq": 900, "gain": 1.2, "keep": 1.0},
+    {"type": "boom", "at": "w:60+0.55", "bell": 79, "gain": 0.667},
+    {"type": "whoosh", "at": "w:60+0.62", "dur": 1.2},
+    {"type": "knock", "at": "s:16+0.05", "gain": 0.75},
+    {"type": "bells", "at": "s:17+0.05", "notes": [84, 88, 91]}
+  ],
+  "silence": [["s:10-0.25", "s:10+0.05"]]
+}

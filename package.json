@@ -1,0 +1,7 @@
+{
+  "name": "video-studio",
+  "private": true,
+  "type": "module",
+  "description": "Headless Chromium renderer for canvas styles and motion pieces (Playwright)",
+  "dependencies": { "playwright": "1.64.0" }
+}

@@ -1,0 +1,11 @@
+{
+ "prompt": "Instrumental background music for a fast-paced tech news short. Tense modern news pulse: driving sixteenth-note synth arpeggio, tight electronic drums, deep sub bass, subtle ticking percussion, dark minor-key synth pads, 116 BPM, suspenseful and urgent but not aggressive. Steady energy from the first second, no intro build, no vocals, no lead melody that competes with a voice-over, clean mix with room for speech. Keep the groove playing at full energy right up to the very last second (no early ending, no fade-out, no silence at the end).",
+ "length_ms": 43501,
+ "source": "elevenlabs",
+ "model": "music_v1",
+ "mood": "ainews",
+ "song_id": "YBrJjcMi7pLndQVsVz9l",
+ "sha1": "32d5558c99a8",
+ "created": "2026-10-11 00:04:58 +0900",
+ "duration": 43.56
+}

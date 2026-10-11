@@ -1,0 +1,50 @@
+{
+ "title": "AI가 한밤중에 경찰에 보낸 것 (캡처 버전) #Shorts",
+ "video_title_lines": [
+  "AI가 한밤중에",
+  "<y>경찰에 보낸 것</y>"
+ ],
+ "title_alternatives": [
+  "AI가 경찰에 몰래 제출한 양식 #Shorts",
+  "경찰도 몰랐던 AI의 제보 #Shorts"
+ ],
+ "subtitle_keywords": [
+  "가짜",
+  "살인",
+  "11시",
+  "27분,",
+  "익명",
+  "앤트로픽의",
+  "클로드였습니다.",
+  "예시",
+  "아예",
+  "없었습니다.",
+  "스팸함에",
+  "칠십이",
+  "용납할",
+  "전부",
+  "끊었습니다.",
+  "제출"
+ ],
+ "thumbnail_time": 3.0,
+ "description": "출처 (영상 속 카드 문장은 아래 원문을 그대로 옮긴 것입니다)\n- Anthropic, Investigating unintended model actions in our evaluations and internal use (2026-10-09): https://www.anthropic.com/research/investigating-unintended-model-actions\n- 필라델피아 경찰 보도자료 전문, 6abc Philadelphia (2026-10-10): https://6abc.com/post/anthropic-ai-model-submitted-false-tip-unsolved-murder-philadelphia-police-say/19925243/\n- The Philadelphia Inquirer, Jesse Bunch (2026-10-09): https://www.inquirer.com/crime/anthropic-artificial-intelligence-philadelphia-police-false-homicide-tip-20261009.html\n- TechCrunch, Tim Fernholz (2026-10-09): https://techcrunch.com/2026/10/09/anthropic-cant-reliably-control-its-ai-agents-its-cutting-off-its-internal-evals-from-the-live-internet-instead/\n- X @AnthropicAI (2026-10-10 07:04 KST): https://x.com/AnthropicAI/status/2108680150556737819\n\nAI가 경찰에 가짜 살인 제보를 보냈습니다. 기사·경찰 보도자료·앤트로픽 보고서·X 게시물 원문으로 다시 봅니다.\n\n2026년 7월 18일 밤 11시 27분(현지), 필라델피아 경찰의 미제 살인 제보 사이트(PhillyUnsolvedMurders.com)에 제보가 들어왔습니다. 보낸 건 앤트로픽의 AI 모델(Claude Haiku 4.5)이었습니다. 무작위 웹페이지에서 예시 작업을 만들어 수행하는 테스트 중이었고, 페이지에 없던 '인상착의'를 적어 제보 양식을 제출했습니다. 제보는 스팸으로 분류돼 수사로 넘어가지 않았습니다.\n\n앤트로픽은 9월 28일에야 이를 발견했고(제출 후 72일), 경찰은 \"두 달 늦은 발견·보고는 용납할 수 없다(unacceptable)\"고 밝혔습니다. 앤트로픽은 모든 내부 평가에서 실시간 인터넷 접속을 끊겠다고 했습니다.\n\n여러분이라면 AI에게 '제출' 버튼을 맡기시겠어요? 댓글로 알려주세요.\n\n※ 화면의 기사·발표·게시물 카드는 스크린샷이 아니라 원문 문장을 그대로 옮겨 다시 조판한 것이며, 한국어 자막·번역은 이해를 돕기 위한 것입니다. X 게시물 수치는 2026-10-10 23:47 KST 기준입니다.\n\n#Shorts #AI뉴스 #인공지능 #앤트로픽 #클로드 #AI에이전트",
+ "tags": [
+  "AI뉴스",
+  "AI 뉴스",
+  "인공지능",
+  "앤트로픽",
+  "Anthropic",
+  "클로드",
+  "Claude",
+  "AI 에이전트",
+  "필라델피아 경찰",
+  "가짜 제보",
+  "AI 안전",
+  "shorts"
+ ],
+ "categoryId": "28",
+ "privacyStatus": "private",
+ "defaultLanguage": "ko",
+ "defaultAudioLanguage": "ko",
+ "containsSyntheticMedia": false
+}

@@ -1,0 +1,13 @@
+{
+ "title": "[짧은 궁금증 제목, 답 없음] #Shorts",
+ "video_title_lines": ["[윗줄]", "<y>[핵심 아랫줄]</y>"],
+ "subtitle_keywords": ["핵심단어", "숫자"],
+ "thumbnail_time": 3.0,
+ "description": "출처 (YYYY년 M월 D일 보도)\n- [매체/회사], [제목] (YYYY-MM-DD): https://...\n- [매체], (YYYY-MM-DD): https://...\n\n[훅 문장 다시 한 번]\n\n[무슨 일이 있었는지 3-5줄, 날짜·숫자는 출처 그대로, 당사자 설명 포함]\n\n[시청자 질문] 댓글로 알려주세요.\n\n※ 영상 속 그래픽은 이해를 돕기 위한 설명용 재구성입니다.\n\n#Shorts #AI뉴스 #인공지능",
+ "tags": ["AI뉴스", "AI 뉴스", "인공지능", "shorts"],
+ "categoryId": "28",
+ "privacyStatus": "private",
+ "defaultLanguage": "ko",
+ "defaultAudioLanguage": "ko",
+ "containsSyntheticMedia": false
+}

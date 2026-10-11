@@ -1,0 +1,321 @@
+{
+ "style_suffix": "",
+ "shots": [
+  {
+   "id": 1,
+   "line": "냉장고 문, 걸쇠 없이 자석으로 쩍 붙죠.",
+   "overlay": "지금, 우리 집 냉장고 문",
+   "orientation": "landscape",
+   "source": "auto",
+   "query": "closing refrigerator door",
+   "alt_queries": [
+    "fridge door close",
+    "refrigerator door"
+   ],
+   "require": [
+    "fridge",
+    "refrigerator"
+   ],
+   "fallback_image": "gen/ai/r01.jpg",
+   "prompt": "Extreme close-up of the edge of a modern white refrigerator door just about to close against the cabinet, the soft grey rubber magnetic gasket visible along the seam, warm kitchen light, clean and everyday, intriguing detail. Cinematic, photorealistic, modern-day look, anamorphic lighting, shallow depth of field, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "fallback_clip": "gen/ai/r01.mp4"
+  },
+  {
+   "id": 2,
+   "line": "1950년대 미국.",
+   "overlay": "1950년대 · 미국",
+   "orientation": "landscape",
+   "source": "ai",
+   "query": "",
+   "alt_queries": [],
+   "require": [],
+   "fallback_image": "gen/ai/r02.jpg",
+   "prompt": "A sunny 1950s American suburban street, identical small ranch houses with lawns, picket fences, rounded 1950s cars parked at the curb, bright summer afternoon, nostalgic and ordinary, no people. Cinematic, photorealistic, 1950s American period film look, Kodachrome color, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9."
+  },
+  {
+   "id": 3,
+   "line": "그땐 냉장고 문에,",
+   "overlay": "그때 냉장고는",
+   "orientation": "landscape",
+   "source": "ai",
+   "query": "retro refrigerator",
+   "alt_queries": [
+    "vintage fridge",
+    "old refrigerator kitchen"
+   ],
+   "require": [
+    "fridge",
+    "refrigerator"
+   ],
+   "fallback_image": "gen/ai/r03.jpg",
+   "prompt": "A cheerful 1950s American kitchen with pastel cabinets and a checkered floor, a rounded-top white 1950s refrigerator with a big chrome pull handle standing against the wall, afternoon sun through a window, no people. Cinematic, photorealistic, 1950s American period film look, Kodachrome color, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9."
+  },
+  {
+   "id": 4,
+   "line": "밖에서만 열리는 걸쇠가 있었습니다.",
+   "overlay": "밖에서만 열리는 걸쇠",
+   "orientation": "landscape",
+   "source": "ai",
+   "query": "",
+   "alt_queries": [],
+   "require": [],
+   "fallback_image": "gen/ai/r04.jpg",
+   "prompt": "Macro close-up of a heavy chrome mechanical lever latch handle on a 1950s white enamel refrigerator door, the hooked latch engaged on the cabinet catch, reflections on the chrome, slightly ominous lighting. Cinematic, photorealistic, 1950s American period film look, Kodachrome color, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9."
+  },
+  {
+   "id": 5,
+   "line": "마당에 버려진 낡은 냉장고는,",
+   "overlay": "마당에 버려진 냉장고",
+   "orientation": "landscape",
+   "source": "ai",
+   "query": "abandoned refrigerator",
+   "alt_queries": [
+    "old fridge outside",
+    "abandoned old fridge"
+   ],
+   "require": [
+    "fridge",
+    "refrigerator"
+   ],
+   "fallback_image": "gen/ai/r05.jpg",
+   "prompt": "An old rounded 1950s refrigerator abandoned in an overgrown backyard among tall weeds and a broken wooden fence, rust spots on the white enamel, chrome latch handle intact, late afternoon golden light, no people. Cinematic, photorealistic, 1950s American period film look, Kodachrome color, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9."
+  },
+  {
+   "id": 6,
+   "line": "아이들의 숨바꼭질 장소가 됐습니다.",
+   "overlay": "아이들의 숨바꼭질 장소",
+   "orientation": "landscape",
+   "source": "ai",
+   "query": "tricycle in grass",
+   "alt_queries": [
+    "toy in backyard grass",
+    "empty backyard"
+   ],
+   "require": [
+    "tricycle",
+    "toy",
+    "backyard",
+    "yard",
+    "grass"
+   ],
+   "fallback_image": "gen/ai/r06.jpg",
+   "prompt": "An empty 1950s backyard in late afternoon: a small red tricycle tipped on its side and a rubber ball in the grass in the foreground, the abandoned white refrigerator out of focus in the background, long shadows, eerie stillness, no people. Cinematic, photorealistic, 1950s American period film look, Kodachrome color, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9."
+  },
+  {
+   "id": 7,
+   "line": "문이 닫히면, 안에서는 열 수 없었습니다.",
+   "overlay": "문이 닫히면 · 안에서는 못 연다",
+   "orientation": "landscape",
+   "source": "ai",
+   "query": "",
+   "alt_queries": [],
+   "require": [],
+   "fallback_image": "gen/ai/r07.jpg",
+   "prompt": "The abandoned 1950s refrigerator in the weedy backyard seen from the side, its door slightly ajar, chrome latch handle catching the low sun, dust in the air, no people visible, tense. Cinematic, photorealistic, 1950s American period film look, Kodachrome color, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "fallback_clip": "gen/ai/r07.mp4"
+  },
+  {
+   "id": 8,
+   "line": "소리도 새지 않았습니다.",
+   "overlay": "소리도 새지 않는다",
+   "orientation": "landscape",
+   "source": "ai",
+   "query": "",
+   "alt_queries": [],
+   "require": [],
+   "fallback_image": "gen/ai/r08.jpg",
+   "prompt": "The closed abandoned 1950s refrigerator standing alone in the silent overgrown yard at dusk, latch shut, a few leaves drifting, deep blue twilight, heavy silence, no people. Cinematic, photorealistic, 1950s American period film look, Kodachrome color, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9."
+  },
+  {
+   "id": 9,
+   "line": "해가 질 때까지, 부모들은 이름을 불렀습니다.",
+   "overlay": "해 질 때까지 · 부모들은 이름을 불렀다",
+   "orientation": "landscape",
+   "source": "ai",
+   "query": "empty street at dusk",
+   "alt_queries": [
+    "quiet residential street evening",
+    "neighborhood street night"
+   ],
+   "require": [
+    "street",
+    "neighborhood",
+    "residential"
+   ],
+   "fallback_image": "gen/ai/r09.jpg",
+   "prompt": "A 1950s suburban street at dusk, two adults seen only from behind and in silhouette, one holding a flashlight, standing at the edge of an empty lawn calling out, porch lights glowing, worried atmosphere, faces not visible. Cinematic, photorealistic, 1950s American period film look, Kodachrome color, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "skip": [
+    "pexels:10862385"
+   ]
+  },
+  {
+   "id": 10,
+   "line": "한 해 스물아홉 명이",
+   "overlay": "한 해 29명",
+   "orientation": "landscape",
+   "source": "auto",
+   "query": "junkyard",
+   "alt_queries": [
+    "scrap yard old appliances",
+    "scrapyard"
+   ],
+   "require": [
+    "junk",
+    "scrap",
+    "landfill"
+   ],
+   "fallback_image": "gen/ai/r10.jpg",
+   "prompt": "A 1950s junkyard at dusk with a long row of discarded rounded white refrigerators standing in the dirt, their chrome latch handles glinting, overcast purple sky, ominous and quiet, no people. Cinematic, photorealistic, 1950s American period film look, Kodachrome color, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9."
+  },
+  {
+   "id": 11,
+   "line": "돌아오지 못한 해도 있었습니다.",
+   "overlay": "돌아오지 못했다",
+   "orientation": "landscape",
+   "source": "auto",
+   "query": "empty swing",
+   "alt_queries": [
+    "swing moving wind",
+    "empty playground swing"
+   ],
+   "require": [
+    "swing"
+   ],
+   "fallback_image": "gen/ai/r11.jpg",
+   "prompt": "An empty child's swing hanging still on a 1950s backyard swing set at nightfall, a single porch light in the background, quiet and mournful, no people. Cinematic, photorealistic, 1950s American period film look, Kodachrome color, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9."
+  },
+  {
+   "id": 12,
+   "line": "1956년, 미국은 법을 만듭니다.",
+   "overlay": "1956년 · 냉장고 안전법",
+   "orientation": "landscape",
+   "source": "auto",
+   "query": "judge gavel",
+   "alt_queries": [
+    "gavel courtroom",
+    "law gavel"
+   ],
+   "require": [
+    "gavel",
+    "law",
+    "judge",
+    "court"
+   ],
+   "fallback_image": "gen/ai/r12.jpg",
+   "prompt": "A 1950s legislative chamber interior with wooden desks and stacks of paper bills, warm lamp light, a gavel resting on a wooden block in the foreground, solemn, faces blurred and unrecognizable, no readable text. Cinematic, photorealistic, 1950s American period film look, Kodachrome color, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9."
+  },
+  {
+   "id": 13,
+   "line": "냉장고 문은, 안에서 밀면 열려야 한다.",
+   "overlay": "안에서 밀면 열려야 한다",
+   "orientation": "landscape",
+   "source": "auto",
+   "query": "opening refrigerator door",
+   "alt_queries": [
+    "fridge door opening close up",
+    "refrigerator door open"
+   ],
+   "require": [
+    "fridge",
+    "refrigerator"
+   ],
+   "fallback_image": "gen/ai/r13.jpg",
+   "prompt": "A 1950s engineering test lab: a refrigerator door opened slightly with a mechanical push gauge pressing against the inside of the door, engineers' hands in shirtsleeves holding clipboards, out of focus, bright practical lighting, no readable text. Cinematic, photorealistic, 1950s American period film look, Kodachrome color, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "skip": [
+    "pexels:7801964"
+   ]
+  },
+  {
+   "id": 14,
+   "line": "걸쇠는 사라지고,",
+   "overlay": "걸쇠는 사라지고",
+   "orientation": "landscape",
+   "source": "ai",
+   "query": "",
+   "alt_queries": [],
+   "require": [],
+   "fallback_image": "gen/ai/r14.jpg",
+   "prompt": "Close-up of a pile of removed chrome refrigerator latch handles and hooks lying in a workshop bin, warm tungsten light, sense of an era ending. Cinematic, photorealistic, 1950s American period film look, Kodachrome color, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9."
+  },
+  {
+   "id": 15,
+   "line": "자석이 들어왔습니다.",
+   "overlay": "자석이 들어왔다",
+   "orientation": "landscape",
+   "source": "auto",
+   "query": "magnet attracting metal",
+   "alt_queries": [
+    "magnet close up",
+    "magnetic"
+   ],
+   "require": [
+    "magnet"
+   ],
+   "fallback_image": "gen/ai/r15.jpg",
+   "prompt": "Macro close-up of a flexible white rubber refrigerator door gasket with a magnetic strip inside, a small steel washer resting near it on a late-1950s factory workbench, clean bright light. Cinematic, photorealistic, 1950s American period film look, Kodachrome color, anamorphic lighting, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "fallback_clip": "gen/ai/r15.mp4"
+  },
+  {
+   "id": 16,
+   "line": "다음에 냉장고 문을 닫으면,",
+   "overlay": "다음에 냉장고 문을 닫으면",
+   "orientation": "landscape",
+   "source": "auto",
+   "query": "woman closing fridge door kitchen",
+   "alt_queries": [
+    "closing fridge",
+    "refrigerator kitchen"
+   ],
+   "require": [
+    "fridge",
+    "refrigerator"
+   ],
+   "fallback_image": "gen/ai/r16.jpg",
+   "prompt": "A modern bright kitchen in the evening, a person's hand closing a modern refrigerator door, face out of frame, warm and everyday. Cinematic, photorealistic, modern-day look, anamorphic lighting, shallow depth of field, no text, no logos, no brand names, no identifiable real people, 16:9."
+  },
+  {
+   "id": 17,
+   "line": "고무 패킹을 보세요.",
+   "overlay": "고무 패킹을 보세요",
+   "orientation": "landscape",
+   "source": "ai",
+   "query": "refrigerator door seal",
+   "alt_queries": [
+    "fridge door close up"
+   ],
+   "require": [
+    "fridge",
+    "refrigerator"
+   ],
+   "fallback_image": "gen/ai/r17.jpg",
+   "prompt": "Macro close-up of the soft grey rubber magnetic gasket running along the edge of a modern refrigerator door, its folded ridges catching warm light, shallow depth of field. Cinematic, photorealistic, modern-day look, anamorphic lighting, shallow depth of field, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "fallback_clip": "gen/ai/r17.mp4"
+  },
+  {
+   "id": 18,
+   "line": "아이가 밀어도 열리는 문입니다.",
+   "overlay": "아이가 밀어도 열리는 문",
+   "orientation": "landscape",
+   "source": "auto",
+   "query": "modern kitchen refrigerator",
+   "alt_queries": [
+    "refrigerator door kitchen",
+    "closing fridge door"
+   ],
+   "require": [
+    "fridge",
+    "refrigerator",
+    "magnet"
+   ],
+   "fallback_image": "gen/ai/r18.jpg",
+   "prompt": "A modern family kitchen at golden hour, a refrigerator door covered with colorful crayon drawings (abstract shapes, no letters) held by magnets, soft warm light, peaceful and tender, no people. Cinematic, photorealistic, modern-day look, anamorphic lighting, shallow depth of field, no text, no logos, no brand names, no identifiable real people, 16:9.",
+   "skip": [
+    "pexels:4959734",
+    "pexels:38847276",
+    "pexels:7801964"
+   ]
+  }
+ ],
+ "sound": {},
+ "duration": 43.63
+}
