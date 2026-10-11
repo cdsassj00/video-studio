@@ -7,6 +7,8 @@ description: >-
 ---
 # Motion piece
 
+If unsure which skill, read skills/start-here first.
+
 Repo root = two folders up (agent box: `/workspace/video-studio`). Full reference: `docs/recipes/piece.md`.
 Rules: `core/rules/` (prompt-template, render-contract, critique-prompts, motion-numbers, sfx-sync, banned-moves,
 beat-grid, design-tokens, harness, reference-analysis, copy-fit, scene-boundaries). Worked example:
@@ -15,7 +17,8 @@ beat-grid, design-tokens, harness, reference-analysis, copy-fit, scene-boundarie
 0. Reference video given? `python -m studio reference ref.mp4 --around <entrance>,<landing>` → fill REFERENCE.md
    (measured / visual estimate / creative proposal) → propose ONE original shot plan, approved before building.
 1. `python -m studio piece new pieces/<name>` + `python -m studio brief pieces/<name>`; fill EVERY number in
-   prompt.md (look) and BRIEF.md (goal, delivery, layout px, scenes with global inclusive frames, cue list). Inspect
+   prompt.md (look) and BRIEF.md (goal, delivery, layout px, scenes with global inclusive frames, technique + event
+   per scene, cue list; no slideshow: core/rules/no-slideshow.md). Inspect
    the supplied assets first; ask for missing ones. Start LOG.md.
 2. Copy fit: longest expected copy in layout.json → `python -m studio copyfit pieces/<name>`; a 3rd line = stop
    (shorten / widen / move); record the layout limits in BRIEF §3. Draw text with `CopyFit.draw` (same wrap).

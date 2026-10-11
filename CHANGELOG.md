@@ -3,6 +3,23 @@
 One entry per change set; one article = one commit (see docs/articles/README.md). Versions: new rule/style/job =
 minor, fix = patch, layout change = major.
 
+## 2.4.0 — 2026-10-12 — start-here router + no-slideshow rule
+- Why: in another agent the plugin did not know which skill to pick, and slide material became slide-to-slide
+  transitions.
+- New entry skill `skills/start-here` (Korean + English trigger words for any video / Shorts / motion / clip
+  request): input × goal → skill + style (+preset) table; slides / PDFs / docs are content only, rebuilt as MS.K
+  component scenes, whiteboard or capture; open `examples/motion-ainews` + `examples/motion-morph` (news:
+  `capture-ainews`) first and match their density; brief first + 3 direction stills before the full build.
+  Agent-agnostic (shell + files; Cursor tool names optional). Every other skill and the README point to it.
+- Rule `core/rules/no-slideshow.md` (+ banned-moves line): one named technique + one on-screen event per scene; a
+  full-frame fade / push / wipe between static pages is never a scene's only motion; max 1 text-only scene in a row.
+- Check `python -m studio scenecheck <ep|scenes.js> [--strict] [-v]` (`core/scenecheck.py`, static scan of
+  scenes.js); runs in `preview` / `qa` for motion, whiteboard, scrapbook and capture (warn; `--strict` fails, preview
+  stops before rendering). Optional `tech: '...'` tag for hand-written scenes. Fixture `tests/slideshow_scenes.js`.
+- BRIEF.md scene table gains a Technique column; narrated-video / motion-piece require the brief + 3 stills; the
+  motion template's last scenes get an event each (number bar, ping) so it passes the check.
+- Old examples pass unchanged (no tags needed); preview sheets byte-identical.
+
 ## 2.3.0 — 2026-10-12 — job skill: clip-shorts
 - New skill `skills/clip-shorts` (licensed real footage → Korean 9:16 Short) from the 2026-10-11 clip tests
   (Reagan 1988, Ken Clark at the Senate HELP AI hearing; both uploaded private).

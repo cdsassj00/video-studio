@@ -273,3 +273,11 @@ general updates those files, not this recipe (see skill `ingest-article`).
   synth hits accept `"align"` too. Old hits are unchanged. `python -m studio cues <ep>` → cue table (`s3+f12` labels).
 - `K.formSubmit` / `K.questionButton` take `pressCursor: true` for the 1 → 0.92 → 1 cursor press (default off).
 - Corrections: `critique <ep> --correction "[info] s3+f12 | observed | change | keep"`.
+
+## No slideshow, brief first (2.4.0)
+- Entry: `skills/start-here/SKILL.md` routes input × goal → skill + style. Slides / PDFs / docs are content only.
+- Brief first: `python -m studio brief <ep>` → BRIEF.md scene table (frames, technique, event, numbers) → three
+  direction stills (`preview --at t1,t2,t3`) → first scenes → approval → the rest.
+- `python -m studio scenecheck <ep> [--strict] [-v]` (also in `preview` / `qa`): every scene needs one technique
+  (component / `tech:` tag / technique helper) + one on-screen event; a transition alone is not motion; max 1
+  text-only scene in a row (core/rules/no-slideshow.md). Bad fixture: `tests/slideshow_scenes.js`.

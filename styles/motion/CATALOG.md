@@ -84,6 +84,10 @@ stage y≈440. First used in the AI-news preset (`templates/motion/presets/ainew
 | `commentPoll` | glowing comment bubble with kinetic "A vs B" options | options [a, 'vs', b], colors, delay, size | — |
 | `morphCard` | ONE card morphs between UI states (chip → search bar → answer modal → chart → button); geometry on a closed-form spring, contents crossfade (out 0.15 s, in 0.08-0.30 s), colours from design tokens `MS.T` | states ['search','modal','chart','button','chip' or {kind, w, h, r, cx, cy}], spring ('snappy' \| 'gentle' \| 'bouncy' \| {zeta, f} \| 'cubic' = old easing), query, title, lines, chartTitle, bars, label, cx, cy | `tS1`, `tS2`, `tS3` |
 
+**Name the technique** (core/rules/no-slideshow.md): a PLAN scene names it through `kind`; a hand-written scene may add
+`tech: 'MV-016 draw-on'` (ignored by the engine) so `python -m studio scenecheck` can see it. Every scene needs one
+technique + one on-screen event; a transition (`tr`) alone is not motion.
+
 Extend morphCard with your own states: `K.MORPH_GEO.<kind> = {w, h, r}` and `K.MORPH_DRAW.<kind> = (g, box, alpha, lt, opts, palette) => {...}`.
 
 Primitives: `K.panel`, `K.browser(g, x, y, w, h, url, p, a)`, `K.chip`, `K.cursor`, `K.button`, `K.envelope`, `K.moon`, `K.pill`.

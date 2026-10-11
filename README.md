@@ -1,11 +1,14 @@
 # Video Studio (영상 스튜디오)
 
+> **에이전트는 먼저 `skills/start-here/SKILL.md` 를 읽어요** (어떤 스킬·스타일을 쓸지 고르는 표). If unsure which skill, read
+> skills/start-here first. 슬라이드·PDF·문서는 내용 재료일 뿐, 슬라이드 자체를 넘기는 영상은 만들지 않아요 (`core/rules/no-slideshow.md`).
+
 한국어 영상을 만드는 키트 하나를 세 층으로 나눈 저장소예요. 예전 `shorts-studio`(내레이션 영상)와
 `motion-lab`(모션 피스)을 합쳤고, 새 모션그래픽 아티클은 **새 스킬이 아니라 스타일·규칙으로** 쌓여요.
 
 ```
 3층  skills/      일의 종류별 스킬 (얇은 SKILL.md, 아래 층을 불러 씀)
-     narrated-video · daily-news-shorts · product-shorts · motion-piece · clip-shorts · ingest-article
+     start-here(라우터) · narrated-video · daily-news-shorts · product-shorts · motion-piece · clip-shorts · ingest-article
 2층  styles/ + templates/   그림 스타일·프리셋 (옵션, 한 영상 안에서 섞기 가능)
      story(생성 이미지·영상) · motion · whiteboard · scrapbook · capture · chart · footage
      + 모션 피스 룩 piece2d / piece3d(three.js·레이마칭)
@@ -19,7 +22,7 @@
 ```
 video-studio/
 ├─ .cursor-plugin/plugin.json   Cursor 플러그인 매니페스트 (skills/ 를 스킬로 인식)
-├─ skills/<job>/SKILL.md         3층 스킬 6개
+├─ skills/<job>/SKILL.md         3층 스킬 7개 (start-here 가 입구)
 ├─ studio.py                     명령 입구: python -m studio ... (예전 shorts-studio 와 같은 명령 + piece ...)
 ├─ core/                         1층: config, formats, tts, music, mux, qa, upload, crosspost, chapters, excerpt, web.py
 │   ├─ web/                      render.mjs(에피소드 계약) · piece.mjs(피스 계약) · browser.mjs(크로미움·CDN 캐시) · overlay.js · fonts/ · vendor/
@@ -80,7 +83,7 @@ story·footage·chart 는 렌더러가 달라서 아직 섞을 수 없어요.
 
 ## Cursor 플러그인으로 쓰기
 - 로컬: 저장소 폴더를 `~/.cursor/plugins/local/video-studio/` 에 두고(복사 또는 심볼릭 링크) Developer: Reload Window.
-  `.cursor-plugin/plugin.json` 의 `"skills": "./skills/"` 로 스킬 6개가 잡혀요. 명령은 저장소 루트에서 실행해요.
+  `.cursor-plugin/plugin.json` 의 `"skills": "./skills/"` 로 스킬 7개가 잡혀요 (입구: start-here). 명령은 저장소 루트에서 실행해요.
 - 다른 에이전트(Claude 등): `skills/<job>/` 폴더를 스킬 폴더(`~/.agents/skills/` 등)에 넣되, 스킬이 저장소 루트를
   "두 단계 위"로 찾으므로 저장소 전체를 함께 두거나 SKILL.md 의 경로를 고쳐 주세요.
 - 팀 배포: GitHub 비공개 저장소에 올린 뒤 Cursor 팀 마켓플레이스로 추가 (`.cursor-plugin/marketplace.json` 필요, 아직 없음).
@@ -132,6 +135,7 @@ ElevenLabs 키: 윈도우 `setx ELEVENLABS_API_KEY "키"` (터미널 새로 열�
 | `python -m studio critique <ep\|piece> --at 1.5,4,7.5,10,13` | 체크포인트 정지 화면 → 1~10점 채점 기록(`--score 7 --defect ".." --defect ".."`). 8점 미만이면 상위 결함 2개만 고치고 다시, 최대 2회, 같은 결함 반복 시 중단. 기록 `critique/LOG.md` |
 | `python -m studio preview <ep> --range 180-249` | 부분 클립 (전역 프레임, 양끝 포함) → `out/frames/range_180-249.mp4` (`build/mix.wav` 가 있으면 소리 포함). 장면 경계 확인용 |
 | `python -m studio critique <ep\|piece> --correction "[info] f212 \| 보이는 것 \| 바꿀 것 \| 유지할 것"` | 4칸 수정 지시 추가 (위치는 `f212`·`f210-215`·`s3+f12`, 순서 정보→타이밍→디테일, 한 번에 최대 5개, 위 2개만 이번 패스에 고침) |
+| `python -m studio scenecheck <ep\|scenes.js> [--strict] [-v]` | 슬라이드쇼 방지 검사: 장면마다 기법 1개(컴포넌트·`tech:`) + 화면 안 사건 1개, 글자만 장면 연속 금지. `preview`·`qa` 에서도 자동 실행(경고), `--strict` 면 실패 |
 | `python -m studio reference <영상> [--out 폴더] [--around 6.5,7] [--span 8]` | 참고 영상 분석: 메타데이터(측정), 2fps 개요 시트, 움직임 곡선·컷·구간·박스(`motion.json`), 지정 시각 연속 프레임, `REFERENCE.md` 틀 (측정 / 눈대중 / 창작 제안 구분) |
 | `python -m studio brief <ep\|piece>` | `templates/brief/BRIEF.md` + `layout.json` 복사 (없을 때만): 목표 → 납품·소스 → 레이아웃 → 장면 표 → 단계 검토 |
 | `python -m studio copyfit <ep\|piece> [--fmt sq]` | `layout.json` 의 글상자에 지금 문구 + 가장 긴 문구를 실제 페이지 폰트로 줄바꿈해 검사 → `out/copyfit.png`·`.json`, 넘치면 종료 코드 1. `preview` 도 layout.json 이 있으면 자동 실행 |

@@ -7,6 +7,8 @@ description: >-
 ---
 # Daily news Shorts
 
+If unsure which skill, read skills/start-here first.
+
 Repo root = two folders up (agent box: `/workspace/video-studio`; the live routine still runs the same commands in
 `/workspace/shorts-studio` until the switch-over). Full steps: `docs/recipes/narrated.md` → "AI-news Shorts".
 

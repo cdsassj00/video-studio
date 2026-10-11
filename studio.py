@@ -17,6 +17,7 @@ and style (story / motion / chart / whiteboard / scrapbook / footage / capture /
   python -m studio crosspost episodes/<slug>      optional: write a cross-post payload (dry run unless --run)
   python -m studio tokens <screenshot> -o design-tokens.json      design tokens from one reference screenshot
   python -m studio critique <episode|piece> [--at ..] | --score N --defect ..   checkpoint critique loop (max 2 passes)
+  python -m studio scenecheck <episode|scenes.js> [--strict] [-v]   anti-slideshow scan (also runs in preview / qa)
   python -m studio reference <video> [--around 1.2,3.4]   reference analysis -> REFERENCE.md (core/rules/reference-analysis.md)
   python -m studio brief <piece|episode>      copy the staged-review BRIEF.md + layout.json template
   python -m studio copyfit <piece|episode>    longest-copy check from layout.json (also runs in preview)
@@ -35,6 +36,7 @@ from core.config import Episode, load_config, need_ffmpeg, resolve_fonts, downlo
 from styles import STYLES, module  # noqa: E402
 from core.formats import FORMATS, DEFAULT_FORMAT  # noqa: E402
 
+CANVAS_STYLES = ("motion", "whiteboard", "scrapbook", "capture")   # scenes.js styles: anti-slideshow scan in preview / qa
 NARR_FILES = ("narration.mp3", "alignment.json", "words.json", "subtitles.json", "subtitles.srt", "script.txt", "facts.md", "metadata.json")
 
 
@@ -78,6 +80,7 @@ def main(argv=None):
     p = ep_cmd("preview", "stills / contact sheet without the full render")
     p.add_argument("--at", help="comma list of seconds, or a number N for N evenly spaced frames")
     p.add_argument("--sheet", action="store_true", help="chart: force a contact sheet for a comma list")
+    p.add_argument("--strict", action="store_true", help="canvas styles: stop before rendering when the anti-slideshow scan flags a scene")
     p.add_argument("--range", help="partial clip a-b (global frames, inclusive) around a scene boundary -> out/frames/range_a-b.mp4 (canvas styles; pieces: piece preview --range)")
     p = ep_cmd("build", "render + sound + mux + thumb + QA")
     p.add_argument("--allow-missing", action="store_true", help="story: gray placeholder for missing images")
@@ -90,7 +93,11 @@ def main(argv=None):
     p = ep_cmd("step", "run one step: story audio|render|thumb, footage fetch|audio|render|thumb, any style mux|qa"); p.add_argument("name")
     p.add_argument("--allow-missing", action="store_true"); p.add_argument("--no-music", action="store_true")
     p.add_argument("--shots"); p.add_argument("--refresh", action="store_true"); p.add_argument("--dry", action="store_true")
-    ep_cmd("qa", "check format, duration, frame count, loudness; grab frames")
+    p = ep_cmd("qa", "check format, duration, frame count, loudness; grab frames")
+    p.add_argument("--strict", action="store_true", help="canvas styles: fail on anti-slideshow flags (core/rules/no-slideshow.md)")
+    p = sub.add_parser("scenecheck", help="anti-slideshow scan of scenes.js: technique + on-screen event per scene (core/rules/no-slideshow.md)")
+    p.add_argument("target", nargs="+", help="episode folders or scenes.js files"); p.add_argument("--strict", action="store_true")
+    p.add_argument("-v", "--verbose", action="store_true")
     p = ep_cmd("upload", "upload to YouTube (private by default)")
     p.add_argument("--privacy", choices=["private", "unlisted", "public"]); p.add_argument("--video"); p.add_argument("--thumb")
     ep_cmd("login", "Google OAuth login only (saves token)")
@@ -121,6 +128,9 @@ def main(argv=None):
 
     if a.cmd == "piece":
         return piece_cli.main(a)
+    if a.cmd == "scenecheck":
+        from core import scenecheck
+        return scenecheck.main(a.target + (["--strict"] if a.strict else []) + (["-v"] if a.verbose else []))
     if a.cmd == "clip":
         return clip_cli.main(a)
     if a.cmd == "tokens":
@@ -202,6 +212,10 @@ def main(argv=None):
         if ep.style != "footage":
             sys.exit(f"footage command is for style footage (episode style: {ep.style})")
         return module("footage").fetch(ep, a)
+    if a.cmd in ("preview", "qa") and ep.style in CANVAS_STYLES:
+        from core.scenecheck import check
+        if not check(ep.dir, getattr(a, "strict", False)):
+            sys.exit("anti-slideshow check failed (--strict): give each flagged scene a technique + an on-screen event")
     if a.cmd == "preview":
         return module(ep.style).preview(ep, a)
     if a.cmd == "build":

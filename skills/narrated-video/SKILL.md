@@ -8,6 +8,8 @@ description: >-
 ---
 # Narrated video
 
+If unsure which skill, read skills/start-here first.
+
 Repo root = two folders up from this file (on the agent box: `/workspace/video-studio`). Run every command there:
 `python -m studio <command>`. Full reference: `docs/recipes/narrated.md`. Shared rules: `core/rules/README.md`.
 
@@ -18,15 +20,19 @@ Repo root = two folders up from this file (on the agent box: `/workspace/video-s
 3. **Storyboard gate** (`core/rules/harness.md`): beats with times / idea / hero move / cue, approved before scene code.
    Optional: one reference screenshot → `python -m studio tokens ref.png -o episodes/<slug>/design-tokens.json` (`core/rules/design-tokens.md`);
    music-led edits: `"beat"` grid in episode.json (`core/rules/beat-grid.md`). A reference video: `python -m studio
-   reference ref.mp4` first (`core/rules/reference-analysis.md`). Scene-heavy edits: `python -m studio brief
-   episodes/<slug>` (staged review: three direction stills → first scenes only → approval → the rest) and
-   `layout.json` for the longest-copy check (`core/rules/copy-fit.md`).
+   reference ref.mp4` first (`core/rules/reference-analysis.md`). **Brief first (required for canvas styles)**:
+   `python -m studio brief episodes/<slug>` → BRIEF.md scene table with frame ranges, technique (CATALOG / MS.K
+   component), event and numbers per scene; `layout.json` for the longest-copy check (`core/rules/copy-fit.md`).
+   **Three direction stills** (`preview --at t1,t2,t3`) before the full build → first scenes only → approval → the rest.
+   Slides / PDFs / docs are content only: rebuild each point as a motion scene, never page → transition → page
+   (`core/rules/no-slideshow.md`). Match the density of `examples/motion-ainews` / `examples/motion-morph`.
 4. Topic (3-6 candidates) → `facts.md` with source URLs → script (shorts 230-280 chars; landscape `# chapter` lines)
    → `metadata.json`.
 5. `python -m studio tts episodes/<slug>` (ElevenLabs, one take, pause trim for shorts); landscape: `chapters`.
 6. Style branch (details: `styles/<style>/NOTES.md`). Write each scene's numeric brief first
    (`core/rules/numeric-prompt.md`), cue times from word timings, hits `"hitOffsetFrames": 1`.
-7. `python -m studio preview episodes/<slug> --at 24` → `python -m studio critique episodes/<slug> --at <5-6 checkpoints>`:
+7. `python -m studio preview episodes/<slug> --at 24` (runs the anti-slideshow scan; `python -m studio scenecheck
+   episodes/<slug> --strict -v` must pass: one technique + one on-screen event per scene, max 1 text-only in a row) → `python -m studio critique episodes/<slug> --at <5-6 checkpoints>`:
    score 1-10, below 8 fix the top two defects and re-run, max two passes (`core/rules/critique-prompts.md` #6-#7).
    Springs for UI motion (`MS.E.spring`, `K.morphCard`), never bouncy on text. Corrections in four fields
    (`--correction "[info] f212 | observed | one change | what stays"`, max 5, info → timing → detail); check scene

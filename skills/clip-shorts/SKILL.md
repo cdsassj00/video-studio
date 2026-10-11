@@ -7,6 +7,8 @@ description: >-
 ---
 # Clip Shorts (licensed real footage → Korean Short)
 
+If unsure which skill, read skills/start-here first.
+
 Repo root = two folders up (agent box: `/workspace/video-studio`). Every step is `python -m studio clip ...` on one
 folder with `clip.json` (`clips/<slug>/`, gitignored). Details, numbers and the hearing source notes: `docs/recipes/clip.md`.
 Examples: `examples/clip-hearing` (Senate HELP, Ken Clark, closing comment), `examples/clip-classic` (Reagan 1988).
@@ -18,7 +20,7 @@ Examples: `examples/clip-hearing` (Senate HELP, Ken Clark, closing comment), `ex
    Wikimedia Commons PD / CC0 / CC BY; YouTube CC BY **only from the original owner's channel** (`status.license` via
    the Data API + `owner_channel_id`). Not allowed: a YouTube CC / "remix" tag alone, C-SPAN files, re-upload or
    compilation channels, press-pool footage not verified as government-shot, TV-news captures.
-   YouTube downloads are blocked on the box: the user gets the file on their PC (or use a Commons copy) → `CopyToBox`.
+   YouTube downloads are blocked on the box: the user gets the file on their PC (or use a Commons copy) and copies it into the work folder (any file transfer; `CopyToBox` in Cursor).
 2. **Transcribe locally** — `clip transcribe <dir> --scan` (small.en, whole source) → `clip find <dir> "phrase"` /
    `--at a-b` → `clip transcribe <dir> --window a-b` (medium.en, final window). large-v3-turbo is banned with word
    timestamps; one long job at a time (lock); ElevenLabs Scribe only as fallback (`--engine scribe`).

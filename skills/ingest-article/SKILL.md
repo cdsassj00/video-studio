@@ -8,9 +8,11 @@ description: >-
 ---
 # Ingest an article
 
+If unsure which skill, read skills/start-here first.
+
 Repo root = two folders up (agent box: `/workspace/video-studio`). Procedure + decision table: `docs/articles/README.md`.
 
-1. **Read it fully** (WebFetch; fall back to the browser/curl; PDFs with poppler; videos with a watch tool). Keep
+1. **Read it fully** (any web fetch tool, e.g. WebFetch; fall back to a browser or curl; PDFs with poppler; videos with a watch tool). Keep
    the source URL, author, date.
 2. **Copy** `docs/articles/TEMPLATE.md` → `docs/articles/<YYYY-MM-DD>-<slug>.md`. List every technique as a claim
    with numbers ("exits 45% shorter", not "snappier"). Mark each: adopt / already have / reject (why).

@@ -7,6 +7,8 @@ description: >-
 ---
 # Product / affiliate Shorts
 
+If unsure which skill, read skills/start-here first.
+
 Repo root = two folders up (agent box: `/workspace/video-studio`). Core recipe: `docs/recipes/narrated.md`.
 
 1. **Identify the product**: resolve the link (`curl -sIL`, read redirect `location` headers); use only facts

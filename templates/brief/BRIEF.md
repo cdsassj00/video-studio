@@ -26,13 +26,16 @@ is a reference video (`python -m studio reference`).
   lines with the longest expected copy "<...>"; logo space <..>; final positions of every element <...>
 
 ## 4. SCENES (frame ranges, global, inclusive)
-| Scene | Frames | Event (start state → action → result → readable hold) | Exact offsets / opacity / easing | Incoming state | Outgoing state (carried) |
-|---|---|---|---|---|---|
-| S1 opening | 0 – 59 | headline enters, label +3 f (0.1 s) | y +40 → 0, opacity 0 → 1 over 18 f, spring snappy | empty bg | headline at final pos |
-| S2 product | 60 – 149 | card enters and lands | scale 0.96 → 1, y +60 → 0, 24 f, spring snappy; push 1.00 → 1.03 linear over 90 f | headline | card landed |
-| S3 action | 150 – 209 | cursor travels to the button, press | cursor 150 → 186 outCubic; press scale 1 → 0.92 (f193 – 195) → 1 (f199) | card | pressed button |
-| S4 result | 210 – 269 | result reveal + readable hold | reveal at 210; legible from <f>, hold ≥ 0.3 s/word + 0.5 s from legibility | button | result card |
-| S5 closing | 270 – N-1 | closing copy, exit | exits 40-50% shorter than entrances | result | end state (= frame 0 for loops) |
+One named technique + one on-screen event per scene; input slides/docs are content only, never animated as pages
+(core/rules/no-slideshow.md).
+
+| Scene | Frames | Technique (CATALOG id / MS.K component) | Event (start state → action → result → readable hold) | Exact offsets / opacity / easing | Incoming state | Outgoing state (carried) |
+|---|---|---|---|---|---|---|
+| S1 opening | 0 – 59 | MV-014 kinetic type | headline enters, label +3 f (0.1 s) | y +40 → 0, opacity 0 → 1 over 18 f, spring snappy | empty bg | headline at final pos |
+| S2 product | 60 – 149 | `morphCard` / card entrance (spring) | card enters and lands | scale 0.96 → 1, y +60 → 0, 24 f, spring snappy; push 1.00 → 1.03 linear over 90 f | headline | card landed |
+| S3 action | 150 – 209 | cursor press (`formSubmit`, `pressCursor`) | cursor travels to the button, press | cursor 150 → 186 outCubic; press scale 1 → 0.92 (f193 – 195) → 1 (f199) | card | pressed button |
+| S4 result | 210 – 269 | reveal + `ping` | result reveal + readable hold | reveal at 210; legible from <f>, hold ≥ 0.3 s/word + 0.5 s from legibility | button | result card |
+| S5 closing | 270 – N-1 | MV-037 stamp / exit | closing copy, exit | exits 40-50% shorter than entrances | result | end state (= frame 0 for loops) |
 
 Sound cues (beside the visual events; `python -m studio cues`): <f60 whoosh (entrance), f195 click (press), f210 hit
 (reveal, strongest), ...> — hits land 1 frame after the event (core/rules/sfx-sync.md); samples are onset-aligned.

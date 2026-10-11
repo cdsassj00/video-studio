@@ -24,10 +24,13 @@ MS.episode({
         kinetic(g, ['그날,', '무슨', '일이?'], 540, 260, lt, { font: f(900, 96) });
       } },
       { id: 3, start: third(2), label: '숫자', tr: 'push', draw(g, lt) {
+        // counter + a bar that fills with it (a number is never text alone: give it an event)
         txt(g, comma(counter(0, 100, E.outCubic(prog(lt, 0, 1.5)))), 540, 250, { font: f(900, 180, NUM), color: C.yel });
+        drawPoly(g, [[290, 360], [790, 360]], E.outCubic(prog(lt, 0, 1.5)), { width: 12, color: C.yel });
       } },
       { id: 4, start: Math.max(third(2) + 1, end - 4), label: '다음에 보면', tr: 'fade', draw(g, lt) {
         stamp(g, '그래서 지금', 540, 250, lt - 0.2, { color: C.green, size: 72 });
+        ping(g, 540, 250, lt - 0.2, { color: C.green, r1: 220 });
       } },
     ];
   },
