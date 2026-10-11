@@ -1,0 +1,48 @@
+# Critique prompts (the lab loop)
+
+Run after every render. Paste verbatim; log verbatim in LOG.md under "Follow-up N".
+
+## 1. Look at it
+```
+python -m studio piece preview pieces/<name> --fmt sq --scale 0.5 --workers 6 --tag r<k>
+python -m studio piece lab sheet  pieces/<name>/out/sq_r<k>            # every 12th frame, 4x3 pages
+python -m studio piece lab stills pieces/<name>/out/sq_r<k>            # META.stills
+python -m studio piece lab onion  pieces/<name>/out/sq_r<k> A B --step 4
+python -m studio piece probe pieces/<name> && python -m studio piece lab speed pieces/<name>
+```
+
+## 2. Senior motion designer review
+```
+You are a senior motion designer reviewing frames, not code. Look at the contact sheets, the onion skin and the
+speed graph. Write exactly ten notes, highest impact first. Every note names a frame or a frame range, says what is
+wrong in visual terms, and (if you can) says which number causes it. No praise-only notes unless the thing must be
+protected ("Keep."). Check the BANNED list and add anything new you see to it.
+Then: apply the top 5 only. Change numbers, not the idea. Re-render and show me the same views.
+```
+Run 2-4 rounds. Stop when the top notes are "Keep" or are below what a viewer on a phone would notice.
+
+## 3. Numeric audit
+```
+Run window.audit(). For every line where planned != actual, fix the timing so the actual frame is the planned
+frame. Do not move the plan. Re-run until everything passes.
+```
+
+## 4. When a fix does not hold
+```
+The fix at frame <f> did not hold. Render frames <f-1> and <f+1> as PNGs, put them side by side and list every
+difference you can see. Find the line of code that causes it, fix only that line, then render both frames again.
+```
+(`python -m studio piece lab pair pieces/<name>/out/sq_r<k> <f-1> <f+1>`)
+
+## 5. Sound pass
+```
+Every hit lands exactly 1 frame after its visual event, first waveform peak on frame+1 (cosine start).
+Hits 3-6 dB over the bed, K-weighted. Report phone-band (200 Hz-6 kHz) share per hit; anything under 0.25 gets a
+mid-band component. -14 LUFS integrated, limit so the decoded AAC stays under -1 dBTP. Verify on the decoded MP4.
+```
+
+## 6. Narrated episodes (canvas styles)
+Same loop, different views: `python -m studio preview episodes/<slug> --at 24` (contact sheet with times) and
+`--at 12.0,12.2,12.4` for a close look. Frame number = seconds x 30. Write ten notes naming the second/frame and the
+scene id, apply the top 5 in `scenes.js` (numbers, not ideas), preview again. 1-3 rounds for a daily Short; log the
+notes in `episodes/<slug>/LOG.md` when the episode is a reference piece.
