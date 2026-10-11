@@ -15,14 +15,19 @@ Repo root = two folders up from this file (on the agent box: `/workspace/video-s
    `python -m studio formats` → shorts | landscape. `python -m studio styles --format <f>` → story | motion |
    whiteboard | scrapbook | capture | chart | footage. Canvas styles can be mixed: `episode.json` `"mix": [...]`.
 2. `python -m studio new episodes/<slug> --format <f> --style <s> [--preset <p>]`.
-3. Topic (3-6 candidates) → `facts.md` with source URLs → script (shorts 230-280 chars; landscape `# chapter` lines)
+3. **Storyboard gate** (`core/rules/harness.md`): beats with times / idea / hero move / cue, approved before scene code.
+   Optional: one reference screenshot → `python -m studio tokens ref.png -o episodes/<slug>/design-tokens.json` (`core/rules/design-tokens.md`);
+   music-led edits: `"beat"` grid in episode.json (`core/rules/beat-grid.md`).
+4. Topic (3-6 candidates) → `facts.md` with source URLs → script (shorts 230-280 chars; landscape `# chapter` lines)
    → `metadata.json`.
-4. `python -m studio tts episodes/<slug>` (ElevenLabs, one take, pause trim for shorts); landscape: `chapters`.
-5. Style branch (details: `styles/<style>/NOTES.md`). Write each scene's numeric brief first
+5. `python -m studio tts episodes/<slug>` (ElevenLabs, one take, pause trim for shorts); landscape: `chapters`.
+6. Style branch (details: `styles/<style>/NOTES.md`). Write each scene's numeric brief first
    (`core/rules/numeric-prompt.md`), cue times from word timings, hits `"hitOffsetFrames": 1`.
-6. `python -m studio preview episodes/<slug> --at 24` → critique round(s) (`core/rules/critique-prompts.md` #6).
-7. `python -m studio build episodes/<slug>` → fix every `[!!]` from QA (-14 LUFS, TP, frames, duration, faststart).
-8. Show the MP4. Upload only with the user's OK: `python -m studio upload` (private, channel-checked). Cross-posting
+7. `python -m studio preview episodes/<slug> --at 24` → `python -m studio critique episodes/<slug> --at <5-6 checkpoints>`:
+   score 1-10, below 8 fix the top two defects and re-run, max two passes (`core/rules/critique-prompts.md` #6-#7).
+   Springs for UI motion (`MS.E.spring`, `K.morphCard`), never bouncy on text.
+8. `python -m studio build episodes/<slug>` → fix every `[!!]` from QA (-14 LUFS, TP, frames, duration, faststart).
+9. Show the MP4 only when the acceptance list in `core/rules/harness.md` holds. Upload only with the user's OK: `python -m studio upload` (private, channel-checked). Cross-posting
    is public: confirm accounts and caption first.
 
 Never: unverified numbers, screenshots/logos in capture, keys in files (env vars only; channel ids only in config.json).

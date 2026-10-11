@@ -92,6 +92,17 @@ visual impact (bar lights, bolt drops, door slams, number lands) and a riser + s
 musical beds (pad, ostinato, drone, warm, plucks, musicbox — add `"with_music": true` to keep one) so they don't
 clash in key/tempo; foley beds (tick, typing, heartbeat, hum, ...) and all hits stay. Design SFX for the BGM case.
 
+## Springs, beat grid, design tokens (2.1.0, all opt-in — old episodes render byte-identical)
+- Springs: `core/web/timing.js` (closed form, pure in t, also inlined into pieces). Easings `MS.E.spring` (= snappy),
+  `springSnappy` / `springGentle` / `springBouncy` for PLAN `ease`; `MS.springAt(lt, t0, 'snappy')` for your own draws.
+  Presets: snappy zeta 0.78 / 3.2 Hz (2% overshoot, settled 0.47 s), gentle 0.78 / 1.6 Hz (2%, 0.94 s), bouncy 0.45 /
+  2.4 Hz (21%, 1.04 s — playful only). Use snappy for UI, gentle for scene transitions; never bouncy on text.
+- Beat grid: `episode.json` `"beat": {"bpm": 120, "offset": 0}` → `MS.beat(n)`, spec `'b12'`, PLAN `snap: true`,
+  sound.json `"b:12-0.1"`. Rules: `core/rules/beat-grid.md`.
+- Tokens: `python -m studio tokens ref.png -o episodes/<slug>/design-tokens.json`, then `episode.json` `"tokens": "design-tokens.json"`
+  → `MS.T` (roles, radius, padding, ...). Rules: `core/rules/design-tokens.md`.
+- New hit `click` (60 ms, 1800 Hz, `freq` to change) for UI taps. Example: `examples/motion-morph`.
+
 ## Pitfalls
 - Transferring frames as a JS array is ~40x slower than a base64 data URL — core/web/render.mjs uses `toDataURL`.
 - Film grain makes PNG frames ~3 MB; it's fine, but on a busy machine expect ~3-5 fps total with 2-3 workers.

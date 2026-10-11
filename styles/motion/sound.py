@@ -12,11 +12,12 @@ Times in sound.json may be numbers (seconds) or strings:
   "s:14"      start of scene id 14 (timeline.json)   "e:14-0.3"  end of scene 14
   "k:14"      key (impact) time of scene 14 = the scene's `key` in scenes.js (falls back to its start)
   "end"       video end (narration end + tail)
+  "b:12"      beat 12 of episode.json "beat" {"bpm", "offset"} (same grid as scenes.js MS.beat / 'b12')
 Beds  : {"type": hum|birds|hooves|murmur|footsteps|rumble|drone|pad|ostinato|warm|heartbeat|plucks|musicbox|tick
                  |typing (typewriter keys, "cps") |marker (intermittent marker squeaks), "from", "to", ...}
 Hits  : {"type": clank|knock|boom|riser|bell|bells|whoosh|pop|sparkle|creak
                  |scribble (marker on paper, "dur") |type (one key) |ding (typewriter bell) |paper (rustle)
-                 |thunk (cutout placed on paper) |tape (tape tear), "at", "gain", ...}
+                 |thunk (cutout placed on paper) |tape (tape tear) |click (UI click: "freq" 1800, "decay" 0.012), "at", "gain", ...}
 BGM: when music is on (core/music.py, env SHORTS_MUSIC=1) the musical beds pad|ostinato|drone|warm|plucks|musicbox
        are skipped (add "with_music": true to keep one); foley beds and all hits stay.
 Hit options: "keep": seconds the hit is NOT ducked under the voice (impacts). "silence": [[a,b],...] dips beds before impacts.
@@ -38,11 +39,16 @@ SC = {s['id']: s for s in TL['scenes']}
 rng = np.random.default_rng(cfg.get('seed', 1))
 # shared rule (core/rules/sfx-sync.md): a hit lands N video frames AFTER the visual event it marks. 1 = recommended;
 # default 0 keeps old episodes byte-identical. New templates set "hitOffsetFrames": 1.
+_ej = os.path.join(ep, 'episode.json'); BEAT = (rd(_ej).get('beat') if os.path.exists(_ej) else None) or None
 HOFF = float(cfg.get('hitOffsetFrames', 0)) / float(TL.get('fps', 30))
 
 def T(v):
     if isinstance(v, (int, float)): return float(v)
     if v == 'end': return TOTAL
+    b = re.fullmatch(r'b:(\d+(?:\.\d+)?)([+-][\d.]+)?', v.replace(' ', ''))
+    if b:   # beat n of episode.json "beat" (same grid as MS.beat in scenes.js)
+        if not BEAT: raise ValueError(f'{v!r}: episode.json has no "beat": {{"bpm": ...}}')
+        return BEAT.get('offset', 0) + float(b.group(1)) * 60 / BEAT['bpm'] + float(b.group(2) or 0)
     m = re.fullmatch(r'([wsek]):(\d+)([+-][\d.]+)?', v.replace(' ', ''))
     if not m: raise ValueError(f'bad time {v!r}')
     k, i, off = m.group(1), int(m.group(2)), float(m.group(3) or 0)
@@ -187,6 +193,8 @@ def hit(h, dst):
         n, tt = seg(0.25); add(dst, c, (np.sin(2 * np.pi * (110 + 60 * np.exp(-tt / 0.02)) * tt) * np.exp(-tt / 0.05) + lp(noise(n), 0.2) * np.exp(-tt / 0.03) * 0.4) * 0.35 * g, pan)
     elif typ == 'tape':
         n, tt = seg(0.35); add(dst, c, bp(noise(n), 2000, 9000) * (0.3 + 0.7 * (rng.random(n) > 0.7)) * np.exp(-tt / 0.15) * 0.25 * g, pan)
+    elif typ == 'click':   # UI click: decaying sine, cosine phase (peak-first), default 1800 Hz, 60 ms
+        n, tt = seg(h.get('dur', 0.06)); add(dst, c, np.cos(2 * np.pi * h.get('freq', 1800) * tt) * np.exp(-tt / h.get('decay', 0.012)) * 0.45 * g, pan)
     else: raise ValueError('unknown hit ' + typ)
 
 st = np.zeros((N, 2)); hits = np.zeros((N, 2))

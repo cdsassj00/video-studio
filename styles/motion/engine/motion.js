@@ -31,6 +31,27 @@ function rnd(i, salt = 0) {
 }
 Object.assign(MS, { clamp, lerp, prog, E, rnd });
 
+// ---------- shared timing (core/web/timing.js, staged before this file): springs + beat grid ----------
+// Opt-in only: nothing below changes a frame unless a scene/component asks for it (old episodes stay byte-identical).
+const TM = window.Timing || null;
+if (TM) {
+  E.spring = TM.springEase('snappy'); E.springSnappy = E.spring; E.springGentle = TM.springEase('gentle'); E.springBouncy = TM.springEase('bouncy');
+  Object.assign(MS, { spring: TM.spring, springAt: TM.springAt, springEase: TM.springEase, SPRINGS: TM.SPRINGS });
+}
+// beat grid: episode.json "beat": {"bpm": 120, "offset": 0, "snap": false, "div": 1}
+//   MS.beat(n) -> seconds of beat n; MS.snapStart(t, snap) -> t snapped to the grid when snap === true
+//   (or episode beat.snap and snap !== false); time specs 'b12' / 'b12+0.1' in MS.at; sound.json "b:12".
+const BEAT = (window.EPISODE_DATA && window.EPISODE_DATA.beat) || null;
+MS.BEAT = BEAT;
+MS.beat = (n) => { if (!BEAT || !TM) throw new Error('episode.json has no "beat": {"bpm": ...}'); return TM.beatTime(n, BEAT.bpm, BEAT.offset || 0); };
+MS.snapStart = (t, snap) => {
+  if (!BEAT || !TM || !isFinite(t) || t <= 0) return t;
+  const on = snap === true || (BEAT.snap && snap !== false);
+  return on ? TM.snapBeat(t, BEAT.bpm, BEAT.offset || 0, BEAT.div || 1, BEAT.mode || 'round') : t;
+};
+// design tokens (core/rules/design-tokens.md): episode.json "tokens": "design-tokens.json" -> MS.T (null when absent)
+MS.T = (window.EPISODE_DATA && window.EPISODE_DATA.tokens) || null;
+
 // ---------- palette & fonts ----------
 MS.C = { bg: '#090e17', panel: '#0f1827', line: '#e9eef5', dim: '#5d6b80', grid: 'rgba(140,170,210,0.07)',
   yel: '#ffd628', green: '#33d17a', red: '#ff5a4e', blue: '#5aa9ff', white: '#ffffff', gray: '#969696' };
@@ -333,7 +354,7 @@ MS.episode = function (ep) {
     const tp = k > 0 && sc.tr !== 'cut' ? prog(t, sc.start, sc.start + sc.trd) : 1;
     if (tp < 1) {
       const pv = scenes[k - 1]; renderScene(cb, pv, t);
-      const e = E.inOutCubic(tp);
+      const e = (sc.ease ? (typeof sc.ease === 'function' ? sc.ease : E[sc.ease]) : E.inOutCubic)(tp);   // scene `ease` opt-in (e.g. 'spring')
       cb.save(); cb.setTransform(1, 0, 0, 1, 0, 0); cb.globalAlpha = 1; cb.globalCompositeOperation = 'source-over';
       if (sc.tr === 'iris') { cb.beginPath(); cb.arc((sc.irisX ?? L.sw / 2) * L.k, (sc.irisY ?? L.sh / 2) * L.k, e * 1300 * L.k, 0, 7); cb.clip(); cb.drawImage(A, 0, 0); }
       else if (sc.tr === 'wipe') { cb.beginPath(); cb.rect(0, 0, PW * e, PH); cb.clip(); cb.drawImage(A, 0, 0); }

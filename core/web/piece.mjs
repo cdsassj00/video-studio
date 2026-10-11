@@ -3,7 +3,7 @@
 // averaged in linear light, then H.264 High yuv420p CRF 18 BT.709 +faststart. Reached through render.mjs:
 //
 //   node core/web/render.mjs --piece <dir> --fmt sq|vt|ls [--fps 60] [--scale 1] [--blur 1] [--shutter 0.5]
-//                    [--workers 4] [--frames a-b] [--step 1] [--stills-only] [--no-encode] [--tag final]
+//                    [--workers 4] [--frames a-b] [--step 1] [--list f1,f2,..] [--stills-only] [--no-encode] [--tag final]
 //   node core/web/render.mjs --probe <dir> [--fmt sq]   window.probe(t) per frame + window.audit() -> out/probe_<fmt>.json
 // (normally via `python -m studio piece render|preview|probe ...`)
 import fs from 'node:fs';
@@ -81,7 +81,8 @@ export async function render(argv) {
   await p0.close(); await b0.close();
 
   let frames = [];
-  if (a['stills-only']) frames = Object.values(meta.stills || {}).map((f) => Math.round(f * fps / (meta.fps || fps)));
+  if (a.list) frames = String(a.list).split(',').map((x) => parseInt(x, 10)).filter((x) => x >= 0 && x < N);   // checkpoint frames
+  else if (a['stills-only']) frames = Object.values(meta.stills || {}).map((f) => Math.round(f * fps / (meta.fps || fps)));
   else {
     let [f0, f1] = a.frames ? a.frames.split('-').map(Number) : [0, N - 1];
     const step = parseInt(a.step || '1', 10);

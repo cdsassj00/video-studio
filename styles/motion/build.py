@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 HTML = """<!doctype html><html><head><meta charset="utf-8">
 <style>html,body{{margin:0;background:#000}}canvas{{display:block;max-height:100vh;max-width:100vw}}</style></head>
 <body><canvas id="c"></canvas>
-<script src="episode.data.js"></script><script src="overlay.js"></script><script src="motion.js"></script><script src="kit.js"></script>{extra}<script src="scenes.js"></script>
+<script src="episode.data.js"></script><script src="overlay.js"></script><script src="timing.js"></script><script src="motion.js"></script><script src="kit.js"></script>{extra}<script src="scenes.js"></script>
 </body></html>
 """
 
@@ -46,7 +46,7 @@ class Canvas:
             if not ep.p(f).exists():
                 sys.exit(f"[{self.name}] {f} missing in {ep.dir} (tts 먼저, scenes.js 는 templates/{self.name} 참고)")
         ep.ensure_dirs()
-        files = {"motion.js": HERE / "engine" / "motion.js", "kit.js": HERE / "engine" / "kit.js", "scenes.js": ep.p("scenes.js")}
+        files = {"timing.js": W.TIMING_JS, "motion.js": HERE / "engine" / "motion.js", "kit.js": HERE / "engine" / "kit.js", "scenes.js": ep.p("scenes.js")}
         mixed = mix_libs(ep, self.name)
         files.update(mixed); files.update(self.extra)
         web = W.stage(ep, files)

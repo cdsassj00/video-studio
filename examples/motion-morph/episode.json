@@ -1,0 +1,19 @@
+{
+ "style": "motion",
+ "format": "shorts",
+ "keywords": [
+  "창",
+  "답변",
+  "차트",
+  "버튼",
+  "카드"
+ ],
+ "beat": {
+  "bpm": 120,
+  "offset": 0
+ },
+ "footer": [
+  "video-studio 2.1.0 demo",
+  "※ 그래픽은 이해를 돕기 위한 재구성입니다"
+ ]
+}

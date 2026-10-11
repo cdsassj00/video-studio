@@ -108,6 +108,8 @@ ElevenLabs 키: 윈도우 `setx ELEVENLABS_API_KEY "키"` (터미널 새로 열�
 | `python -m studio shots <ep> [--init]` | (story·footage) 샷 리스트 타이밍 계산, `gen/PROMPTS.md` 생성 |
 | `python -m studio footage <ep> [--shots 3,9] [--dry] [--refresh]` | (footage) 장면별 스톡 영상 검색·다운로드(캐시), 출처를 설명란에 자동 기록, 검토용 `out/stock_sheet.png` |
 | `python -m studio preview <ep> --at 1,10,20` | 본 렌더 전 정지 화면 확인 (`--at 24` = 24장 컷 모음) |
+| `python -m studio critique <ep\|piece> --at 1.5,4,7.5,10,13` | 체크포인트 정지 화면 → 1~10점 채점 기록(`--score 7 --defect ".." --defect ".."`). 8점 미만이면 상위 결함 2개만 고치고 다시, 최대 2회, 같은 결함 반복 시 중단. 기록 `critique/LOG.md` |
+| `python -m studio tokens <참고화면.png> -o episodes/<이름>/design-tokens.json` | 참고 스크린샷 한 장에서 색 팔레트·역할(배경/면/글자/강조) 추출 → episode.json `"tokens"` 로 사용 (모서리·여백·글자 크기는 직접 재서 기입) |
 | `python -m studio music <ep> [--force] [--prompt "..."] [--synth]` | 배경음악(BGM): ElevenLabs 연주곡(보컬 없음, 길이 = 내레이션 + 1초)을 `music.mp3` 로 저장(캐시). 분위기는 episode.json `music_mood` (ainews = 긴장감 있는 뉴스/테크 비트 116 BPM). API 실패 시 같은 분위기의 합성 배경음 |
 | `python -m studio build <ep> [--no-music]` | 렌더 + 사운드 + BGM(쇼츠 기본) + 음량 + 썸네일 + QA → `out/<이름>.mp4`. 소리만 다시: `step <ep> mux` |
 | `python -m studio qa <ep>` | QA 다시 실행 |

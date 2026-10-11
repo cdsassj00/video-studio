@@ -249,3 +249,16 @@ switching, and mixing story/footage/chart renderers into a canvas episode, are n
 **Shared rules** (`core/rules/`): numeric scene briefs, motion numbers, critique rounds, hits 1 frame late
 (`sound.json` `"hitOffsetFrames": 1`, set in every new template), banned moves. A new article that teaches something
 general updates those files, not this recipe (see skill `ingest-article`).
+
+## Harness, tokens, beat grid, checkpoint critique (2.1.0)
+- **Storyboard gate** (`core/rules/harness.md`): show beats with times, one idea each, hero move and cue before any
+  scene code; routines with fixed format/style are pre-approved but still write the storyboard into scenes.js.
+- **Design tokens**: `python -m studio tokens ref.png -o episodes/<slug>/design-tokens.json` → fix roles, measure radius /
+  padding / type scale by hand → `episode.json` `"tokens": "design-tokens.json"` (`MS.T`).
+- **Beat grid**: `episode.json` `"beat": {"bpm": 120, "offset": 0}`; `'b12'` specs, PLAN `snap: true`, sound.json `"b:12"`.
+- **Checkpoint critique** after `preview` (`core/rules/critique-prompts.md` #7):
+  `python -m studio critique episodes/<slug> --at 1.5,4,7.5,10,13` → read `critique/pass1/sheet.png` → record
+  `--score N --defect "..." --defect "..."`. 8+ = ACCEPT; below 8 fix ONLY the top two and run again; at most two
+  passes; a repeated defect trips the circuit breaker (STOP, ship with the weak spots logged or ask the user).
+  Log: `critique/LOG.md`, state `critique/state.json`.
+- **Acceptance** before showing the MP4: QA all OK, duration as planned, critique ACCEPT or STOP-with-notes.

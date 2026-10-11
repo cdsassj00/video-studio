@@ -82,15 +82,21 @@ stage y≈440. First used in the AI-news preset (`templates/motion/presets/ainew
 | `cableSnap` | node A box — data dots — globe B; the cable snaps, stamp | a, b, stampText, color | `tCut` |
 | `questionButton` | AI chip, cursor glides to a big button that pulses; question on top | question, button, chipLabel | `tPress` |
 | `commentPoll` | glowing comment bubble with kinetic "A vs B" options | options [a, 'vs', b], colors, delay, size | — |
+| `morphCard` | ONE card morphs between UI states (chip → search bar → answer modal → chart → button); geometry on a closed-form spring, contents crossfade (out 0.15 s, in 0.08-0.30 s), colours from design tokens `MS.T` | states ['search','modal','chart','button','chip' or {kind, w, h, r, cx, cy}], spring ('snappy' \| 'gentle' \| 'bouncy' \| {zeta, f} \| 'cubic' = old easing), query, title, lines, chartTitle, bars, label, cx, cy | `tS1`, `tS2`, `tS3` |
+
+Extend morphCard with your own states: `K.MORPH_GEO.<kind> = {w, h, r}` and `K.MORPH_DRAW.<kind> = (g, box, alpha, lt, opts, palette) => {...}`.
 
 Primitives: `K.panel`, `K.browser(g, x, y, w, h, url, p, a)`, `K.chip`, `K.cursor`, `K.button`, `K.envelope`, `K.moon`, `K.pill`.
 
 **Time specs** (`MS.at(spec)`): number = seconds · `'w44'` word #44 · `'s3'` start of sentence 3 (0-based) · `'e3'` its
 last word · `'m3'` its middle word · `'스팸함'` first word containing it (`'살인#1'` = 2nd) · plus offsets `'e0-0.1'`.
+`'b12'` beat 12 of the episode's beat grid (episode.json `"beat"`, core/rules/beat-grid.md).
 `MS.sentences()` lists sentences with their words; `MS.sent(i)` = start of sentence i.
 
 **PLAN builder**: `scenes: (M) => M.planScenes(PLAN)` with entries
-`{ id, kind: 'versus' | ['nightClock', 'envelopeIn'] | (g, lt, o, S) => {...}, start: spec, key: spec, label, tr, opts, flash, shake: [dur, px], hit }`.
+`{ id, kind: 'versus' | ['nightClock', 'envelopeIn'] | (g, lt, o, S) => {...}, start: spec, key: spec, label, tr, opts, flash, shake: [dur, px], hit, ease, trd, snap }`.
+`ease` = transition easing name from `MS.E` (e.g. `'spring'`, `'springGentle'`; default inOutCubic), `trd` = transition
+length in s, `snap: true` = snap the start to the beat grid.
 Every opts field named `t` + Capital is a time spec converted to scene-relative seconds. `key` (default = first such
 field) is the scene's impact moment: `M.planFlashes/planShakes/planHits(PLAN)` use it, it is written to
 timeline.json, and sound.json can cue `"k:<scene id>"`. Components can be mixed with hand-written `draw` scenes.

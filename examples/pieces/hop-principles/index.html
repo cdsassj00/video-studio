@@ -83,7 +83,13 @@
   // loop phase helper: whole cycles per loop so frame N-1 flows into frame 0
   const loopPhase = (t, D, cycles = 1) => 2 * Math.PI * cycles * t / D;
 
-  G.Motion = { EASE, EASE_PTS, cubicBezier, clamp, lerp, seg, tween, F, frameOf, exitDur, spring, wobble,
+  // shared spring presets + beat snapping from core/web/timing.js (inline it above this file with `piece sync`)
+  const TM = G.Timing || null;
+  const SPRINGS = TM ? TM.SPRINGS : { snappy: { zeta: 0.78, f: 3.2 }, gentle: { zeta: 0.78, f: 1.6 }, bouncy: { zeta: 0.45, f: 2.4 } };
+  const springAt = (t, t0, p = 'snappy') => { const s = typeof p === 'string' ? SPRINGS[p] : p; return spring(t - t0, s.zeta, s.f); };
+  const springEase = TM ? TM.springEase : null;
+  const snapBeat = TM ? TM.snapBeat : null;
+  G.Motion = { SPRINGS, springAt, springEase, snapBeat, EASE, EASE_PTS, cubicBezier, clamp, lerp, seg, tween, F, frameOf, exitDur, spring, wobble,
     STAGGER, staggerLetter, staggerWord, holdFor, secondary, beatTime, beatFrame, beatPhase, mulberry32, hash, loopNoise, loopPhase };
 })(typeof window !== 'undefined' ? window : globalThis);
 

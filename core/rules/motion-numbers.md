@@ -6,11 +6,11 @@
 | Move ease (on-screen travel) | cubic-bezier(0.76, 0, 0.24, 1) | `EASE.move` |
 | Exit ease | cubic-bezier(0.7, 0, 0.84, 0); exit duration = 0.55 x enter (40-50% shorter) | `EASE.exit`, `Motion.exitDur` |
 | Pop (small UI only) | cubic-bezier(0.34, 1.56, 0.64, 1) | `EASE.pop` |
-| Springs | damping ratio + frequency: zeta 0.7-0.85 UI settle, 0.3-0.5 rubber; f 2-3 Hz | `Motion.spring(t, zeta, f)` |
+| Springs (closed form) | x(t) = 1 - e^(-ζωt)(cos ωd·t + (ζω/ωd) sin ωd·t); presets in core/web/timing.js: **snappy** ζ 0.78 f 3.2 Hz (2.0% overshoot, settles 0.47 s), **gentle** ζ 0.78 f 1.6 Hz (2.0%, 0.94 s), **bouncy** ζ 0.45 f 2.4 Hz (20%, playful only, never on text being read) | pieces `Motion.springAt(t, t0, 'snappy')`; episodes `MS.springAt`, easings `E.spring` / `E.springGentle` / `E.springBouncy`, PLAN `ease: 'spring'` for transitions |
 | Stagger | letters 1 frame (60 fps), words 60-120 ms | `Motion.staggerLetter/Word` |
 | Text hold | 0.3 s per word + 0.5 s, and text never moves while being read | `Motion.holdFor(words)` |
 | Secondary move | 50-70% of the hero's travel, starts 100-200 ms after it | `Motion.secondary` |
-| Beat grid | beat n at n x 60 / BPM, computed per beat, never accumulated | `Motion.beatTime/beatFrame` |
+| Beat grid | beat n at n x 60 / BPM, computed per beat, never accumulated; 120 BPM = 30 frames/beat at 60 fps | `Motion.beatFrame`, episodes `MS.beat`, `'b12'`, sound `"b:12"` (beat-grid.md) |
 | Camera | never parks: min speed >= 15% of median on the speed graph | `piece lab speed` |
 | Loop | whole cycles per loop; events across the seam use mod(t - t_event, D) | `Motion.loopPhase/loopNoise` |
 | Frame rate | narrated episodes 30 fps, pieces 60 fps | core/formats.py, META.fps |

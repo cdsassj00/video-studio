@@ -18,4 +18,4 @@ Repo root = two folders up (agent box: `/workspace/video-studio`; the live routi
 4. **Metadata**: curiosity title with #Shorts, no answer; description starts with sources (name, link, date).
 5. `python -m studio new episodes/<slug> --style motion --preset ainews` (or `--style capture`; verbatim source
    sentences, X posts only via the x tools) → `tts` → `music` → edit TEXT/PLAN in scenes.js → `preview --at 24`
-   → `build` → QA → `upload` with the privacy the routine/user specified. Report title, summary, sources, link.
+   → `critique --at <5 checkpoints>` (score, fix top two if below 8, max two passes) → `build` → QA → `upload` with the privacy the routine/user specified. Report title, summary, sources, link.

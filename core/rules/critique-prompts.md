@@ -46,3 +46,10 @@ Same loop, different views: `python -m studio preview episodes/<slug> --at 24` (
 `--at 12.0,12.2,12.4` for a close look. Frame number = seconds x 30. Write ten notes naming the second/frame and the
 scene id, apply the top 5 in `scenes.js` (numbers, not ideas), preview again. 1-3 rounds for a daily Short; log the
 notes in `episodes/<slug>/LOG.md` when the episode is a reference piece.
+
+## 7. Automated checkpoint critique (bounded)
+`python -m studio critique <episode|piece> [--at t1,t2,..]` renders the checkpoint stills (default 6 evenly spaced)
+into `critique/pass<N>/sheet.png`. Look at it, score 1-10 (8 = would post as is) and list defects most important
+first; record with `--score N --defect ".." --defect ".."`. Below 8: fix ONLY the top two, re-render, run critique
+again. At most two passes; a defect that comes back is a circuit-breaker stop (use #4). Everything lands in
+`critique/LOG.md`. Use it after the manual rounds for pieces, and as the only round for daily Shorts.

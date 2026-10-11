@@ -1,0 +1,46 @@
+{
+ "source": "wikipedia.org screenshot (1280x800)",
+ "palette": [
+  {
+   "hex": "#ffffff",
+   "share": 0.751
+  },
+  {
+   "hex": "#e3ecd5",
+   "share": 0.141
+  },
+  {
+   "hex": "#a8afb1",
+   "share": 0.037
+  },
+  {
+   "hex": "#c8cfcc",
+   "share": 0.028
+  },
+  {
+   "hex": "#eaecec",
+   "share": 0.022
+  },
+  {
+   "hex": "#6c7c97",
+   "share": 0.021
+  }
+ ],
+ "roles": {
+  "bg": "#ffffff",
+  "surface": "#e3ecd5",
+  "text": "#333342",
+  "muted": "#999b98",
+  "accent": "#3866b5",
+  "onAccent": "#ffffff"
+ },
+ "contrast": {
+  "text_on_surface": 10.17,
+  "onAccent_on_accent": 5.62
+ },
+ "radius": 8,
+ "padding": 12,
+ "type_scale": null,
+ "font": null,
+ "notes": "Measure radius / padding / type_scale (px at the screenshot's size) and font by hand; fix any role the guess got wrong. Keep text_on_surface >= 4.5."
+}

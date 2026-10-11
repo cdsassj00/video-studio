@@ -1,0 +1,11 @@
+{
+ "prompt": "Instrumental background music for an explainer video: light modern electronic pop, soft plucked synths, warm pads, gentle kick and claps, 104 BPM, curious and optimistic, no vocals, no lead melody, leaves room for a voice-over, clean ending.",
+ "length_ms": 14662,
+ "source": "elevenlabs",
+ "model": "music_v1",
+ "mood": "explainer",
+ "song_id": "CaWSNDB6v7njjc8PWdF4",
+ "sha1": "999cee3f12cb",
+ "created": "2026-10-11 21:10:19 +0900",
+ "duration": 14.71
+}

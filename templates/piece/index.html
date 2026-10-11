@@ -2,6 +2,8 @@
 <!-- video-studio piece starter (core/rules/render-contract.md). 2D canvas; for 3D/shader looks see styles/piece3d/NOTES.md.
      Replace the numbers below with the ones from prompt.md. Every value is a pure function of t. -->
 <style>html,body{margin:0;background:#0D0C0B}canvas{display:block;max-width:100vw;max-height:100vh}</style>
+<script>/*<timing.js>*/
+/*</timing.js>*/</script>
 <script>/*<motion.js>*/
 /*</motion.js>*/</script>
 </head><body>
@@ -24,7 +26,7 @@ const cv = document.getElementById('c'); cv.width = W; cv.height = H; const g = 
 function hero(t) {
   const f = t * FPS;
   const kIn = EASE.enter(clamp((f - IN[0]) / IN[1])), kOut = EASE.exit(clamp((f - OUT[0]) / OUT[1]));
-  const s = spring((f - IN[0]) / FPS, 0.75, 2.5);   // settle, zeta 0.75
+  const s = M.springAt(f / FPS, IN[0] / FPS, 'snappy');   // shared preset: zeta 0.78, 3.2 Hz, ~2% overshoot
   return { x: DW / 2, y: lerp(DH + R, DH / 2, kIn) + lerp(0, -DH / 2 - R * 2, kOut), r: R * (0.8 + 0.2 * s), k: kIn * (1 - kOut) };
 }
 function draw(t) {

@@ -49,3 +49,11 @@ pieces/<name>/             your working pieces (gitignored; renders in out/)
   Preview raymarch at --scale 0.25-0.5 and render finals in the background with a log; renders resume.
 - Never start two renders into the same `out/<fmt>_<tag>/` (check `pgrep -af render.mjs`).
 - Can't do well: realistic faces, photoreal live action (use generated video for those — story style).
+
+## Springs, beat grid, tokens, checkpoint critique (2.1.0)
+- `Motion.springAt(t, t0, 'snappy'|'gentle'|'bouncy'|{zeta, f})` and `Motion.springEase(preset)` (0→1 in [0,1], ends
+  exactly at 1) from `core/web/timing.js`, inlined by `piece sync` between the `/*<timing.js>*/` markers.
+- `Motion.snapBeat(t, bpm, offset)` / `Timing.beatFrame(n, bpm, fps)`: 120 BPM = 30 frames per beat at 60 fps.
+- Tokens: `python -m studio tokens ref.png -o pieces/<name>/design-tokens.json`, copy the values into prompt.md LOOK.
+- Checkpoint critique per round: `python -m studio critique pieces/<name> --fmt sq --at 0.5,2,4,6,7.9` → score →
+  below 8 fix the top two, max two passes (the long ten-note rounds in critique-prompts.md stay for finals).

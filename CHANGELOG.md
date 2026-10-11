@@ -3,6 +3,16 @@
 One entry per change set; one article = one commit (see docs/articles/README.md). Versions: new rule/style/job =
 minor, fix = patch, layout change = major.
 
+## 2.1.0 — 2026-10-11 — article: Opus motion stack
+- Closed-form springs (`core/web/timing.js`): presets snappy / gentle / bouncy for narrated canvas styles (`MS.E.spring*`,
+  `MS.springAt`, PLAN `ease`) and pieces (`Motion.springAt`, `Motion.springEase`).
+- Optional beat grid: episode.json `"beat"`, `'b12'` time specs, PLAN `snap`, sound.json `"b:12"`; pieces `Motion.snapBeat`.
+- Design tokens: `python -m studio tokens <screenshot>` → design-tokens.json (named so the `token*.json` secret ignore rule never hides it) → episode.json `"tokens"` (`MS.T`).
+- Checkpoint critique: `python -m studio critique <episode|piece>` — score 1-10, fix top two below 8, max two passes, logged.
+- `K.morphCard` (motion component 16): one card morphs chip → search → modal → chart → button; new `click` hit.
+- Rules: harness.md (storyboard gate, circuit breaker, fencing, acceptance), beat-grid.md, design-tokens.md, critique #7.
+- `piece.mjs --list`, example `examples/motion-morph`. All opt-in: existing episodes and pieces render byte-identical.
+
 ## 2.0.0 — 2026-10-11 — video-studio: one layered repo
 - Merged `shorts-studio` 1.2.0 (narrated videos) and `motion-lab` (motion pieces) into one repo with three layers:
   core (`core/`, `core/rules/`), styles (`styles/`, `templates/`), skills (`skills/`).

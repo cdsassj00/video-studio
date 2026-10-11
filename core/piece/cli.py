@@ -56,13 +56,17 @@ def _fmt_args(rest):
 
 
 def sync(targets):
-    src = (HERE / "motion.js").read_text(encoding="utf-8")
+    """Inline core/web/timing.js and core/piece/motion.js between their markers (pieces stay one self-contained file).
+    Only markers present in the page are filled, so old pieces without a timing.js marker are left as they were."""
+    libs = {"timing.js": STUDIO_DIR / "core" / "web" / "timing.js", "motion.js": HERE / "motion.js"}
     files = [Path(t) for t in targets] or sorted(list(STUDIO_DIR.glob("pieces/*/index.html")) + list(STUDIO_DIR.glob("examples/pieces/*/index.html")))
     for p in files:
-        s = p.read_text(encoding="utf-8")
-        n = re.subn(r"/\*<motion\.js>\*/.*?/\*</motion\.js>\*/", lambda m: "/*<motion.js>*/\n" + src + "\n/*</motion.js>*/", s, flags=re.S)
-        if n[1] and n[0] != s:
-            p.write_text(n[0], encoding="utf-8"); print("synced", p)
+        s0 = s = p.read_text(encoding="utf-8")
+        for name, src in libs.items():
+            body = src.read_text(encoding="utf-8"); q = re.escape(name)
+            s = re.sub(r"/\*<" + q + r">\*/.*?/\*</" + q + r">\*/", lambda m: f"/*<{name}>*/\n" + body + f"\n/*</{name}>*/", s, flags=re.S)
+        if s != s0:
+            p.write_text(s, encoding="utf-8"); print("synced", p)
 
 
 def new(d):

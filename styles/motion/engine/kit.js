@@ -20,14 +20,17 @@ MS.sentences = () => { const W = window.EPISODE_DATA.words; const o = []; let cu
   return o.map((ws) => ({ start: ws[0].start, end: ws[ws.length - 1].end, text: ws.map((w) => w.word).join(' '), words: ws })); };
 // MS.at(spec) -> absolute seconds. spec: number (seconds) | 'w44' word #44 | 's3' start of sentence 3 (0-based) |
 // 'e3' last word of sentence 3 | 'm3' middle word of sentence 3 | '스팸' first word containing it ('스팸#1' = 2nd) ;
-// any of these + offset: 'w44+0.2', 'e0-0.1'. Out-of-range indices clamp to the last sentence/word.
+// 'b12' beat 12 of the episode beat grid (episode.json "beat"); any of these + offset: 'w44+0.2', 'e0-0.1'.
+// Out-of-range indices clamp to the last sentence/word.
 MS.at = (spec) => {
   if (typeof spec === 'number') return spec;
   if (spec == null) return NaN;
   const W = window.EPISODE_DATA.words;
   let m = String(spec).trim().match(/^(.*?)([+-]\d+(?:\.\d+)?)?$/); let base = m[1].trim(); const off = parseFloat(m[2] || 0);
   let r = base.match(/^([wsem])(\d+)$/), t;
-  if (r) { const k = r[1], i = +r[2];
+  const bm = base.match(/^b(\d+(?:\.\d+)?)$/);
+  if (bm) t = MS.beat(+bm[1]);
+  else if (r) { const k = r[1], i = +r[2];
     if (k === 'w') t = W[Math.min(i, W.length - 1)].start;
     else { const S = MS.sentences(); const sn = S[Math.min(i, S.length - 1)];
       t = k === 's' ? sn.start : k === 'e' ? sn.words[sn.words.length - 1].start : sn.words[Math.floor(sn.words.length / 2)].start; } }
@@ -37,19 +40,19 @@ MS.at = (spec) => {
 
 // ---------- plan -> scenes: MS.planScenes(PLAN) ----------
 // PLAN entry: { id, kind: 'formSubmit' | ['nightClock', 'envelopeIn'] | (g, lt, o, S) => {...}, start: spec, key: spec,
-//   label, tr, opts: {...}, flash: true, shake: [dur, px] }. Every opts field whose name starts with 't' + Capital
+//   label, tr, ease ('spring' | 'springGentle' | any MS.E name), trd, snap (beat grid), opts: {...}, flash: true, shake: [dur, px] }. Every opts field whose name starts with 't' + Capital
 //   (tClick, tLand, ...) is a time spec (see MS.at) and is converted to scene-relative seconds. `key` (default:
 //   the first such field, else start) is the impact moment: flashes/shakes/hits use it, sound.json can use "k:<id>".
 const isT = (k) => /^t[A-Z]/.test(k);
 MS.planScenes = (PLAN) => {
   const out = PLAN.map((p) => {
-    const start = MS.at(p.start ?? 0); const o = {};
+    const start = MS.snapStart(MS.at(p.start ?? 0), p.snap); const o = {};   // snap: beat grid (opt-in)
     for (const [k, v] of Object.entries(p.opts || {})) o[k] = isT(k) && (typeof v === 'string' || typeof v === 'number') ? MS.at(v) - start : v;
     const tk = Object.keys(p.opts || {}).find(isT);
     const key = p.key != null ? MS.at(p.key) : tk ? start + o[tk] : start;
     const kinds = Array.isArray(p.kind) ? p.kind : [p.kind];
     const draw = (g, lt, S) => kinds.forEach((k) => { const fn = typeof k === 'function' ? k : K[k]; if (!fn) throw new Error('unknown component ' + k); g.save(); fn(g, lt, o, S); g.restore(); });
-    return { id: p.id, start, key, label: p.label || '', tr: p.tr || 'fade', draw, flash: p.flash, shake: p.shake, hit: p.hit, ...(p.irisX != null ? { irisX: p.irisX, irisY: p.irisY } : {}) };
+    return { id: p.id, start, key, label: p.label || '', tr: p.tr || 'fade', ...(p.ease ? { ease: p.ease } : {}), ...(p.trd ? { trd: p.trd } : {}), draw, flash: p.flash, shake: p.shake, hit: p.hit, ...(p.irisX != null ? { irisX: p.irisX, irisY: p.irisY } : {}) };
   });
   return out;
 };
@@ -274,5 +277,77 @@ K.commentPoll = (g, lt, { options = ['예', 'vs', '아니오'], colors = [C.gree
   const sh = MS.shape('chat', 540, 210, 230);
   drawPoly(g, sh.outline[0], prog(lt, 0, 0.5), { width: 6, color: C.yel, glow: 12 });
   kinetic(g, options, 540, 180, lt - delay, { font: f(900, size), colors });
+};
+// ---------- 16. morphCard: ONE rounded card morphs between UI states (search bar -> modal -> chart -> button) ----------
+// Geometry (x, y, w, h, radius) follows a closed-form spring from core/web/timing.js (opts.spring: 'snappy' | 'gentle' |
+// 'bouncy' | {zeta, f} | 'cubic' = old inOutCubic over 0.45 s, for comparisons); the contents crossfade inside the card
+// (old out over 0.15 s, new in 0.08-0.30 s after the switch) and never move while readable. State i starts at opts.tS<i>
+// (time spec, scene-relative after planScenes; default i * 1.4 s). Colours: design tokens (MS.T.roles) when present;
+// MS.T.radius (number) replaces the corner radius of box states (modal, chart), pills keep theirs.
+// opts: { states: ['search', 'modal', 'chart', 'button'] | [{kind, w, h, r, cx, cy, ...content opts}], tS1, tS2, tS3,
+//         spring, query, title, lines, bars, label, enter (seconds of the pop-in, default 0.35) }
+const MORPH_GEO = { search: { w: 640, h: 96, r: 48 }, modal: { w: 720, h: 330, r: 28 }, chart: { w: 720, h: 330, r: 20 },
+  button: { w: 340, h: 110, r: 55 }, chip: { w: 220, h: 72, r: 36 } };
+const MORPH_DRAW = {
+  search: (g, b, a, lt, o, P) => {
+    const cy = b.y + b.h / 2, x0 = b.x + 34;
+    g.globalAlpha = a; g.strokeStyle = P.muted; g.lineWidth = 5;
+    g.beginPath(); g.arc(x0 + 14, cy - 4, 14, 0, 7); g.stroke(); g.beginPath(); g.moveTo(x0 + 24, cy + 6); g.lineTo(x0 + 36, cy + 18); g.stroke();
+    const q = o.query || 'AI에게 물어보기…'; const n = Math.floor(clamp((lt - 0.2) / 0.9) * q.length);
+    txt(g, q.slice(0, Math.max(n, 0)), x0 + 60, cy, { font: f(600, 34), color: P.text, align: 'left', alpha: a });
+    g.font = f(600, 34); const tw = g.measureText(q.slice(0, Math.max(n, 0))).width;
+    if (Math.floor(lt * 2.5) % 2 === 0) { g.globalAlpha = a; g.fillStyle = P.accent; g.fillRect(x0 + 64 + tw, cy - 20, 4, 40); }   // caret (pure in lt)
+  },
+  modal: (g, b, a, lt, o, P) => {
+    g.globalAlpha = a; g.fillStyle = P.accent; g.beginPath(); g.roundRect(b.x, b.y, b.w, 64, [b.r, b.r, 0, 0]); g.fill();
+    txt(g, o.title || '답변', b.x + 32, b.y + 33, { font: f(800, 30), color: P.onAccent, align: 'left', alpha: a });
+    txt(g, '×', b.x + b.w - 36, b.y + 31, { font: f(700, 40), color: P.onAccent, alpha: a });
+    const L = o.lines || [0.92, 0.78, 0.86, 0.55];
+    L.forEach((w, i) => { const k = clamp((lt - 0.12 - i * 0.07) / 0.25); g.globalAlpha = a * k; g.fillStyle = P.muted;
+      g.beginPath(); g.roundRect(b.x + 32, b.y + 96 + i * 52, (b.w - 64) * w, 22, 11); g.fill(); });
+  },
+  chart: (g, b, a, lt, o, P) => {
+    const V = o.bars || [0.35, 0.55, 0.48, 0.8, 1.0]; const n = V.length; const pad = 44, bw = (b.w - pad * 2) / n * 0.62;
+    const base = b.y + b.h - 40, top = b.y + 56;
+    g.globalAlpha = a; g.strokeStyle = P.muted; g.lineWidth = 3; g.beginPath(); g.moveTo(b.x + pad, base); g.lineTo(b.x + b.w - pad, base); g.stroke();
+    if (o.chartTitle) txt(g, o.chartTitle, b.x + pad, b.y + 34, { font: f(800, 26), color: P.text, align: 'left', alpha: a });
+    V.forEach((v, i) => { const k = MS.springAt ? MS.springAt(lt, 0.1 + i * 0.08, 'snappy') : clamp((lt - 0.1 - i * 0.08) / 0.4);
+      const h = (base - top) * v * k; const x = b.x + pad + (i + 0.19) * (b.w - pad * 2) / n;
+      g.fillStyle = i === n - 1 ? P.accent : P.muted; g.beginPath(); g.roundRect(x, base - h, bw, h, [8, 8, 0, 0]); g.fill(); });
+  },
+  button: (g, b, a, lt, o, P) => {
+    g.globalAlpha = a; g.fillStyle = P.accent; g.beginPath(); g.roundRect(b.x + 6, b.y + 6, b.w - 12, b.h - 12, Math.max(0, b.r - 6)); g.fill();
+    txt(g, o.label || '실행', b.x + b.w / 2, b.y + b.h / 2 + 2, { font: f(900, 40), color: P.onAccent, alpha: a });
+  },
+  chip: (g, b, a, lt, o, P) => { txt(g, o.chip || 'AI', b.x + b.w / 2, b.y + b.h / 2 + 2, { font: f(900, 34, NUM), color: P.accent, alpha: a }); },
+};
+const PILL = { search: 1, button: 1, chip: 1 };
+K.MORPH_DRAW = MORPH_DRAW; K.MORPH_GEO = MORPH_GEO;   // extend with your own states
+K.morphCard = (g, lt, o = {}) => {
+  const R = (MS.T && MS.T.roles) || {};
+  const P = { surface: R.surface || '#eef2f7', text: R.text || '#0f1827', muted: R.muted || '#9aa7ba', accent: R.accent || C.blue,
+    onAccent: R.onAccent || '#ffffff', border: R.border || 'rgba(255,255,255,0)' };
+  const TR = MS.T && typeof MS.T.radius === 'number' ? MS.T.radius : null;   // tokens radius: box states only, pills stay pills
+  const st = (o.states || ['search', 'modal', 'chart', 'button']).map((s) => (typeof s === 'string' ? { kind: s } : s))
+    .map((s) => ({ cx: o.cx ?? 540, cy: o.cy ?? 250, ...MORPH_GEO[s.kind], ...(TR != null && !PILL[s.kind] ? { r: TR } : {}), ...s }));
+  const T = st.map((s, i) => (i === 0 ? 0 : o['tS' + i] ?? i * 1.4));
+  let i = 0; for (let k = 1; k < st.length; k++) if (lt >= T[k]) i = k;
+  const sp = o.spring || 'snappy';
+  const ease = (t0) => (sp === 'cubic' ? E.inOutCubic(prog(lt, t0, t0 + 0.45)) : MS.springAt(lt, t0, sp));
+  const A = st[Math.max(0, i - 1)], B = st[i], k = i === 0 ? 1 : ease(T[i]);
+  const L = (key) => lerp(A[key], B[key], k);
+  const pop = sp === 'cubic' ? E.outCubic(prog(lt, 0, o.enter ?? 0.35)) : MS.springAt(lt, 0, sp);   // entrance scale
+  const w = L('w') * (0.85 + 0.15 * pop), h = L('h') * (0.85 + 0.15 * pop), r = Math.max(0, Math.min(L('r'), w / 2, h / 2));
+  const b = { x: L('cx') - w / 2, y: L('cy') - h / 2, w, h, r };
+  g.save(); g.globalAlpha = clamp(lt / 0.12);
+  g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.roundRect(b.x + 6, b.y + 12, w, h, r); g.fill();   // flat drop shadow, no glow
+  g.fillStyle = P.surface; g.beginPath(); g.roundRect(b.x, b.y, w, h, r); g.fill();
+  g.clip();
+  const sw = i === 0 ? -1 : T[i];
+  const aOut = i === 0 ? 0 : 1 - prog(lt, sw, sw + 0.15), aIn = i === 0 ? 1 : prog(lt, sw + 0.08, sw + 0.3);
+  const cur = { ...b, w: B.w, h: B.h, x: B.cx - B.w / 2, y: B.cy - B.h / 2, r: B.r };   // contents are laid out on the TARGET box (no squish)
+  if (aOut > 0) { g.save(); MORPH_DRAW[A.kind](g, { ...b, w: A.w, h: A.h, x: A.cx - A.w / 2, y: A.cy - A.h / 2, r: A.r }, aOut, lt - (i > 1 ? T[i - 1] : 0), { ...o, ...A }, P); g.restore(); }
+  if (aIn > 0) { g.save(); MORPH_DRAW[B.kind](g, cur, aIn, lt - (i === 0 ? 0 : T[i]), { ...o, ...B }, P); g.restore(); }
+  g.restore();
 };
 })();

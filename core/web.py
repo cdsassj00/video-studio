@@ -4,6 +4,8 @@ import json, os, shutil, subprocess, sys
 from pathlib import Path
 from .config import WEB_DIR, FONT_DIR, STUDIO_DIR
 
+TIMING_JS = WEB_DIR / "timing.js"   # shared springs + beat grid (also inlined into pieces)
+
 
 def stage(ep, files):
     """Copy shared assets + given {dest_name: src_path} into build/web. Returns the web dir."""
@@ -44,6 +46,13 @@ def episode_data(ep, extra=None):
     d = {"titleLines": title, "words": words, "subtitles": subs, "keywords": keywords(ep), "footer": ep.footer_lines(),
          "format": ep.format, "chapters": ep.chapters() if ep.landscape else [],
          "titleCard": bool(ep.econf.get("title_card", True)), "titleCardDur": float(ep.econf.get("title_card_dur", 3.6))}
+    if ep.econf.get("beat"):                 # opt-in beat grid (core/rules/beat-grid.md)
+        d["beat"] = ep.econf["beat"]
+    if ep.econf.get("tokens"):               # opt-in design tokens (core/rules/design-tokens.md)
+        tp = ep.p(ep.econf["tokens"])
+        if not tp.exists():
+            sys.exit(f"episode.json tokens: {tp} not found (python -m studio tokens <screenshot> -o {tp})")
+        d["tokens"] = json.loads(tp.read_text(encoding="utf-8"))
     d.update(extra or {})
     return d
 

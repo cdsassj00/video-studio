@@ -15,6 +15,8 @@ and style (story / motion / chart / whiteboard / scrapbook / footage / capture /
   python -m studio qa episodes/<slug>             re-run QA (format, duration, frame count, loudness)
   python -m studio upload episodes/<slug>         YouTube upload, PRIVATE by default, channel id checked
   python -m studio crosspost episodes/<slug>      optional: write a cross-post payload (dry run unless --run)
+  python -m studio tokens <screenshot> -o design-tokens.json      design tokens from one reference screenshot
+  python -m studio critique <episode|piece> [--at ..] | --score N --defect ..   checkpoint critique loop (max 2 passes)
   python -m studio piece <new|sync|probe|preview|render|lab|sound|qa|gif|log> pieces/<name> ...   motion pieces (core/piece/cli.py)
 Run from the repo root (or `python path/to/video-studio/studio.py ...`)."""
 import argparse, json, os, shutil, sys
@@ -88,12 +90,24 @@ def main(argv=None):
     ep_cmd("login", "Google OAuth login only (saves token)")
     p = ep_cmd("crosspost", "optional: write cross-post payload (dry run)"); p.add_argument("--run", action="store_true")
     sub.add_parser("fonts", help="download Black Han Sans + Noto Sans KR into core/web/fonts")
+    p = sub.add_parser("tokens", help="design tokens (palette + roles) from one reference screenshot -> design-tokens.json")
+    p.add_argument("image"); p.add_argument("-o", "--out"); p.add_argument("--k", type=int, default=8)
+    p = sub.add_parser("critique", help="checkpoint critique: stills -> score 1-10 -> <8 fix top 2, max 2 passes (core/critique.py)")
+    p.add_argument("target", help="episodes/<slug> or pieces/<name>"); p.add_argument("--at", help="comma list of seconds (default: 6 evenly spaced)")
+    p.add_argument("--fmt", default="sq", help="pieces: sq|vt|ls"); p.add_argument("--score", type=float, help="record the score (1-10) for the latest pass")
+    p.add_argument("--defect", action="append", default=[], help="a defect, most important first (repeat)"); p.add_argument("--note", default="")
     from core.piece import cli as piece_cli
     piece_cli.add_parser(sub)
     a = ap.parse_args(argv)
 
     if a.cmd == "piece":
         return piece_cli.main(a)
+    if a.cmd == "tokens":
+        from core.tokens import main as tokens_main
+        return tokens_main(a.image, a.out, a.k)
+    if a.cmd == "critique":
+        from core.critique import main as critique_main
+        return critique_main(a)
 
     if a.cmd == "formats":
         return list_formats()
