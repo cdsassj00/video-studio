@@ -1,0 +1,1029 @@
+{
+"text": "time with patients and less time in front of a computer. This is A.I. augmenting workers, not replacing them. Second, I believe the greatest long-term workforce risk is not widespread unemployment. It's the disruption of career pathways that workers rely on to gain experience and annually develop new skills throughout their careers. Every experienced professional was once an entry level employee. Today's junior software developer becomes tomorrow's senior engineer. Today's apprentice becomes tomorrow's person. Not to steal from you, Chairman. If artificial intelligence significantly reduces opportunities for workers to gain those early career experiences, we don't simply lose entry level jobs. We weaken the talent pipeline employers depend upon to develop tomorrow's workforce. Preparing workers for an AI economy means preserving career-connected learning, internships, apprenticeships, other pathways to develop.",
+"language_code": "en",
+"model": "medium.en",
+"offset": 1755.0,
+"words": [
+{
+"text": "time",
+"start": 1755.0,
+"end": 1755.3,
+"type": "word",
+"prob": 0.067
+},
+{
+"text": "with",
+"start": 1755.3,
+"end": 1755.48,
+"type": "word",
+"prob": 0.982
+},
+{
+"text": "patients",
+"start": 1755.48,
+"end": 1755.82,
+"type": "word",
+"prob": 0.668
+},
+{
+"text": "and",
+"start": 1755.82,
+"end": 1756.16,
+"type": "word",
+"prob": 0.801
+},
+{
+"text": "less",
+"start": 1756.16,
+"end": 1756.42,
+"type": "word",
+"prob": 0.981
+},
+{
+"text": "time",
+"start": 1756.42,
+"end": 1756.64,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "in",
+"start": 1756.64,
+"end": 1756.76,
+"type": "word",
+"prob": 0.994
+},
+{
+"text": "front",
+"start": 1756.76,
+"end": 1756.82,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "of",
+"start": 1756.82,
+"end": 1756.92,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "a",
+"start": 1756.92,
+"end": 1757.06,
+"type": "word",
+"prob": 0.988
+},
+{
+"text": "computer.",
+"start": 1757.06,
+"end": 1757.36,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "This",
+"start": 1758.3,
+"end": 1758.52,
+"type": "word",
+"prob": 0.988
+},
+{
+"text": "is",
+"start": 1758.52,
+"end": 1758.88,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "A",
+"start": 1758.88,
+"end": 1759.1,
+"type": "word",
+"prob": 0.024
+},
+{
+"text": ".I.",
+"start": 1759.1,
+"end": 1759.26,
+"type": "word",
+"prob": 0.988
+},
+{
+"text": "augmenting",
+"start": 1759.38,
+"end": 1759.82,
+"type": "word",
+"prob": 0.968
+},
+{
+"text": "workers,",
+"start": 1759.82,
+"end": 1760.22,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "not",
+"start": 1760.64,
+"end": 1760.72,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "replacing",
+"start": 1760.72,
+"end": 1761.08,
+"type": "word",
+"prob": 0.995
+},
+{
+"text": "them.",
+"start": 1761.08,
+"end": 1761.48,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "Second,",
+"start": 1762.46,
+"end": 1762.8,
+"type": "word",
+"prob": 0.981
+},
+{
+"text": "I",
+"start": 1763.16,
+"end": 1763.26,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "believe",
+"start": 1763.26,
+"end": 1763.44,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "the",
+"start": 1763.44,
+"end": 1763.6,
+"type": "word",
+"prob": 0.973
+},
+{
+"text": "greatest",
+"start": 1763.6,
+"end": 1763.84,
+"type": "word",
+"prob": 0.992
+},
+{
+"text": "long",
+"start": 1763.84,
+"end": 1764.14,
+"type": "word",
+"prob": 0.986
+},
+{
+"text": "-term",
+"start": 1764.14,
+"end": 1764.36,
+"type": "word",
+"prob": 0.873
+},
+{
+"text": "workforce",
+"start": 1764.36,
+"end": 1764.66,
+"type": "word",
+"prob": 0.972
+},
+{
+"text": "risk",
+"start": 1764.66,
+"end": 1764.96,
+"type": "word",
+"prob": 0.99
+},
+{
+"text": "is",
+"start": 1764.96,
+"end": 1765.1,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "not",
+"start": 1765.1,
+"end": 1765.3,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "widespread",
+"start": 1765.3,
+"end": 1765.76,
+"type": "word",
+"prob": 0.992
+},
+{
+"text": "unemployment.",
+"start": 1765.76,
+"end": 1766.38,
+"type": "word",
+"prob": 0.995
+},
+{
+"text": "It's",
+"start": 1766.52,
+"end": 1767.16,
+"type": "word",
+"prob": 0.979
+},
+{
+"text": "the",
+"start": 1767.16,
+"end": 1767.28,
+"type": "word",
+"prob": 0.995
+},
+{
+"text": "disruption",
+"start": 1767.28,
+"end": 1767.68,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "of",
+"start": 1767.68,
+"end": 1767.92,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "career",
+"start": 1767.92,
+"end": 1768.2,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "pathways",
+"start": 1768.2,
+"end": 1768.84,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "that",
+"start": 1768.84,
+"end": 1769.84,
+"type": "word",
+"prob": 0.962
+},
+{
+"text": "workers",
+"start": 1769.84,
+"end": 1770.3,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "rely",
+"start": 1770.3,
+"end": 1770.62,
+"type": "word",
+"prob": 0.995
+},
+{
+"text": "on",
+"start": 1770.62,
+"end": 1770.86,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "to",
+"start": 1770.86,
+"end": 1771.0,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "gain",
+"start": 1771.0,
+"end": 1771.16,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "experience",
+"start": 1771.16,
+"end": 1771.62,
+"type": "word",
+"prob": 0.991
+},
+{
+"text": "and",
+"start": 1771.62,
+"end": 1772.26,
+"type": "word",
+"prob": 0.334
+},
+{
+"text": "annually",
+"start": 1772.26,
+"end": 1772.42,
+"type": "word",
+"prob": 0.225
+},
+{
+"text": "develop",
+"start": 1772.42,
+"end": 1772.94,
+"type": "word",
+"prob": 0.993
+},
+{
+"text": "new",
+"start": 1772.94,
+"end": 1773.28,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "skills",
+"start": 1773.28,
+"end": 1773.68,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "throughout",
+"start": 1773.68,
+"end": 1774.04,
+"type": "word",
+"prob": 0.985
+},
+{
+"text": "their",
+"start": 1774.04,
+"end": 1774.26,
+"type": "word",
+"prob": 0.995
+},
+{
+"text": "careers.",
+"start": 1774.26,
+"end": 1774.68,
+"type": "word",
+"prob": 0.991
+},
+{
+"text": "Every",
+"start": 1775.34,
+"end": 1775.56,
+"type": "word",
+"prob": 0.992
+},
+{
+"text": "experienced",
+"start": 1775.56,
+"end": 1776.0,
+"type": "word",
+"prob": 0.983
+},
+{
+"text": "professional",
+"start": 1776.0,
+"end": 1776.42,
+"type": "word",
+"prob": 0.995
+},
+{
+"text": "was",
+"start": 1776.42,
+"end": 1776.62,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "once",
+"start": 1776.62,
+"end": 1776.98,
+"type": "word",
+"prob": 0.994
+},
+{
+"text": "an",
+"start": 1776.98,
+"end": 1777.48,
+"type": "word",
+"prob": 0.94
+},
+{
+"text": "entry",
+"start": 1777.48,
+"end": 1777.6,
+"type": "word",
+"prob": 0.849
+},
+{
+"text": "level",
+"start": 1777.6,
+"end": 1777.86,
+"type": "word",
+"prob": 0.983
+},
+{
+"text": "employee.",
+"start": 1777.86,
+"end": 1778.4,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "Today's",
+"start": 1779.26,
+"end": 1779.56,
+"type": "word",
+"prob": 0.995
+},
+{
+"text": "junior",
+"start": 1779.56,
+"end": 1779.74,
+"type": "word",
+"prob": 0.971
+},
+{
+"text": "software",
+"start": 1779.74,
+"end": 1780.12,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "developer",
+"start": 1780.12,
+"end": 1780.54,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "becomes",
+"start": 1780.54,
+"end": 1780.96,
+"type": "word",
+"prob": 0.989
+},
+{
+"text": "tomorrow's",
+"start": 1780.96,
+"end": 1781.48,
+"type": "word",
+"prob": 0.984
+},
+{
+"text": "senior",
+"start": 1781.48,
+"end": 1781.66,
+"type": "word",
+"prob": 0.99
+},
+{
+"text": "engineer.",
+"start": 1781.66,
+"end": 1782.16,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "Today's",
+"start": 1783.06,
+"end": 1783.7,
+"type": "word",
+"prob": 0.828
+},
+{
+"text": "apprentice",
+"start": 1783.7,
+"end": 1783.96,
+"type": "word",
+"prob": 0.984
+},
+{
+"text": "becomes",
+"start": 1783.96,
+"end": 1784.32,
+"type": "word",
+"prob": 0.991
+},
+{
+"text": "tomorrow's",
+"start": 1784.32,
+"end": 1784.84,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "person.",
+"start": 1784.84,
+"end": 1785.72,
+"type": "word",
+"prob": 0.306
+},
+{
+"text": "Not",
+"start": 1785.92,
+"end": 1786.44,
+"type": "word",
+"prob": 0.949
+},
+{
+"text": "to",
+"start": 1786.44,
+"end": 1786.58,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "steal",
+"start": 1786.58,
+"end": 1786.72,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "from",
+"start": 1786.72,
+"end": 1786.94,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "you,",
+"start": 1786.94,
+"end": 1787.12,
+"type": "word",
+"prob": 0.994
+},
+{
+"text": "Chairman.",
+"start": 1787.22,
+"end": 1787.42,
+"type": "word",
+"prob": 0.526
+},
+{
+"text": "If",
+"start": 1789.22,
+"end": 1789.86,
+"type": "word",
+"prob": 0.431
+},
+{
+"text": "artificial",
+"start": 1789.86,
+"end": 1790.5,
+"type": "word",
+"prob": 0.979
+},
+{
+"text": "intelligence",
+"start": 1790.5,
+"end": 1791.0,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "significantly",
+"start": 1791.0,
+"end": 1791.52,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "reduces",
+"start": 1791.52,
+"end": 1792.08,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "opportunities",
+"start": 1792.08,
+"end": 1792.62,
+"type": "word",
+"prob": 0.979
+},
+{
+"text": "for",
+"start": 1792.62,
+"end": 1792.88,
+"type": "word",
+"prob": 0.995
+},
+{
+"text": "workers",
+"start": 1792.88,
+"end": 1793.18,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "to",
+"start": 1793.18,
+"end": 1793.4,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "gain",
+"start": 1793.4,
+"end": 1793.6,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "those",
+"start": 1793.6,
+"end": 1793.8,
+"type": "word",
+"prob": 0.986
+},
+{
+"text": "early",
+"start": 1793.8,
+"end": 1794.22,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "career",
+"start": 1794.22,
+"end": 1794.54,
+"type": "word",
+"prob": 0.966
+},
+{
+"text": "experiences,",
+"start": 1794.54,
+"end": 1795.16,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "we",
+"start": 1795.76,
+"end": 1796.08,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "don't",
+"start": 1796.08,
+"end": 1796.3,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "simply",
+"start": 1796.3,
+"end": 1796.58,
+"type": "word",
+"prob": 0.992
+},
+{
+"text": "lose",
+"start": 1796.58,
+"end": 1796.76,
+"type": "word",
+"prob": 0.991
+},
+{
+"text": "entry",
+"start": 1796.76,
+"end": 1797.06,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "level",
+"start": 1797.06,
+"end": 1797.24,
+"type": "word",
+"prob": 0.453
+},
+{
+"text": "jobs.",
+"start": 1797.24,
+"end": 1797.66,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "We",
+"start": 1797.84,
+"end": 1797.98,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "weaken",
+"start": 1797.98,
+"end": 1798.22,
+"type": "word",
+"prob": 0.99
+},
+{
+"text": "the",
+"start": 1798.22,
+"end": 1798.38,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "talent",
+"start": 1798.38,
+"end": 1798.6,
+"type": "word",
+"prob": 0.995
+},
+{
+"text": "pipeline",
+"start": 1798.6,
+"end": 1799.08,
+"type": "word",
+"prob": 0.99
+},
+{
+"text": "employers",
+"start": 1799.08,
+"end": 1799.54,
+"type": "word",
+"prob": 0.973
+},
+{
+"text": "depend",
+"start": 1799.54,
+"end": 1799.86,
+"type": "word",
+"prob": 0.995
+},
+{
+"text": "upon",
+"start": 1799.86,
+"end": 1800.22,
+"type": "word",
+"prob": 0.993
+},
+{
+"text": "to",
+"start": 1800.22,
+"end": 1800.66,
+"type": "word",
+"prob": 0.989
+},
+{
+"text": "develop",
+"start": 1800.66,
+"end": 1800.94,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "tomorrow's",
+"start": 1800.94,
+"end": 1801.76,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "workforce.",
+"start": 1801.76,
+"end": 1801.76,
+"type": "word",
+"prob": 0.975
+},
+{
+"text": "Preparing",
+"start": 1802.88,
+"end": 1803.36,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "workers",
+"start": 1803.36,
+"end": 1803.62,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "for",
+"start": 1803.62,
+"end": 1803.8,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "an",
+"start": 1803.8,
+"end": 1803.92,
+"type": "word",
+"prob": 0.992
+},
+{
+"text": "AI",
+"start": 1803.92,
+"end": 1804.1,
+"type": "word",
+"prob": 0.977
+},
+{
+"text": "economy",
+"start": 1804.1,
+"end": 1804.5,
+"type": "word",
+"prob": 0.992
+},
+{
+"text": "means",
+"start": 1804.5,
+"end": 1804.78,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "preserving",
+"start": 1804.78,
+"end": 1805.32,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "career",
+"start": 1805.32,
+"end": 1805.72,
+"type": "word",
+"prob": 0.986
+},
+{
+"text": "-connected",
+"start": 1805.72,
+"end": 1806.02,
+"type": "word",
+"prob": 0.751
+},
+{
+"text": "learning,",
+"start": 1806.02,
+"end": 1806.4,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "internships,",
+"start": 1806.8,
+"end": 1807.46,
+"type": "word",
+"prob": 0.993
+},
+{
+"text": "apprenticeships,",
+"start": 1807.72,
+"end": 1808.34,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "other",
+"start": 1808.74,
+"end": 1808.88,
+"type": "word",
+"prob": 0.982
+},
+{
+"text": "pathways",
+"start": 1808.88,
+"end": 1809.32,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "to",
+"start": 1809.32,
+"end": 1809.54,
+"type": "word",
+"prob": 0.538
+},
+{
+"text": "develop.",
+"start": 1809.54,
+"end": 1809.86,
+"type": "word",
+"prob": 0.99
+}
+],
+"segments": [
+{
+"start": 1755.0,
+"end": 1757.36,
+"text": "time with patients and less time in front of a computer."
+},
+{
+"start": 1758.3,
+"end": 1761.48,
+"text": "This is A.I. augmenting workers, not replacing them."
+},
+{
+"start": 1762.46,
+"end": 1766.38,
+"text": "Second, I believe the greatest long-term workforce risk is not widespread unemployment."
+},
+{
+"start": 1766.52,
+"end": 1772.26,
+"text": "It's the disruption of career pathways that workers rely on to gain experience and"
+},
+{
+"start": 1772.26,
+"end": 1774.68,
+"text": "annually develop new skills throughout their careers."
+},
+{
+"start": 1775.34,
+"end": 1778.4,
+"text": "Every experienced professional was once an entry level employee."
+},
+{
+"start": 1779.26,
+"end": 1782.16,
+"text": "Today's junior software developer becomes tomorrow's senior engineer."
+},
+{
+"start": 1783.06,
+"end": 1785.72,
+"text": "Today's apprentice becomes tomorrow's person."
+},
+{
+"start": 1785.92,
+"end": 1787.42,
+"text": "Not to steal from you, Chairman."
+},
+{
+"start": 1789.22,
+"end": 1792.08,
+"text": "If artificial intelligence significantly reduces"
+},
+{
+"start": 1792.08,
+"end": 1793.6,
+"text": "opportunities for workers to gain"
+},
+{
+"start": 1793.6,
+"end": 1795.16,
+"text": "those early career experiences,"
+},
+{
+"start": 1795.88,
+"end": 1797.66,
+"text": "we don't simply lose entry level jobs."
+},
+{
+"start": 1797.84,
+"end": 1800.22,
+"text": "We weaken the talent pipeline employers depend upon"
+},
+{
+"start": 1800.22,
+"end": 1801.76,
+"text": "to develop tomorrow's workforce."
+},
+{
+"start": 1802.88,
+"end": 1804.5,
+"text": "Preparing workers for an AI economy"
+},
+{
+"start": 1804.5,
+"end": 1806.4,
+"text": "means preserving career-connected learning,"
+},
+{
+"start": 1806.8,
+"end": 1808.34,
+"text": "internships, apprenticeships,"
+},
+{
+"start": 1808.74,
+"end": 1809.86,
+"text": "other pathways to develop."
+}
+]
+}

@@ -1,0 +1,207 @@
+{
+ "slug": "clark_career_ladder_short",
+ "source": {
+  "file": "media/help072926.mp4",
+  "kind": "us-gov",
+  "title": "The Impact of AI on the Workforce",
+  "publisher": "Senate HELP Subcommittee on Employment and Workplace Safety",
+  "speaker": "Ken Clark, President & CEO, EmployIndy (witness)",
+  "date": "2026-07-29",
+  "page": "https://www.help.senate.gov/hearings/the-impact-of-ai-on-the-workforce",
+  "fetch": {
+   "isvp": {
+    "comm": "help",
+    "filename": "help072926"
+   },
+   "note": "python -m studio clip isvp help help072926 --download media/help072926.mp4 (1280x720, 101 min, ~520 MB)"
+  },
+  "license": "Public domain, US federal government work (17 U.S.C. 105)"
+ },
+ "transcript": "stt/help072926_1755-1810.medium.en.json",
+ "segments": [
+  {
+   "in": 1762.95,
+   "out": 1785.8,
+   "crop": [
+    576,
+    720,
+    324,
+    0
+   ],
+   "fade": [
+    0.05,
+    0.35
+   ]
+  },
+  {
+   "in": 1789.0,
+   "out": 1802.75,
+   "crop": [
+    520,
+    650,
+    352,
+    0
+   ],
+   "fade": [
+    0.08,
+    0.3
+   ],
+   "why": "짧은 인사말(위원장에게) 3.2초 제거"
+  }
+ ],
+ "title": {
+  "lines": [
+   "AI가 진짜 없애는 건",
+   "일자리가 아니라 '첫 경력'"
+  ],
+  "size": [
+   76,
+   84
+  ]
+ },
+ "context": "2026.7.29 미국 상원 노동위(HELP) AI 청문회 · 켄 클락(EmployIndy)",
+ "attribution": "출처: 미국 상원 HELP 위원회 공식 영상 · 퍼블릭 도메인(미 연방정부 저작물)",
+ "subtitles": [
+  {
+   "t": [
+    1763.1,
+    1764.96
+   ],
+   "ko": "제가 보기에 가장 큰 장기적 위험은",
+   "en": "I believe the greatest long-term workforce risk"
+  },
+  {
+   "t": [
+    1764.96,
+    1766.45
+   ],
+   "ko": "대량 실업이 아닙니다",
+   "en": "is not widespread unemployment."
+  },
+  {
+   "t": [
+    1766.5,
+    1768.9
+   ],
+   "ko": "경력이 쌓이는 길이 끊기는 겁니다",
+   "en": "It's the disruption of career pathways",
+   "key": true
+  },
+  {
+   "t": [
+    1768.9,
+    1771.65
+   ],
+   "ko": "일하는 사람들이 경험을 쌓고",
+   "en": "that workers rely on to gain experience"
+  },
+  {
+   "t": [
+    1771.65,
+    1775.0
+   ],
+   "ko": "커리어 내내 새 기술을 익히는 그 길이요",
+   "en": "and continually develop new skills throughout their careers."
+  },
+  {
+   "t": [
+    1775.3,
+    1778.8
+   ],
+   "ko": "모든 베테랑도 한때는 신입이었습니다",
+   "en": "Every experienced professional was once an entry-level employee."
+  },
+  {
+   "t": [
+    1779.2,
+    1782.7
+   ],
+   "ko": "오늘의 주니어 개발자가 내일의 시니어 엔지니어가 되고",
+   "en": "Today's junior software developer becomes tomorrow's senior engineer."
+  },
+  {
+   "t": [
+    1783.0,
+    1785.8
+   ],
+   "ko": "오늘의 견습생이 내일의 숙련공이 됩니다",
+   "en": "Today's apprentice becomes tomorrow's master tradesperson."
+  },
+  {
+   "t": [
+    1789.15,
+    1793.0
+   ],
+   "ko": "만약 AI가 초년생들이 경력을 쌓을",
+   "en": "If artificial intelligence significantly reduces opportunities"
+  },
+  {
+   "t": [
+    1793.0,
+    1795.5
+   ],
+   "ko": "기회를 크게 줄인다면",
+   "en": "for workers to gain those early career experiences,"
+  },
+  {
+   "t": [
+    1795.7,
+    1797.75
+   ],
+   "ko": "신입 일자리만 잃는 게 아닙니다",
+   "en": "we don't simply lose entry-level jobs."
+  },
+  {
+   "t": [
+    1797.8,
+    1802.75
+   ],
+   "ko": "기업이 미래 인력을 키울 인재 파이프라인이 약해집니다",
+   "en": "We weaken the talent pipeline employers depend upon to develop tomorrow's workforce.",
+   "key": true
+  }
+ ],
+ "reactions": [],
+ "closing": {
+  "tag": "채널 코멘트",
+  "lines": [
+   "AI 시대, 신입을 안 뽑는 회사는",
+   "10년 뒤 시니어가 없습니다"
+  ],
+  "text": "AI 시대, 신입을 안 뽑는 회사는 10년 뒤 시니어가 없습니다.",
+  "duration": 4.7,
+  "voice_at": 0.3,
+  "line2_at": 1.98,
+  "audio": "build/closing.wav",
+  "voice": {
+   "voice_id": "jB1Cifc2UQbq1gR3wnb0",
+   "name": "Bin",
+   "model": "eleven_multilingual_v2",
+   "speed": 1.2
+  },
+  "level_lufs": -20.0
+ },
+ "metadata": {
+  "title": "AI가 진짜 없애는 건 일자리가 아니라 '첫 경력' #Shorts",
+  "description": "AI 시대에 가장 위험한 건 대량 실업이 아니라 '첫 경력'이 사라지는 것이라는 미국 상원 청문회 증언입니다.\n\n2026년 7월 29일, 미국 상원 보건·교육·노동·연금(HELP) 위원회 고용·직장안전 소위원회의 'The Impact of AI on the Workforce(AI가 노동력에 미치는 영향)' 청문회.\n증언자 켄 클락(Ken Clark)은 인디애나폴리스 지역 인력개발위원회인 EmployIndy의 대표(President & CEO)입니다.\n\n\"가장 큰 장기적 위험은 대량 실업이 아니라, 경력이 쌓이는 길이 끊기는 것입니다. 오늘의 주니어 개발자가 내일의 시니어 엔지니어가 됩니다.\" \n(증언 중 위원장에게 건넨 짧은 인사말 한 구간은 편집으로 덜어냈고, 그 지점은 화면 확대로 표시했습니다.)\n\n마지막 '채널 코멘트'(AI 시대, 신입을 안 뽑는 회사는 10년 뒤 시니어가 없습니다)는 클락의 발언이 아니라 저희 채널의 해석입니다. 내레이션은 AI 음성(ElevenLabs)입니다.\n\n여러분 회사는 AI 도입 후 신입 채용이 어떻게 바뀌었나요? 댓글로 알려주세요.\n\n출처: 미국 상원 HELP 위원회 공식 청문회 영상\nhttps://www.help.senate.gov/hearings/the-impact-of-ai-on-the-workforce\n라이선스: 퍼블릭 도메인 — 미국 연방정부 저작물(17 U.S.C. §105)\n한국어 자막: 원문 발언을 구간별로 번역했습니다.\n\n#Shorts #AI #일자리 #신입 #취업 #커리어 #미국상원 #AI청문회",
+  "tags": [
+   "AI",
+   "인공지능",
+   "일자리",
+   "신입",
+   "취업",
+   "커리어",
+   "주니어 개발자",
+   "미국 상원",
+   "AI 청문회",
+   "Ken Clark",
+   "EmployIndy",
+   "AI workforce"
+  ],
+  "categoryId": "25",
+  "defaultLanguage": "ko",
+  "defaultAudioLanguage": "en",
+  "madeForKids": false,
+  "containsSyntheticMedia": false
+ }
+}

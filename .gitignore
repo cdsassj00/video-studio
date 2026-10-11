@@ -1,6 +1,9 @@
 # work folders (renders, episodes, pieces in progress)
 /episodes/
 /pieces/
+/clips/
+# clip shorts: source video stays out of git (licenses.md says where it comes from)
+**/clip-*/media/
 **/build/
 **/out/
 *.tmp.png

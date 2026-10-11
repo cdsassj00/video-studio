@@ -1,0 +1,13 @@
+{
+ "checked_at": "2026-10-12T00:07:23+09:00",
+ "page": {
+  "url": "https://www.help.senate.gov/hearings/the-impact-of-ai-on-the-workforce",
+  "status": 200,
+  "title": "The Impact of AI on the Workforce | Senate Committee on Health, Education, Labor and Pensions",
+  "isvp": "senate.gov/isvp/?auto_play=false&comm=help&filename=help072926&poster=https://www.help.senate.gov/assets/images/video-poster.png&stt=0"
+ },
+ "verdict": "ALLOWED",
+ "reasons": [
+  "US federal government work from the agency's own feed (www.help.senate.gov), ISVP help072926, 17 U.S.C. §105"
+ ]
+}

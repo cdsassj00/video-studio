@@ -1,0 +1,51 @@
+{
+ "slug": "my_clip_short",
+ "source": {
+  "file": "media/SOURCE.mp4",
+  "kind": "us-gov | commons | youtube",
+  "title": "official title of the hearing / speech / file",
+  "publisher": "committee / library / agency (who produced it)",
+  "speaker": "name, role",
+  "date": "YYYY-MM-DD",
+  "page": "official page URL (us-gov: committee hearing page; commons: File: page)",
+  "commons_file": "(commons) File:....webm",
+  "youtube": "(youtube) video id or URL, CC BY by the ORIGINAL owner only",
+  "owner_channel_id": "(youtube) the owner's channel id, after checking it is not a re-upload",
+  "fetch": {"isvp": {"comm": "help", "filename": "help072926"}, "note": "how to get the file again"},
+  "license": "e.g. Public domain, US federal government work (17 U.S.C. 105)",
+  "notes": []
+ },
+ "transcript": "",
+ "segments": [
+  {"in": 0.0, "out": 20.0, "crop": [576, 720, 352, 0], "fade": [0.05, 0.35]},
+  {"in": 23.0, "out": 35.0, "crop": [520, 650, 380, 0], "fade": [0.08, 0.3], "why": "what the cut removed (aside, greeting)"}
+ ],
+ "title": {"lines": ["첫 줄 (흰색)", "둘째 줄 (노란색)"], "size": [76, 96]},
+ "context": "YYYY.M.D 행사 · 말한 사람(소속)",
+ "attribution": "출처: 공식 영상 제공처 · 라이선스",
+ "subtitles": [
+  {"t": [0.2, 2.0], "ko": "구 단위 한국어 자막", "en": "the English words as spoken", "key": true}
+ ],
+ "reactions": [],
+ "closing": {
+  "tag": "채널 코멘트",
+  "lines": ["코멘트 첫 줄", "핵심 한 줄 (노란색)"],
+  "text": "Bin이 읽을 한 문장.",
+  "duration": 4.7,
+  "voice_at": 0.3,
+  "line2_at": 1.9,
+  "audio": "build/closing.wav",
+  "voice": {"voice_id": "jB1Cifc2UQbq1gR3wnb0", "name": "Bin", "model": "eleven_multilingual_v2", "speed": 1.2},
+  "level_lufs": -20.0
+ },
+ "metadata": {
+  "title": "훅 한 줄 #Shorts",
+  "description": "무슨 장면인지 1~2문장.\n\n날짜, 행사, 말한 사람(직함).\n\n(편집: 무엇을 덜어냈는지, 그 지점은 화면 확대로 표시했습니다.)\n\n마지막 '채널 코멘트'는 발언자의 말이 아니라 저희 채널의 해석입니다. 내레이션은 AI 음성(ElevenLabs)입니다.\n\n질문? 댓글로 알려주세요.\n\n출처: 공식 영상 URL\n라이선스: ...\n한국어 자막: 원문 발언을 구간별로 번역했습니다.\n\n#Shorts",
+  "tags": [],
+  "categoryId": "25",
+  "defaultLanguage": "ko",
+  "defaultAudioLanguage": "en",
+  "madeForKids": false,
+  "containsSyntheticMedia": false
+ }
+}

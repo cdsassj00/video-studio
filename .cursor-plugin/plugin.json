@@ -1,8 +1,23 @@
 {
   "name": "video-studio",
-  "version": "2.2.0",
-  "description": "Korean video studio in three layers: a shared core (formats 9:16/16:9/1:1, ElevenLabs narration + word timing, subtitles, music/SFX mix, headless render, QA, private YouTube upload) and shared motion rules; pluggable, mixable styles (story, motion, whiteboard, scrapbook, capture, chart, footage, 2D/3D motion pieces); and skills by job: narrated video, daily news Shorts, product Shorts, motion piece, and article ingest.",
-  "author": { "name": "Work by AX" },
-  "keywords": ["youtube-shorts", "video", "motion-graphics", "korean", "tts", "elevenlabs", "playwright", "ffmpeg", "three.js", "whiteboard", "capture"],
+  "version": "2.3.0",
+  "description": "Korean video studio in three layers: a shared core (formats 9:16/16:9/1:1, ElevenLabs narration + word timing, subtitles, music/SFX mix, headless render, QA, private YouTube upload) and shared motion rules; pluggable, mixable styles (story, motion, whiteboard, scrapbook, capture, chart, footage, 2D/3D motion pieces); and skills by job: narrated video, daily news Shorts, product Shorts, motion piece, clip Shorts from licensed real footage (license gate, local transcript, 4:5 reframe, Korean subtitles, closing comment), and article ingest.",
+  "author": {
+    "name": "Work by AX"
+  },
+  "keywords": [
+    "youtube-shorts",
+    "video",
+    "motion-graphics",
+    "korean",
+    "tts",
+    "elevenlabs",
+    "playwright",
+    "ffmpeg",
+    "three.js",
+    "whiteboard",
+    "capture",
+    "faster-whisper"
+  ],
   "skills": "./skills/"
 }

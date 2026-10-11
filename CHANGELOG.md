@@ -3,6 +3,25 @@
 One entry per change set; one article = one commit (see docs/articles/README.md). Versions: new rule/style/job =
 minor, fix = patch, layout change = major.
 
+## 2.3.0 — 2026-10-12 — job skill: clip-shorts
+- New skill `skills/clip-shorts` (licensed real footage → Korean 9:16 Short) from the 2026-10-11 clip tests
+  (Reagan 1988, Ken Clark at the Senate HELP AI hearing; both uploaded private).
+- `python -m studio clip new|license|isvp|transcribe|find|cut|voice|build|qa|meta|upload` (`core/clip/`), driven by
+  one `clip.json` (source, segments + 4:5 crops, subtitles in source seconds, title, context, attribution, reactions,
+  closing, metadata); template `templates/clip/clip.json`.
+- License gate (`license.json` + auto `licenses.md`; build refuses unless ALLOWED): US government feeds (Senate ISVP,
+  house.gov, presidential libraries, NASA, NARA), Commons PD / CC0 / CC BY, YouTube CC BY only from the owner channel
+  (Data API); C-SPAN, re-uploads, CC tag alone, unverified pool footage refused. Senate ISVP stream resolver/downloader.
+- Local transcription (faster-whisper small.en scan / medium.en window, large-v3-turbo banned with word timestamps,
+  one job at a time, Scribe fallback); transcript search; quote check of every English line.
+- Lint: hook window 25–45 s, first line ≤ 2 s, each cut ≥ 5 % tighter crop + reason, closing required, description
+  needs source, license, cut note, interpretation label and "…? 댓글로 알려주세요".
+- Render (one ffmpeg graph, the proven v2 layout): stage 1080x1350 at y 330, lanczos + CAS 0.45, push 1.00 → 1.03,
+  closing freeze + dim card + Bin voice, comp/limit + two-pass -14 LUFS, TP ≤ -1.5; QA via core/qa + metadata (private).
+- Examples `examples/clip-hearing`, `examples/clip-classic` (config only) rebuild the uploaded files byte-identical.
+- Docs: `docs/recipes/clip.md` (numbers, transcription notes, Senate HELP / HSGAC / Commerce hearing sources),
+  `docs/notes/tts-fallback.md` (Supertonic-3 optional fallback). doctor reports faster-whisper (optional).
+
 ## 2.2.0 — 2026-10-11 — article: @beamnxw motion engineering
 - `python -m studio reference <video>`: metadata, 2 fps overview sheet, motion curve / cuts / segments (`motion.json`),
   consecutive frames `--around`, REFERENCE.md skeleton (measured / visual estimate / creative proposal).

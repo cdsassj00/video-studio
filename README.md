@@ -5,12 +5,12 @@
 
 ```
 3층  skills/      일의 종류별 스킬 (얇은 SKILL.md, 아래 층을 불러 씀)
-     narrated-video · daily-news-shorts · product-shorts · motion-piece · ingest-article
+     narrated-video · daily-news-shorts · product-shorts · motion-piece · clip-shorts · ingest-article
 2층  styles/ + templates/   그림 스타일·프리셋 (옵션, 한 영상 안에서 섞기 가능)
      story(생성 이미지·영상) · motion · whiteboard · scrapbook · capture · chart · footage
      + 모션 피스 룩 piece2d / piece3d(three.js·레이마칭)
 1층  core/        공용 엔진 (한 벌만): 형식(9:16·16:9·1:1) · 내레이션+단어 타이밍 · 자막 · 음악/효과음 믹스
-     · 헤드리스 렌더(core/web) · QA · 업로드 · 피스 도구(core/piece)
+     · 헤드리스 렌더(core/web) · QA · 업로드 · 피스 도구(core/piece) · 클립 도구(core/clip)
      core/rules/  모든 스타일이 따르는 공통 규칙: 숫자 프롬프트 · 모션 숫자표 · 프레임 비평 루프
                   · 효과음 1프레임 싱크 · 금지 연출 · 렌더 계약 · 증상→해결표
 ```
@@ -19,20 +19,21 @@
 ```
 video-studio/
 ├─ .cursor-plugin/plugin.json   Cursor 플러그인 매니페스트 (skills/ 를 스킬로 인식)
-├─ skills/<job>/SKILL.md         3층 스킬 5개
+├─ skills/<job>/SKILL.md         3층 스킬 6개
 ├─ studio.py                     명령 입구: python -m studio ... (예전 shorts-studio 와 같은 명령 + piece ...)
 ├─ core/                         1층: config, formats, tts, music, mux, qa, upload, crosspost, chapters, excerpt, web.py
 │   ├─ web/                      render.mjs(에피소드 계약) · piece.mjs(피스 계약) · browser.mjs(크로미움·CDN 캐시) · overlay.js · fonts/ · vendor/
+│   ├─ clip/                     cli.py · spec.py(clip.json·검사) · render.py(한 번의 ffmpeg) · license.py · isvp.py · stt.py · voice.py
 │   ├─ piece/                    cli.py · motion.js(이징 토큰) · lab.py · sound.py · qa.py · log_qa.py
 │   ├─ rules/                    공통 규칙 (README.md 가 목차)
 │   └─ prompts/                  주제·대본·메타데이터 프롬프트
 ├─ styles/                       2층: story motion whiteboard scrapbook capture chart footage piece3d (+ __init__.py 등록표)
 ├─ templates/                    에피소드 틀 (common, landscape, 스타일별, 프리셋 motion/presets/ainews) + piece/ 시작 파일
-├─ examples/                     에피소드 예제 5편 + pieces/ 모션 피스 3편 (prompt.md · index.html · LOG.md)
-├─ docs/recipes/                 narrated.md(내레이션 영상 전체 절차) · piece.md(모션 피스 전체 절차)
+├─ examples/                     에피소드 예제 5편 + pieces/ 모션 피스 + clip-hearing·clip-classic (clip.json 만, 영상 없음)
+├─ docs/recipes/                 narrated.md(내레이션 영상 전체 절차) · piece.md(모션 피스 전체 절차) · clip.md(실제 영상 클립 쇼츠)
 ├─ docs/articles/                아티클 반영 기록 (README 절차·배치표, TEMPLATE, 날짜-제목.md)
 ├─ CHANGELOG.md
-├─ episodes/  pieces/            내 작업 폴더 (git 에 안 들어감)
+├─ episodes/  pieces/  clips/    내 작업 폴더 (git 에 안 들어감)
 └─ config.example.json           → config.json 으로 복사 (git 에 안 들어감)
 ```
 
@@ -52,6 +53,22 @@ python -m studio piece preview pieces/<이름> --fmt sq --range 180-249        #
 4칸 형식 `critique --correction` → `python -m studio cues pieces/<이름>` (효과음 큐 표). 예제: `examples/pieces/export-demo`.
 자세한 절차: `docs/recipes/piece.md`. GPU 없는 박스에서는 레이마칭 3D 가 느려요 (1080 서브프레임당 1~2.5초).
 
+## 클립 쇼츠 (실제 영상 → 한국어 세로 쇼츠)
+청문회·연설·NASA/NARA 기록 영상처럼 **쓸 수 있는 라이선스가 확인된** 실제 영상에서 25~45초를 골라 세로로 다시 짜고,
+한국어 구 단위 자막 + 작은 영어 줄, 마지막 '채널 코멘트'(Bin 목소리)를 붙여요. 한 폴더의 `clip.json` 하나로 움직여요.
+```bash
+python -m studio clip new clips/<이름> --like hearing          # clip.json (예제: examples/clip-hearing · clip-classic)
+python -m studio clip isvp help help072926 --download clips/<이름>/media/help072926.mp4   # 상원 위원회 공식 영상
+python -m studio clip license clips/<이름> --check             # 라이선스 관문 → licenses.md (허용 안 되면 build 거부)
+python -m studio clip transcribe clips/<이름> --scan            # faster-whisper small.en 로 전체 훑기
+python -m studio clip find clips/<이름> "career pathways"       # 훅 찾기 → --window a-b 로 medium.en
+python -m studio clip cut clips/<이름> --stills                 # 길이·첫 줄 2초·컷=줌 점프·인용 대조·설명란 검사 + 크롭 상자
+python -m studio clip voice clips/<이름>                        # 마무리 코멘트 (ElevenLabs Bin)
+python -m studio clip build clips/<이름>                        # 렌더 + QA(-14 LUFS, TP -1.5) + metadata.json(비공개)
+python -m studio clip upload clips/<이름> --confirm             # 사용자가 OK 한 뒤에만, 비공개
+```
+자세한 절차·숫자·청문회 출처 메모: `docs/recipes/clip.md`. 예비 TTS 메모(Supertonic-3, 기본 아님): `docs/notes/tts-fallback.md`.
+
 ## 스타일 섞기
 캔버스 스타일(motion·whiteboard·scrapbook·capture)끼리는 `episode.json` 에 `"mix": ["capture", "whiteboard"]` 를 넣으면
 그 스타일의 부품(CAP.*, WB.*, SB.*)을 한 영상 안에서 같이 쓸 수 있어요. 배경·자막 테마는 주 스타일 것을 유지해요.
@@ -63,7 +80,7 @@ story·footage·chart 는 렌더러가 달라서 아직 섞을 수 없어요.
 
 ## Cursor 플러그인으로 쓰기
 - 로컬: 저장소 폴더를 `~/.cursor/plugins/local/video-studio/` 에 두고(복사 또는 심볼릭 링크) Developer: Reload Window.
-  `.cursor-plugin/plugin.json` 의 `"skills": "./skills/"` 로 스킬 5개가 잡혀요. 명령은 저장소 루트에서 실행해요.
+  `.cursor-plugin/plugin.json` 의 `"skills": "./skills/"` 로 스킬 6개가 잡혀요. 명령은 저장소 루트에서 실행해요.
 - 다른 에이전트(Claude 등): `skills/<job>/` 폴더를 스킬 폴더(`~/.agents/skills/` 등)에 넣되, 스킬이 저장소 루트를
   "두 단계 위"로 찾으므로 저장소 전체를 함께 두거나 SKILL.md 의 경로를 고쳐 주세요.
 - 팀 배포: GitHub 비공개 저장소에 올린 뒤 Cursor 팀 마켓플레이스로 추가 (`.cursor-plugin/marketplace.json` 필요, 아직 없음).

@@ -1,0 +1,862 @@
+{
+"text": "Jerry denies it. Earlier tonight, just to be safe, I told him to keep his hands off my dinner roll. Larry also said that preparing me for a press conference was like re-inventing the wheel. It's not true. I was around when the wheel was invented, and it was easier. But even Howard Baker's writing a book about me. It's called three by five the measure of a presidency. Mike Devers in his book said that I had a short attention span. Well I was going to reply to that but what the hell let's move on to something else. Now I forgot to acknowledge Yakov Smirnov. I've heard him before and he's a very",
+"language_code": "en",
+"model": "medium.en",
+"offset": 54.0,
+"words": [
+{
+"text": "Jerry",
+"start": 54.02,
+"end": 54.7,
+"type": "word",
+"prob": 0.926
+},
+{
+"text": "denies",
+"start": 54.7,
+"end": 55.04,
+"type": "word",
+"prob": 0.969
+},
+{
+"text": "it.",
+"start": 55.04,
+"end": 55.76,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "Earlier",
+"start": 56.62,
+"end": 56.68,
+"type": "word",
+"prob": 0.967
+},
+{
+"text": "tonight,",
+"start": 56.68,
+"end": 57.08,
+"type": "word",
+"prob": 0.977
+},
+{
+"text": "just",
+"start": 57.22,
+"end": 57.3,
+"type": "word",
+"prob": 0.99
+},
+{
+"text": "to",
+"start": 57.3,
+"end": 57.46,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "be",
+"start": 57.46,
+"end": 57.58,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "safe,",
+"start": 57.58,
+"end": 57.84,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "I",
+"start": 57.94,
+"end": 58.06,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "told",
+"start": 58.06,
+"end": 58.28,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "him",
+"start": 58.28,
+"end": 58.54,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "to",
+"start": 58.54,
+"end": 58.98,
+"type": "word",
+"prob": 0.361
+},
+{
+"text": "keep",
+"start": 58.98,
+"end": 59.14,
+"type": "word",
+"prob": 0.955
+},
+{
+"text": "his",
+"start": 59.14,
+"end": 59.38,
+"type": "word",
+"prob": 0.988
+},
+{
+"text": "hands",
+"start": 59.38,
+"end": 59.66,
+"type": "word",
+"prob": 0.991
+},
+{
+"text": "off",
+"start": 59.66,
+"end": 59.92,
+"type": "word",
+"prob": 0.985
+},
+{
+"text": "my",
+"start": 59.92,
+"end": 60.16,
+"type": "word",
+"prob": 0.973
+},
+{
+"text": "dinner",
+"start": 60.16,
+"end": 60.46,
+"type": "word",
+"prob": 0.991
+},
+{
+"text": "roll.",
+"start": 60.46,
+"end": 60.84,
+"type": "word",
+"prob": 0.944
+},
+{
+"text": "Larry",
+"start": 63.76,
+"end": 64.28,
+"type": "word",
+"prob": 0.978
+},
+{
+"text": "also",
+"start": 64.28,
+"end": 64.68,
+"type": "word",
+"prob": 0.989
+},
+{
+"text": "said",
+"start": 64.68,
+"end": 65.02,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "that",
+"start": 65.02,
+"end": 65.2,
+"type": "word",
+"prob": 0.965
+},
+{
+"text": "preparing",
+"start": 65.2,
+"end": 65.6,
+"type": "word",
+"prob": 0.984
+},
+{
+"text": "me",
+"start": 65.6,
+"end": 65.84,
+"type": "word",
+"prob": 0.995
+},
+{
+"text": "for",
+"start": 65.84,
+"end": 66.04,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "a",
+"start": 66.04,
+"end": 66.26,
+"type": "word",
+"prob": 0.992
+},
+{
+"text": "press",
+"start": 66.26,
+"end": 66.42,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "conference",
+"start": 66.42,
+"end": 66.82,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "was",
+"start": 66.82,
+"end": 67.06,
+"type": "word",
+"prob": 0.988
+},
+{
+"text": "like",
+"start": 67.06,
+"end": 67.24,
+"type": "word",
+"prob": 0.99
+},
+{
+"text": "re",
+"start": 67.24,
+"end": 67.58,
+"type": "word",
+"prob": 0.086
+},
+{
+"text": "-inventing",
+"start": 67.58,
+"end": 68.06,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "the",
+"start": 68.06,
+"end": 68.26,
+"type": "word",
+"prob": 0.986
+},
+{
+"text": "wheel.",
+"start": 68.26,
+"end": 68.5,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "It's",
+"start": 69.94,
+"end": 70.24,
+"type": "word",
+"prob": 0.773
+},
+{
+"text": "not",
+"start": 70.24,
+"end": 70.42,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "true.",
+"start": 70.42,
+"end": 70.8,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "I",
+"start": 71.68,
+"end": 71.92,
+"type": "word",
+"prob": 0.995
+},
+{
+"text": "was",
+"start": 71.92,
+"end": 72.08,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "around",
+"start": 72.08,
+"end": 72.46,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "when",
+"start": 72.46,
+"end": 72.72,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "the",
+"start": 72.72,
+"end": 72.9,
+"type": "word",
+"prob": 0.979
+},
+{
+"text": "wheel",
+"start": 72.9,
+"end": 73.08,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "was",
+"start": 73.08,
+"end": 73.36,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "invented,",
+"start": 73.36,
+"end": 73.82,
+"type": "word",
+"prob": 0.991
+},
+{
+"text": "and",
+"start": 73.82,
+"end": 74.02,
+"type": "word",
+"prob": 0.988
+},
+{
+"text": "it",
+"start": 74.02,
+"end": 74.12,
+"type": "word",
+"prob": 0.993
+},
+{
+"text": "was",
+"start": 74.12,
+"end": 74.32,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "easier.",
+"start": 74.32,
+"end": 74.68,
+"type": "word",
+"prob": 0.673
+},
+{
+"text": "But",
+"start": 82.45,
+"end": 82.61,
+"type": "word",
+"prob": 0.626
+},
+{
+"text": "even",
+"start": 82.61,
+"end": 82.77,
+"type": "word",
+"prob": 0.987
+},
+{
+"text": "Howard",
+"start": 82.77,
+"end": 83.21,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "Baker's",
+"start": 83.21,
+"end": 83.69,
+"type": "word",
+"prob": 0.785
+},
+{
+"text": "writing",
+"start": 83.69,
+"end": 83.91,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "a",
+"start": 83.91,
+"end": 84.13,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "book",
+"start": 84.13,
+"end": 84.25,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "about",
+"start": 84.25,
+"end": 84.61,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "me.",
+"start": 84.61,
+"end": 85.13,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "It's",
+"start": 85.89,
+"end": 86.27,
+"type": "word",
+"prob": 0.994
+},
+{
+"text": "called",
+"start": 86.27,
+"end": 86.47,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "three",
+"start": 86.47,
+"end": 86.77,
+"type": "word",
+"prob": 0.637
+},
+{
+"text": "by",
+"start": 86.77,
+"end": 86.97,
+"type": "word",
+"prob": 0.644
+},
+{
+"text": "five",
+"start": 86.97,
+"end": 87.41,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "the",
+"start": 87.41,
+"end": 87.61,
+"type": "word",
+"prob": 0.444
+},
+{
+"text": "measure",
+"start": 87.61,
+"end": 87.91,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "of",
+"start": 87.91,
+"end": 88.09,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "a",
+"start": 88.09,
+"end": 88.29,
+"type": "word",
+"prob": 0.987
+},
+{
+"text": "presidency.",
+"start": 88.29,
+"end": 88.77,
+"type": "word",
+"prob": 0.973
+},
+{
+"text": "Mike",
+"start": 93.94,
+"end": 94.46,
+"type": "word",
+"prob": 0.952
+},
+{
+"text": "Devers",
+"start": 94.46,
+"end": 96.98,
+"type": "word",
+"prob": 0.61
+},
+{
+"text": "in",
+"start": 96.98,
+"end": 97.44,
+"type": "word",
+"prob": 0.87
+},
+{
+"text": "his",
+"start": 97.44,
+"end": 97.7,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "book",
+"start": 97.7,
+"end": 97.96,
+"type": "word",
+"prob": 0.992
+},
+{
+"text": "said",
+"start": 97.96,
+"end": 98.22,
+"type": "word",
+"prob": 0.994
+},
+{
+"text": "that",
+"start": 98.22,
+"end": 98.4,
+"type": "word",
+"prob": 0.995
+},
+{
+"text": "I",
+"start": 98.4,
+"end": 98.54,
+"type": "word",
+"prob": 0.98
+},
+{
+"text": "had",
+"start": 98.54,
+"end": 98.7,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "a",
+"start": 98.7,
+"end": 98.92,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "short",
+"start": 98.92,
+"end": 99.12,
+"type": "word",
+"prob": 0.996
+},
+{
+"text": "attention",
+"start": 99.12,
+"end": 99.62,
+"type": "word",
+"prob": 1.0
+},
+{
+"text": "span.",
+"start": 99.62,
+"end": 100.14,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "Well",
+"start": 101.14,
+"end": 101.22,
+"type": "word",
+"prob": 0.924
+},
+{
+"text": "I",
+"start": 101.22,
+"end": 101.32,
+"type": "word",
+"prob": 0.629
+},
+{
+"text": "was",
+"start": 101.32,
+"end": 101.46,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "going",
+"start": 101.46,
+"end": 101.58,
+"type": "word",
+"prob": 0.796
+},
+{
+"text": "to",
+"start": 101.58,
+"end": 101.68,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "reply",
+"start": 101.68,
+"end": 102.0,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "to",
+"start": 102.0,
+"end": 102.22,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "that",
+"start": 102.22,
+"end": 102.42,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "but",
+"start": 102.42,
+"end": 102.94,
+"type": "word",
+"prob": 0.678
+},
+{
+"text": "what",
+"start": 102.94,
+"end": 103.68,
+"type": "word",
+"prob": 0.691
+},
+{
+"text": "the",
+"start": 103.68,
+"end": 103.82,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "hell",
+"start": 103.82,
+"end": 103.96,
+"type": "word",
+"prob": 0.995
+},
+{
+"text": "let's",
+"start": 103.96,
+"end": 104.2,
+"type": "word",
+"prob": 0.842
+},
+{
+"text": "move",
+"start": 104.2,
+"end": 104.36,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "on",
+"start": 104.36,
+"end": 104.56,
+"type": "word",
+"prob": 0.983
+},
+{
+"text": "to",
+"start": 104.56,
+"end": 104.7,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "something",
+"start": 104.7,
+"end": 104.98,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "else.",
+"start": 104.98,
+"end": 105.28,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "Now",
+"start": 112.15,
+"end": 112.67,
+"type": "word",
+"prob": 0.907
+},
+{
+"text": "I",
+"start": 112.67,
+"end": 113.99,
+"type": "word",
+"prob": 0.845
+},
+{
+"text": "forgot",
+"start": 113.99,
+"end": 114.33,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "to",
+"start": 114.33,
+"end": 114.65,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "acknowledge",
+"start": 114.65,
+"end": 115.29,
+"type": "word",
+"prob": 0.997
+},
+{
+"text": "Yakov",
+"start": 115.29,
+"end": 116.01,
+"type": "word",
+"prob": 0.877
+},
+{
+"text": "Smirnov.",
+"start": 116.01,
+"end": 116.55,
+"type": "word",
+"prob": 0.859
+},
+{
+"text": "I've",
+"start": 117.59,
+"end": 118.11,
+"type": "word",
+"prob": 0.985
+},
+{
+"text": "heard",
+"start": 118.11,
+"end": 118.41,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "him",
+"start": 118.41,
+"end": 118.65,
+"type": "word",
+"prob": 0.998
+},
+{
+"text": "before",
+"start": 118.65,
+"end": 119.19,
+"type": "word",
+"prob": 0.999
+},
+{
+"text": "and",
+"start": 119.19,
+"end": 119.45,
+"type": "word",
+"prob": 0.953
+},
+{
+"text": "he's",
+"start": 119.45,
+"end": 119.61,
+"type": "word",
+"prob": 0.995
+},
+{
+"text": "a",
+"start": 119.61,
+"end": 119.69,
+"type": "word",
+"prob": 0.994
+},
+{
+"text": "very",
+"start": 119.69,
+"end": 119.91,
+"type": "word",
+"prob": 0.999
+}
+],
+"segments": [
+{
+"start": 54.02,
+"end": 60.84,
+"text": "Jerry denies it. Earlier tonight, just to be safe, I told him to keep his hands off my dinner roll."
+},
+{
+"start": 63.76,
+"end": 68.5,
+"text": "Larry also said that preparing me for a press conference was like re-inventing the wheel."
+},
+{
+"start": 69.94,
+"end": 74.68,
+"text": "It's not true. I was around when the wheel was invented, and it was easier."
+},
+{
+"start": 82.45,
+"end": 86.47,
+"text": "But even Howard Baker's writing a book about me. It's called"
+},
+{
+"start": 86.47,
+"end": 99.12,
+"text": "three by five the measure of a presidency. Mike Devers in his book said that I had a short"
+},
+{
+"start": 99.12,
+"end": 104.7,
+"text": "attention span. Well I was going to reply to that but what the hell let's move on to"
+},
+{
+"start": 104.7,
+"end": 119.45,
+"text": "something else. Now I forgot to acknowledge Yakov Smirnov. I've heard him before and"
+},
+{
+"start": 119.45,
+"end": 119.91,
+"text": "he's a very"
+}
+]
+}

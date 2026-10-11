@@ -21,6 +21,7 @@ and style (story / motion / chart / whiteboard / scrapbook / footage / capture /
   python -m studio brief <piece|episode>      copy the staged-review BRIEF.md + layout.json template
   python -m studio copyfit <piece|episode>    longest-copy check from layout.json (also runs in preview)
   python -m studio cues <episode|piece>        sound cue table: event frame, align, onset ms, audible frame
+  python -m studio clip <new|license|isvp|transcribe|find|cut|voice|build|qa|meta|upload> <dir> ...   clip shorts from licensed footage (core/clip/cli.py)
   python -m studio piece <new|sync|probe|preview|render|lab|sound|qa|gif|log> pieces/<name> ...   motion pieces (core/piece/cli.py)
 Run from the repo root (or `python path/to/video-studio/studio.py ...`)."""
 import argparse, json, os, shutil, sys
@@ -114,10 +115,14 @@ def main(argv=None):
     p.add_argument("target", help="episodes/<slug> or pieces/<name>"); p.add_argument("--fmt", default="sq")
     from core.piece import cli as piece_cli
     piece_cli.add_parser(sub)
+    from core.clip import cli as clip_cli
+    clip_cli.add_parser(sub)
     a = ap.parse_args(argv)
 
     if a.cmd == "piece":
         return piece_cli.main(a)
+    if a.cmd == "clip":
+        return clip_cli.main(a)
     if a.cmd == "tokens":
         from core.tokens import main as tokens_main
         return tokens_main(a.image, a.out, a.k)
@@ -347,6 +352,10 @@ def doctor(a):
     if a.style in (None, "footage"):
         for k in ("PEXELS_API_KEY", "PIXABAY_API_KEY"):
             print(f"  [{'OK' if os.environ.get(k) else 'i '}] {k} {'set' if os.environ.get(k) else 'not set (footage style only)'}")
+    try:                                           # clip shorts only: optional, never fails the doctor
+        importlib.import_module("faster_whisper"); print("  [OK] pkg faster_whisper (clip shorts transcription)")
+    except Exception:
+        print("  [i ] pkg faster_whisper not installed (clip shorts only: pip install faster-whisper)")
     line("ELEVENLABS_API_KEY", os.environ.get("ELEVENLABS_API_KEY"), "set" if os.environ.get("ELEVENLABS_API_KEY") else "not set (needed for tts)")
     print("  voice:", cfg.get("voice_id"), "model:", cfg.get("tts_model"), "speed:", cfg.get("tts_speed"))
     yc = cfg["youtube"]

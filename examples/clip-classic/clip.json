@@ -1,0 +1,192 @@
+{
+ "slug": "reagan_selfroast_short",
+ "source": {
+  "file": "media/reagan88.webm",
+  "kind": "commons",
+  "commons_file": "File:President_Reagan's_Remarks_at_the_Annual_White_House_Correspondents_Association_Dinner.webm",
+  "title": "President Reagan's Remarks at the Annual White House Correspondents Association Dinner",
+  "publisher": "White House Television Office / Ronald Reagan Presidential Library",
+  "speaker": "President Ronald Reagan",
+  "date": "1988-04-21",
+  "page": "https://commons.wikimedia.org/wiki/File:President_Reagan%27s_Remarks_at_the_Annual_White_House_Correspondents_Association_Dinner.webm",
+  "fetch": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/President_Reagan%27s_Remarks_at_the_Annual_White_House_Correspondents_Association_Dinner.webm",
+   "note": "1280x720 30 fps, 7m25s, ~52 MB"
+  },
+  "license": "Public domain (PD-USGov-POTUS), US federal government work (17 U.S.C. 105)",
+  "notes": [
+   "Same footage on the Reagan Library (NARA) YouTube channel as eILfmIZcfao with status.license = creativeCommon (CC BY): second basis; YouTube downloads are blocked on the box, the Commons copy was used.",
+   "Reagan Foundation watermark (bottom-left) is cropped out by the vertical framing; it is a logo, not a license condition."
+  ]
+ },
+ "candidates": [
+  "Reagan Library YouTube eILfmIZcfao (1988 WHCD, CC BY by the archival owner) - same event, proof only",
+  "Reagan Library YouTube G93GXGBBLlY / Commons 4-17-86 (1986 WHCD) - runner-up, jokes need more US context",
+  "Rejected: compilation channels with a CC tag (uploader is not the rights holder), archive.org C-SPAN/CNN/MSNBC captures"
+ ],
+ "transcript": "stt/reagan88_54-120.medium.en.json",
+ "segments": [
+  {
+   "in": 63.8,
+   "out": 78.6,
+   "crop": [
+    576,
+    720,
+    352,
+    0
+   ],
+   "fade": [
+    0.05,
+    0.35
+   ]
+  },
+  {
+   "in": 96.1,
+   "out": 109.6,
+   "crop": [
+    520,
+    650,
+    380,
+    0
+   ],
+   "fade": [
+    0.08,
+    1.2
+   ],
+   "why": "사이의 다른 농담 17.5초 제거 (같은 연설)"
+  }
+ ],
+ "title": {
+  "lines": [
+   "기자들 앞에 선 77세 대통령의",
+   "레전드 셀프 디스"
+  ],
+  "size": [
+   76,
+   96
+  ]
+ },
+ "context": "1988.4.21 백악관 출입기자단 만찬 · 레이건 대통령",
+ "attribution": "출처: Reagan Library · 백악관 TV실 영상 · 퍼블릭 도메인(미 연방정부 저작물)",
+ "subtitles": [
+  {
+   "t": [
+    64.06,
+    65.66
+   ],
+   "ko": "래리(전 대변인)는 이런 말도 했죠",
+   "en": "Larry also said that"
+  },
+  {
+   "t": [
+    65.7,
+    66.92
+   ],
+   "ko": "저한테 기자회견 준비시키는 건",
+   "en": "preparing me for a press conference"
+  },
+  {
+   "t": [
+    66.94,
+    69.7
+   ],
+   "ko": "매번 바퀴를 새로 발명하는 수준이라고",
+   "en": "was like reinventing the wheel."
+  },
+  {
+   "t": [
+    70.0,
+    71.7
+   ],
+   "ko": "사실이 아닙니다",
+   "en": "It's not true."
+  },
+  {
+   "t": [
+    71.84,
+    73.9
+   ],
+   "ko": "바퀴가 발명될 때 제가 거기 있었는데",
+   "en": "I was around when the wheel was invented,"
+  },
+  {
+   "t": [
+    73.92,
+    75.6
+   ],
+   "ko": "그땐 더 쉬웠거든요",
+   "en": "and it was easier.",
+   "key": true
+  },
+  {
+   "t": [
+    96.3,
+    98.04
+   ],
+   "ko": "마이크 디버(전 비서실 차장)는 책에서",
+   "en": "Mike Deaver, in his book,"
+  },
+  {
+   "t": [
+    98.06,
+    100.7
+   ],
+   "ko": "제가 집중력이 짧다고 했죠",
+   "en": "said that I had a short attention span."
+  },
+  {
+   "t": [
+    101.06,
+    103.3
+   ],
+   "ko": "거기에 반박하려고 했는데…",
+   "en": "Well, I was gonna reply to that, but,"
+  },
+  {
+   "t": [
+    103.5,
+    106.2
+   ],
+   "ko": "에이 몰라, 다른 얘기나 합시다",
+   "en": "oh, what the hell, let's move on to something else.",
+   "key": true
+  }
+ ],
+ "reactions": [
+  {
+   "t": [
+    75.6,
+    78.6
+   ],
+   "text": "(객석 폭소)"
+  },
+  {
+   "t": [
+    106.2,
+    109.6
+   ],
+   "text": "(객석 폭소)"
+  }
+ ],
+ "closing": {
+  "skip": "2026-10-11 test made before the closing-takeaway rule; add closing{} before publishing a new cut"
+ },
+ "metadata": {
+  "title": "77세 대통령이 기자들 앞에서 날린 역대급 셀프 디스 #Shorts",
+  "tags": [
+   "레이건",
+   "Ronald Reagan",
+   "White House Correspondents Dinner",
+   "셀프디스",
+   "대통령 유머",
+   "기자 만찬",
+   "1988"
+  ],
+  "categoryId": "23",
+  "defaultLanguage": "ko",
+  "defaultAudioLanguage": "en",
+  "containsSyntheticMedia": false,
+  "description": "1988년 4월 21일 백악관 출입기자단 만찬. 임기 마지막 해, 77세의 레이건 대통령이 자기 나이와 집중력을 두고 던진 농담 두 개.\n(같은 연설의 다른 부분 두 곳을 편집으로 이어 붙였고, 이어지는 지점은 화면 확대로 표시했습니다.)\n\n래리 = 래리 스피크스(전 백악관 대변인), 마이크 디버 = 전 백악관 비서실 차장. 둘 다 당시 레이건에 관한 회고록을 냈습니다.\n\n여러분이 본 최고의 셀프 디스는 누구의 어떤 말이었나요? 댓글로 알려주세요.\n\n출처: President Reagan's Remarks at the Annual White House Correspondents Association Dinner (1988.4.21)\n제작: 백악관 TV실 (White House Television Office) / 소장: Ronald Reagan Presidential Library\n라이선스: 퍼블릭 도메인(미국 연방정부 저작물, PD-USGov-POTUS)\n원본: https://commons.wikimedia.org/wiki/File:President_Reagan%27s_Remarks_at_the_Annual_White_House_Correspondents_Association_Dinner.webm\nReagan Library 채널 원본(CC BY): https://www.youtube.com/watch?v=eILfmIZcfao\n라이선스 안내: https://commons.wikimedia.org/wiki/Template:PD-USGov-POTUS\n\n#Shorts #레이건 #유머 #셀프디스 #대통령 #명연설",
+  "madeForKids": false
+ }
+}
