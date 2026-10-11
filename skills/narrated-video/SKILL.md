@@ -1,0 +1,28 @@
+---
+name: narrated-video
+description: >-
+  Use when making a narrated Korean video: a vertical Short/Reels (9:16, under 60 s) or a landscape YouTube video
+  (16:9, 3-10 min with chapters), in any look — story (generated images/clips), motion graphics, whiteboard,
+  scrapbook, chart, stock footage or source capture (트윗·기사 캡처형), or a mix. Asks format, then style, unless a
+  routine already fixed them. Runs on the video-studio core.
+---
+# Narrated video
+
+Repo root = two folders up from this file (on the agent box: `/workspace/video-studio`). Run every command there:
+`python -m studio <command>`. Full reference: `docs/recipes/narrated.md`. Shared rules: `core/rules/README.md`.
+
+1. **Ask format, then style** (skip only if a routine or the request names them):
+   `python -m studio formats` → shorts | landscape. `python -m studio styles --format <f>` → story | motion |
+   whiteboard | scrapbook | capture | chart | footage. Canvas styles can be mixed: `episode.json` `"mix": [...]`.
+2. `python -m studio new episodes/<slug> --format <f> --style <s> [--preset <p>]`.
+3. Topic (3-6 candidates) → `facts.md` with source URLs → script (shorts 230-280 chars; landscape `# chapter` lines)
+   → `metadata.json`.
+4. `python -m studio tts episodes/<slug>` (ElevenLabs, one take, pause trim for shorts); landscape: `chapters`.
+5. Style branch (details: `styles/<style>/NOTES.md`). Write each scene's numeric brief first
+   (`core/rules/numeric-prompt.md`), cue times from word timings, hits `"hitOffsetFrames": 1`.
+6. `python -m studio preview episodes/<slug> --at 24` → critique round(s) (`core/rules/critique-prompts.md` #6).
+7. `python -m studio build episodes/<slug>` → fix every `[!!]` from QA (-14 LUFS, TP, frames, duration, faststart).
+8. Show the MP4. Upload only with the user's OK: `python -m studio upload` (private, channel-checked). Cross-posting
+   is public: confirm accounts and caption first.
+
+Never: unverified numbers, screenshots/logos in capture, keys in files (env vars only; channel ids only in config.json).
