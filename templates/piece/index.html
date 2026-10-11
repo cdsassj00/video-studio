@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- video-studio piece starter (core/rules/render-contract.md). 2D canvas; for 3D/shader looks see styles/piece3d/NOTES.md.
+     Replace the numbers below with the ones from prompt.md. Every value is a pure function of t. -->
+<style>html,body{margin:0;background:#0D0C0B}canvas{display:block;max-width:100vw;max-height:100vh}</style>
+<script>/*<motion.js>*/
+/*</motion.js>*/</script>
+</head><body>
+<canvas id="c"></canvas>
+<script type="module">
+const M = window.Motion, { EASE, seg, lerp, clamp, spring } = M;
+const Q = new URLSearchParams(location.search);
+const FMT = Q.get('fmt') || 'sq', VT = FMT === 'vt', LS = FMT === 'ls';
+const W = +(Q.get('w') || (LS ? 1920 : 1080)), H = +(Q.get('h') || (VT ? 1920 : 1080));
+const SC = W / (LS ? 1920 : 1080);                 // design units: 1080 wide (1920 for ls)
+const DW = W / SC, DH = H / SC;
+// ---- numbers from prompt.md (TIME / MOTION) ----
+const FPS = 60, D = 4, N = D * FPS, BPM = 120;     // 4 s loop = 8 beats at 120 BPM
+const C = { ink: '#0D0C0B', paper: '#EFEDE8', coral: '#FF4D2E', gold: '#D4AF69' };
+const IN = [M.beatFrame(1, BPM), 24];              // hero enters on beat 1, 24 frames (0.4 s)
+const OUT = [M.beatFrame(6, BPM), Math.round(24 * 0.55)];   // exit 45% shorter than the entrance
+const R = 120;                                     // hero radius (design px)
+
+const cv = document.getElementById('c'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+function hero(t) {
+  const f = t * FPS;
+  const kIn = EASE.enter(clamp((f - IN[0]) / IN[1])), kOut = EASE.exit(clamp((f - OUT[0]) / OUT[1]));
+  const s = spring((f - IN[0]) / FPS, 0.75, 2.5);   // settle, zeta 0.75
+  return { x: DW / 2, y: lerp(DH + R, DH / 2, kIn) + lerp(0, -DH / 2 - R * 2, kOut), r: R * (0.8 + 0.2 * s), k: kIn * (1 - kOut) };
+}
+function draw(t) {
+  g.setTransform(SC, 0, 0, SC, 0, 0);
+  g.fillStyle = C.ink; g.fillRect(0, 0, DW, DH);
+  const h = hero(t);
+  g.fillStyle = C.coral; g.beginPath(); g.arc(h.x, h.y, h.r, 0, 7); g.fill();
+  // text holds still while it can be read (0.3 s/word + 0.5 s)
+  g.globalAlpha = clamp(h.k * 3 - 2); g.fillStyle = C.paper; g.font = '800 72px Inter, sans-serif'; g.textAlign = 'center';
+  g.fillText('YOUR MARK', DW / 2, DH / 2 + R + 120); g.globalAlpha = 1;
+}
+window.renderAt = (t) => draw(t);
+window.probe = (t) => { const h = hero(t); return { hero: [h.x, h.y] }; };
+window.audit = () => {
+  let f = 0; while (f < N && hero(f / FPS).y >= DH + R - 0.01) f++;     // first frame the hero moves
+  const off = (t) => { const h = hero(t); return h.y - h.r > DH || h.y + h.r < 0 ? 1 : 0; };
+  return [{ name: 'hero starts moving (frame)', planned: IN[0] + 1, actual: f, tol: 0 },
+          { name: 'seam: hero off-screen at frame 0 and N', planned: 2, actual: off(0) + off(D), tol: 0 }];
+};
+window.META = { title: 'starter', fps: FPS, duration: D, loop: true, bpm: BPM,
+  stills: { f000: 0, arrive: IN[0] + IN[1], exit: OUT[0] },
+  cues: [{ f: IN[0], kind: 'whoosh', len: IN[1] }, { f: IN[0] + IN[1], kind: 'land' }, { f: OUT[0], kind: 'tick', pitch: 2 }],
+  sound: { bpm: BPM, root: 130.81, chord: [0, 4, 7, 11], pad_lp: 2000, hit_db: 4.5 } };
+const T = Q.get('t');
+await document.fonts.ready;
+window.renderAt(T !== null ? +T : 0);
+window.__ready = true;
+if (T === null) { const t0 = performance.now(); const loop = () => { window.renderAt(((performance.now() - t0) / 1000) % D); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script>
+</body></html>

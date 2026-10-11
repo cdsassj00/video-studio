@@ -1,0 +1,515 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>01 Liquid Chrome — WORK BY AX</title>
+<style>html,body{margin:0;background:#0D0C0B;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script>/*<motion.js>*/
+/* motion.js — motion-lab tokens. Paste inline into every piece (tools/sync_motion.py does it).
+   Every function here is pure: same input, same output. No Date.now, no timers, no Math.random. */
+(function (G) {
+  'use strict';
+  // ---- easing tokens (cubic-bezier control points) ----
+  const EASE_PTS = {
+    enter: [0.16, 1, 0.3, 1],     // ease-out-expo-ish: arrive fast, settle long
+    move: [0.76, 0, 0.24, 1],     // in-out for on-screen travel
+    exit: [0.7, 0, 0.84, 0],      // ease-in: leave, accelerating. Exits run 40-50% shorter than enters
+    pop: [0.34, 1.56, 0.64, 1],   // overshoot for small UI pops only
+    linear: [0, 0, 1, 1],
+  };
+  function cubicBezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t) => ((ax * t + bx) * t + cx) * t;
+    const sy = (t) => ((ay * t + by) * t + cy) * t;
+    const dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return function (x) {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-7) return sy(t); if (Math.abs(d) < 1e-6) break; t -= e / d; }
+      let lo = 0, hi = 1; t = x;
+      for (let i = 0; i < 30; i++) { const v = sx(t); if (Math.abs(v - x) < 1e-7) break; if (v < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+      return sy(t);
+    };
+  }
+  const EASE = {};
+  for (const k in EASE_PTS) EASE[k] = cubicBezier(...EASE_PTS[k]);
+
+  // ---- time helpers ----
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const seg = (t, a, b) => clamp((t - a) / (b - a));            // local 0..1 progress inside [a,b]
+  const tween = (t, a, b, from, to, ease = EASE.move) => lerp(from, to, ease(seg(t, a, b)));
+  const F = (frames, fps = 60) => frames / fps;                 // frames -> seconds
+  const frameOf = (t, fps = 60) => Math.round(t * fps);
+  const exitDur = (enterDur) => enterDur * 0.55;                // exits 40-50% shorter (0.55 = 45% shorter)
+
+  // Closed-form damped spring step response, 0 -> 1. zeta = damping ratio, f = natural frequency (Hz).
+  // zeta 0.7-0.85 for UI settle, 0.3-0.5 for rubbery bounces. t in seconds since release (t<0 -> 0).
+  function spring(t, zeta = 0.75, f = 2.5) {
+    if (t <= 0) return 0;
+    const w = 2 * Math.PI * f;
+    if (zeta >= 1) return 1 - Math.exp(-w * t) * (1 + w * t);
+    const wd = w * Math.sqrt(1 - zeta * zeta);
+    return 1 - Math.exp(-zeta * w * t) * (Math.cos(wd * t) + (zeta * w / wd) * Math.sin(wd * t));
+  }
+  // Impulse-style wobble (starts at 0, rings, decays): good for jiggle after contact.
+  function wobble(t, zeta = 0.25, f = 3) {
+    if (t <= 0) return 0;
+    const w = 2 * Math.PI * f, wd = w * Math.sqrt(1 - Math.min(zeta * zeta, 0.999));
+    return Math.exp(-zeta * w * t) * Math.sin(wd * t);
+  }
+
+  // ---- stagger / hold ----
+  const STAGGER = { letterFrames: 1, wordMs: [60, 120] };
+  const staggerLetter = (i, fps = 60) => i * STAGGER.letterFrames / fps;
+  const staggerWord = (i, ms = 90) => i * ms / 1000;
+  const holdFor = (words) => 0.3 * words + 0.5;                  // seconds a text state must stay still
+  // Secondary move: starts `delay` s after the hero and travels `travel` of its distance.
+  const secondary = (t, heroStart, heroDur, { delay = 0.15, travel = 0.6, ease = EASE.enter } = {}) =>
+    travel * ease(seg(t, heroStart + delay, heroStart + delay + heroDur));
+
+  // ---- beat grid: computed per beat from time, never accumulated ----
+  const beatTime = (n, bpm) => n * 60 / bpm;
+  const beatFrame = (n, bpm, fps = 60) => Math.round(n * 60 / bpm * fps);
+  const beatPhase = (t, bpm) => { const b = t * bpm / 60; return b - Math.floor(b); };
+
+  // ---- loop-safe noise / random ----
+  function mulberry32(seed) { let a = seed >>> 0; return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const hash = (i, seed = 1) => mulberry32((i * 2654435761 + seed * 97) >>> 0)();
+  // periodic 1D value noise: period P seconds, `k` knots per period -> exactly loops at P
+  function loopNoise(t, P, k = 6, seed = 1) {
+    const x = ((t / P) % 1 + 1) % 1 * k, i = Math.floor(x), fr = x - i;
+    const a = hash(i % k, seed) * 2 - 1, b = hash((i + 1) % k, seed) * 2 - 1;
+    const s = fr * fr * (3 - 2 * fr); return a + (b - a) * s;
+  }
+  // loop phase helper: whole cycles per loop so frame N-1 flows into frame 0
+  const loopPhase = (t, D, cycles = 1) => 2 * Math.PI * cycles * t / D;
+
+  G.Motion = { EASE, EASE_PTS, cubicBezier, clamp, lerp, seg, tween, F, frameOf, exitDur, spring, wobble,
+    STAGGER, staggerLetter, staggerWord, holdFor, secondary, beatTime, beatFrame, beatPhase, mulberry32, hash, loopNoise, loopPhase };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/*</motion.js>*/</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+const M = window.Motion, { EASE, seg, lerp, clamp, spring, wobble } = M;
+const Q = new URLSearchParams(location.search);
+const FMT = Q.get('fmt') || 'sq';
+const W = +(Q.get('w') || (FMT === 'vt' ? 1080 : 1080)), H = +(Q.get('h') || (FMT === 'vt' ? 1920 : 1080));
+const FPS = 60, D = 6, N = D * FPS;
+const VT = FMT === 'vt';
+
+// ---------------- layout (world units) ----------------
+const LINES = VT ? ['WORK', 'BY AX'] : ['WORK BY AX'];
+const TEXT_W = VT ? 2.05 : 2.75;          // widest line spans this many world units
+const LINE_GAP = 0.72;                     // baseline-to-baseline (vt)
+const FLOOR_Y = VT ? -1.0 : -0.8;
+const FONT_URL = 'https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/files/inter-latin-800-normal.woff2';
+const TRACK = -0.04;                       // em
+
+// ---------------- SDF bake ----------------
+function edt1d(f, n, d, v, z) {           // Felzenszwalb squared EDT, 1D
+  let k = 0; v[0] = 0; z[0] = -1e20; z[1] = 1e20;
+  for (let q = 1; q < n; q++) {
+    let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+    while (s <= z[k]) { k--; s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); }
+    k++; v[k] = q; z[k] = s; z[k + 1] = 1e20;
+  }
+  k = 0;
+  for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) * (q - v[k]) + f[v[k]]; }
+}
+function edt2d(grid, w, h) {
+  const n = Math.max(w, h), f = new Float64Array(n), d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
+  for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) f[y] = grid[y * w + x]; edt1d(f, h, d, v, z); for (let y = 0; y < h; y++) grid[y * w + x] = d[y]; }
+  for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) f[x] = grid[y * w + x]; edt1d(f, w, d, v, z); for (let x = 0; x < w; x++) grid[y * w + x] = Math.sqrt(d[x]); }
+}
+async function bake() {
+  const ff = new FontFace('AXInter', `url(${FONT_URL})`, { weight: '800' });
+  await ff.load(); document.fonts.add(ff); await document.fonts.ready;
+  const CW = VT ? 1536 : 2048, CH = VT ? 1024 : 512;
+  const rectW = VT ? 2.7 : 3.4, rectH = rectW * CH / CW;
+  const ppw = CW / rectW;                                      // pixels per world unit
+  const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  // font size so widest line == TEXT_W
+  g.font = `800 100px AXInter`;
+  const widthAt100 = (s) => { let w = 0; for (let i = 0; i < s.length; i++) w += g.measureText(s[i]).width; return w + TRACK * 100 * (s.length - 1); };
+  const kern = (s, i) => g.measureText(s.slice(0, i + 1)).width - g.measureText(s.slice(0, i)).width; // advance incl. kerning
+  const fontPx = () => parseFloat(g.font.match(/(\d+(?:\.\d+)?)px/)[1]);
+  const lineW100 = (s) => { let w = 0; for (let i = 0; i < s.length; i++) w += kern(s, i); return w + TRACK * fontPx() * (s.length - 1); };
+  const px = 100 * TEXT_W * ppw / Math.max(...LINES.map(lineW100));
+  g.font = `800 ${px}px AXInter`; g.textBaseline = 'alphabetic';
+  const capH = px * 0.727;                                    // Inter cap height
+  const glyphs = [];
+  const nL = LINES.length;
+  LINES.forEach((line, li) => {
+    const lw = lineW100(line); // font is now px-sized, so this is in px
+    let x = CW / 2 - lw / 2;
+    const baseY = CH / 2 + capH / 2 + (li - (nL - 1) / 2) * LINE_GAP * ppw;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i], adv = kern(line, i);
+      if (ch !== ' ') glyphs.push({ ch, x, adv, baseY, li });
+      x += adv + TRACK * px;
+    }
+  });
+  // per-glyph masks -> bbox + area; combined mask -> SDF
+  const inside = new Uint8Array(CW * CH);
+  g.fillStyle = '#fff';
+  for (const gl of glyphs) {
+    g.clearRect(0, 0, CW, CH); g.fillText(gl.ch, gl.x, gl.baseY);
+    const img = g.getImageData(0, 0, CW, CH).data;
+    let x0 = CW, x1 = 0, y0 = CH, y1 = 0, area = 0, sx = 0, sy = 0;
+    for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+      if (img[(y * CW + x) * 4 + 3] > 127) { inside[y * CW + x] = 1; area++; sx += x; sy += y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    const toW = (X, Y) => [(X - CW / 2) / ppw, (CH / 2 - Y) / ppw];
+    gl.box = [...toW(x0, y1), ...toW(x1, y0)];   // xmin,ymin,xmax,ymax world
+    gl.center = toW(sx / area, sy / area);
+    gl.area = area / (ppw * ppw);
+  }
+  const INF = 1e20, a = new Float64Array(CW * CH), b = new Float64Array(CW * CH);
+  for (let i = 0; i < CW * CH; i++) { a[i] = inside[i] ? 0 : INF; b[i] = inside[i] ? INF : 0; }
+  edt2d(a, CW, CH); edt2d(b, CW, CH);
+  const half = new Uint16Array(CW * CH);
+  for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+    const i = y * CW + x, dpx = inside[i] ? -(b[i] - 0.5) : (a[i] - 0.5);
+    half[(CH - 1 - y) * CW + x] = THREE.DataUtils.toHalfFloat(dpx / ppw);
+  }
+  const tex = new THREE.DataTexture(half, CW, CH, THREE.RedFormat, THREE.HalfFloatType);
+  tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+  // slabs: split between neighbouring glyphs on the same line
+  glyphs.forEach((gl, i) => {
+    const prev = glyphs[i - 1], next = glyphs[i + 1];
+    const xl = prev && prev.li === gl.li ? (prev.box[2] + gl.box[0]) / 2 : -9;
+    const xr = next && next.li === gl.li ? (gl.box[2] + next.box[0]) / 2 : 9;
+    const yb = nL > 1 ? (gl.li === 0 ? 0 + (glyphs.find(q => q.li === 1).box[3] + gl.box[1]) / 2 : -9) : -9;
+    const yt = nL > 1 ? (gl.li === 1 ? (glyphs.find(q => q.li === 0).box[1] + gl.box[3]) / 2 : 9) : 9;
+    gl.slab = [xl, yb, xr, yt];
+  });
+  return { tex, rect: [-rectW / 2, -rectH / 2, rectW / 2, rectH / 2], glyphs };
+}
+
+// ---------------- timeline (pure functions of t) ----------------
+let G = null;            // glyph data after bake
+const NG = 8;
+const ARRIVE_ZETA = 0.646, ARRIVE_F = 1.35;    // 7% overshoot spring
+const depart = (i) => 1.45 + i * 2 / 60;        // left to right, 2 frames apart
+const morphStart = (i) => 2.2 + (4 + i * 3) / 60; // 3 frames apart, 0.4 s each; +4 f so K>=0.999 lands on f156+3i (audit r0)
+const MERGE = 337 / 60;                       // merge lands exactly on f337
+function arriveCurve(i, t) { return spring(t - depart(i), ARRIVE_ZETA, ARRIVE_F); }
+function firstCrossing(i) { for (let f = 0; f < N; f++) if (arriveCurve(i, f / FPS) >= 1) return f; return -1; }
+
+function camera(t) {
+  // dolly: 5.6 -> 7.2 by 2.6 s, push to 6.95 in the hold, back to 5.6 by 5.9 s
+  let d;
+  if (t < 2.6) d = lerp(5.6, 7.2, EASE.move(seg(t, 0.15, 2.6)));
+  else if (t < 4.8) d = lerp(7.2, 6.95, EASE.move(seg(t, 2.6, 4.8)));
+  else d = lerp(6.95, 5.6, EASE.move(seg(t, 4.8, 5.9)));
+  if (VT) d *= 1.0;
+  const orbit = 7 * Math.PI / 180 * Math.sin(2 * Math.PI * (t - 3.85) / D);
+  const el = 10 * Math.PI / 180 + 1.2 * Math.PI / 180 * Math.sin(2 * Math.PI * t / D);   // 6 -> 10 deg so top bevels catch the overhead box (r1 note 2)
+  const tgt = [0, VT ? -0.05 : 0.02, 0];
+  return { pos: [tgt[0] + d * Math.sin(orbit) * Math.cos(el), tgt[1] + d * Math.sin(el), tgt[2] + d * Math.cos(orbit) * Math.cos(el)], tgt, fov: VT ? 36 : 30 };   // r4 note 1: vt 46 -> 36 deg
+}
+
+function state(t) {
+  t = ((t % D) + D) % D;
+  const S = {};
+  // blob
+  const breathe = 1 + 0.03 * Math.sin(2 * Math.PI * t / 1.5);
+  const tau = ((t - MERGE) % D + D) % D;                      // wobble runs through frame 0
+  const wob = tau < 2.0 ? 0.14 * wobble(tau, 0.25, 2.0) / 0.68 * 0.68 : 0;
+  const sq = t < 1.4 ? EASE.move(seg(t, 1.2, 1.4)) : 1 - EASE.enter(seg(t, 1.4, 1.55));  // squash bottoms on f84, released by the stretch
+  const stretch = EASE.move(seg(t, 1.4, 1.85));
+  const leave = EASE.exit(seg(t, 1.6, 2.1));
+  const back = EASE.exit(seg(t, 5.3, MERGE));      // ease-in: mass slams home on f337 (audit r0)
+  const mass = t < 3 ? 1 - leave : back;
+  let sx = 1 + 0.05 * sq + 1.4 * stretch * (1 - leave) - 0.5 * wob, sy = 1 - 0.1 * sq - 0.45 * stretch + wob, sz = 1 + 0.05 * sq - 0.3 * stretch - 0.5 * wob;
+  if (t >= 3) { sx = 1 - 0.5 * wob; sy = 1 + wob; sz = 1 - 0.5 * wob; }
+  const r0 = 0.62 * breathe * Math.cbrt(Math.max(mass, 0));
+  S.blob = { c: [0, FLOOR_Y + 0.8 - 0.8 + 0 - 0.062 * sq + (VT ? 0 : 0), 0], r: r0, s: [sx, sy, sz] };
+  S.blob.c[1] = 0 - 0.06 * sq;
+  S.neck = Math.sin(Math.PI * seg(t, 1.6, 2.0));
+  // droplets + letters
+  const slump = EASE.move(seg(t, 4.9, 5.25));
+  const swell = Math.sin(Math.PI * seg(t, 4.8, 4.8 + 6 / 60 * 2)) * (t < 4.9 ? 1 : 0);
+  S.drops = []; S.K = []; S.bevel = []; S.dvel = [];
+  for (let i = 0; i < NG; i++) {
+    const gl = G.glyphs[i], area = gl.area;
+    const rd = 0.05 + 0.3 * Math.sqrt(area);    // radius from ink area (r2 note 2: was 0.07+0.55*sqrt, droplets overlapped)
+    const home = [gl.center[0] * 0.08, gl.center[1] * 0.08, 0];   // leave from a tight cluster (r1 note 3)
+    const tgt = [gl.center[0], gl.center[1], 0];
+    const pos = (tt) => {
+      let p;
+      if (tt < 3.0) {
+        const a = arriveCurve(i, tt);
+        p = [lerp(home[0], tgt[0], a), lerp(home[1], tgt[1], a) + 0.34 * Math.sin(Math.PI * clamp(a)), 0];   // arc 0.2 -> 0.34 (r1 note 3)
+      } else {
+        const dr = EASE.exit(seg(tt, 5.12 + (NG - 1 - i) * 1 / 60, MERGE - 0.02));
+        p = [lerp(tgt[0], home[0], dr), lerp(tgt[1] - 0.12 * EASE.move(seg(tt, 4.9, 5.25)), home[1], dr), 0];
+      }
+      return p;
+    };
+    const p = pos(t), p2 = pos(t + 1 / 240);
+    const v = [(p2[0] - p[0]) * 240, (p2[1] - p[1]) * 240, 0];
+    const sp = Math.hypot(v[0], v[1]);
+    const st = 1 + Math.min(0.5, sp * 0.1);     // r3 note 2: 0.18/0.9 -> 0.1/0.5, droplets poked through the pinch
+    let K = EASE.enter(seg(t, morphStart(i), morphStart(i) + 0.4));
+    if (t >= 3) K = 1 - EASE.move(seg(t, 4.92 + i * 1 / 60, 5.32 + i * 1 / 60));   // melt over 0.4 s (r1 note 5)
+    let bev = 0.08 - 0.035 * spring(t - morphStart(i) - 0.15, 0.45, 3);   // rests at 0.045 (r1 note 2)
+    if (t >= 3) bev = 0.045 + 0.02 * swell + 0.025 * slump;   // softer slump (r1 note 5)
+    // visible radius: hidden in blob before departure, absorbed after merge
+    const vis = t < 3 ? 1 : 1 - EASE.exit(seg(t, MERGE - 0.1, MERGE + 0.05));
+    S.drops.push([p[0], p[1] - (t >= 3 ? 0 : 0), p[2], rd * Math.max(vis, 0.0)]);
+    S.dvel.push([sp > 1e-4 ? v[0] / sp : 1, sp > 1e-4 ? v[1] / sp : 0, 0, st]);
+    S.K.push(K); S.bevel.push(bev);
+  }
+  // smooth-min k: 0.35 joined, 0.1 parted, 0.04 when letters are read, softens 0.22 on slump
+  let k = lerp(0.35, 0.06, EASE.move(seg(t, 1.5, 1.95)));   // part by f117 (r1 note 3)
+  if (t > 1.95 && t < 3) k = lerp(0.06, 0.035, seg(t, 2.2, 2.9));
+  if (t >= 3) k = t < 4.8 ? 0.035 : lerp(0.035, 0.16, EASE.move(seg(t, 4.8, 5.3)));
+  if (t >= 5.3) k = lerp(0.16, 0.35, seg(t, 5.3, MERGE));
+  S.k = k;
+  S.slumpY = -0.12 * slump;
+  // glint: sweeps left->right across the camera-side panel 3.3 -> 4.1 s
+  S.glint = t >= 3.3 && t <= 4.1 ? lerp(-22, 22, EASE.move(seg(t, 3.3, 4.1))) : -999;   // r2 note 3: +-55 -> +-22 deg
+  S.cam = camera(t);
+  return S;
+}
+
+// ---------------- shader ----------------
+const FRAG = /* glsl */`
+precision highp float;
+uniform vec2 uRes; uniform vec2 uJit;
+uniform sampler2D uTex; uniform vec4 uRect;
+uniform vec4 uDrop[8]; uniform vec4 uDVel[8]; uniform float uK[8]; uniform float uBev[8]; uniform vec4 uSlab[8];
+uniform vec4 uBlob; uniform vec3 uBlobS; uniform float uNeck; uniform float uSmK; uniform float uSlumpY; uniform float uGlint;
+uniform vec3 uCamPos; uniform vec3 uCamTgt; uniform float uFov; uniform float uFloorY; uniform float uTime;
+const vec3 PAPER = vec3(0.863, 0.846, 0.807);   // EFEDE8 in linear
+const vec3 INK = vec3(0.004, 0.0037, 0.0033);
+const vec3 CORAL = vec3(1.0, 0.0742, 0.0273);   // FF4D2E in linear
+const float PI = 3.14159265;
+float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.0) / k; return min(a, b) - h*h*k*0.25; }
+float sdBox2(vec2 p, vec4 b){ vec2 c = (b.xy + b.zw)*0.5, e = (b.zw - b.xy)*0.5; vec2 q = abs(p - c) - e; return length(max(q,0.0)) + min(max(q.x,q.y),0.0); }
+float text2(vec2 p){
+  vec2 uv = (p - uRect.xy) / (uRect.zw - uRect.xy);
+  float d = texture2D(uTex, clamp(uv, 0.002, 0.998)).r;
+  return d + sdBox2(p, uRect) * step(0.0, sdBox2(p, uRect));
+}
+float extrude(float d2, float z, float h){ vec2 w = vec2(d2, abs(z) - h); return min(max(w.x, w.y), 0.0) + length(max(w, 0.0)); }
+float sdEll(vec3 p, vec3 r){ float k0 = length(p/r); float k1 = length(p/(r*r)); return k0*(k0-1.0)/max(k1,1e-5); }
+float map(vec3 p){
+  float d = 1e3;
+  // blob
+  if (uBlob.w > 0.002) {
+    vec3 q = p - uBlob.xyz;
+    float n = 0.05*uBlob.w*(sin(q.x*5.0 + 2.0*PI*uTime/6.0) * sin(q.y*4.3 - 4.0*PI*uTime/6.0) * sin(q.z*4.7 + 2.0*PI*uTime/3.0));
+    d = sdEll(q, uBlob.w*uBlobS) + n;
+    d += uNeck * 0.03 * (0.5 + 0.5*cos(6.2831853*q.x/0.36));   // beads before it splits (r1 note 4; 0.11 -> 0.03 r2 note 1)
+  }
+  float t2 = text2(p.xy - vec2(0.0, uSlumpY));
+  for (int i = 0; i < 8; i++) {
+    vec4 dr = uDrop[i];
+    float dd = 1e3;
+    if (dr.w > 0.002) {
+      vec3 q = p - dr.xyz; vec2 dir = uDVel[i].xy; float s = uDVel[i].w;
+      vec2 ql = vec2(dot(q.xy, dir), dot(q.xy, vec2(-dir.y, dir.x)));
+      dd = sdEll(vec3(ql, q.z), vec3(dr.w*s, dr.w/sqrt(s), dr.w/sqrt(s)));
+    }
+    float k = uK[i];
+    if (k > 0.001) {
+      float b = uBev[i];
+      vec2 pp = p.xy - vec2(0.0, uSlumpY);
+      float g2 = max(t2 + 0.03, sdBox2(pp, uSlab[i]));
+      float gd = extrude(g2, p.z, 0.10 - 0.03) - b;   // depth 0.20 (r1 note 2)
+      // r2 note 4: erode the glyph / shrink the droplet instead of mixing distances (no debris mid-morph)
+      dd = k >= 0.999 ? gd : smin(dd + dr.w*k*k, gd + 0.16*(1.0 - k), 0.08);
+    }
+    d = smin(d, dd, uSmK);
+  }
+  return d;
+}
+vec3 nrm(vec3 p){ const vec2 e = vec2(1.0,-1.0)*0.0008; return normalize(e.xyy*map(p+e.xyy) + e.yyx*map(p+e.yyx) + e.yxy*map(p+e.yxy) + e.xxx*map(p+e.xxx)); }
+// content bounds
+bool box(vec3 ro, vec3 rd, vec3 bmin, vec3 bmax, out float t0, out float t1){
+  vec3 inv = 1.0/rd; vec3 a = (bmin-ro)*inv, b = (bmax-ro)*inv; vec3 lo = min(a,b), hi = max(a,b);
+  t0 = max(max(lo.x,lo.y),lo.z); t1 = min(min(hi.x,hi.y),hi.z); return t1 > max(t0, 0.0);
+}
+uniform vec3 uBMin; uniform vec3 uBMax;
+float march(vec3 ro, vec3 rd, float tmax){
+  float t0, t1; if (!box(ro, rd, uBMin, uBMax, t0, t1)) return -1.0;
+  float t = max(t0, 0.0); t1 = min(t1, tmax);
+  for (int i = 0; i < 110; i++) {
+    float h = map(ro + rd*t);
+    if (h < 0.0006*(1.0+t)) return t;
+    t += h*0.9; if (t > t1) break;
+  }
+  return -1.0;
+}
+float sstep(float e0, float e1, float x){ return smoothstep(e0, e1, x); }
+vec3 env(vec3 d){
+  float az = degrees(atan(d.x, d.z));          // 0 = camera side (+z)
+  float el = degrees(asin(clamp(d.y, -1.0, 1.0)));
+  vec3 c = mix(PAPER*0.42, PAPER*0.62, sstep(-5.0, 40.0, el));
+  if (el < 0.0) c = PAPER*0.55;                  // floor bounce
+  // camera-side ink panel 86x57
+  float panel = (1.0 - sstep(40.0, 44.0, abs(az))) * (1.0 - sstep(26.0, 30.0, abs(el)));
+  c = mix(c, INK, panel);
+  // ink flags at +-75
+  float flag = (1.0 - sstep(7.0, 9.0, abs(abs(az) - 75.0))) * (1.0 - sstep(48.0, 52.0, el));
+  c = mix(c, INK, flag);
+  // softboxes
+  c += vec3(2.4) * sstep(62.0, 68.0, el);
+  float ul = (1.0 - sstep(14.0, 18.0, abs(az + 112.0))) * (1.0 - sstep(9.0, 13.0, abs(el - 38.0)));
+  c += vec3(3.0) * ul;
+  // coral rim strip behind at 149, 24 up
+  float rim = (1.0 - sstep(6.0, 7.5, abs(az - 149.0))) * (1.0 - sstep(26.0, 30.0, abs(el - 24.0)));   // r2 note 5: wider coral strip
+  c = mix(c, CORAL*1.4, rim);
+  // glint strip: 2 degrees, tilted 40, sweeping
+  if (uGlint > -900.0) {
+    float g = abs((az - uGlint)*cos(radians(40.0)) - el*sin(radians(40.0)));
+    c += vec3(6.0) * (1.0 - sstep(2.0, 2.5, g)) * (1.0 - sstep(30.0, 34.0, abs(el)));   // r2 note 3: 2 -> 5 deg wide
+  }
+  return c;
+}
+float shadow(vec3 p){
+  vec3 L = normalize(vec3(0.12, 1.0, 0.08)); float res = 1.0, t = 0.02;
+  for (int i = 0; i < 28; i++) { float h = map(p + L*t); res = min(res, 7.0*h/t); t += clamp(h, 0.02, 0.2); if (res < 0.01 || t > 2.5) break; }
+  return clamp(res, 0.0, 1.0);
+}
+vec3 chromeShade(vec3 p, vec3 rd, vec3 n, int depth);
+vec3 floorCol(vec3 p, bool deep){
+  // ink beyond z 4 (camera side) so letter faces reflect dark
+  if (p.z > 3.0) return mix(PAPER*0.92, INK, sstep(3.0, 3.4, p.z));   // r4 note 2: 3.6 -> 3.0 so the lower vt line reflects ink too
+  float near = 1.0 - sstep(2.6, 4.0, length(p.xz*vec2(0.8, 1.0)));
+  vec3 c = PAPER * 0.92;
+  if (near > 0.0) {
+    float sh = shadow(p);
+    float ao = 0.0, sc = 1.0;
+    for (int i = 1; i <= 4; i++) { float h = 0.05*float(i); ao += (h - map(p + vec3(0.0,h,0.0)))*sc; sc *= 0.6; }
+    ao = clamp(1.0 - 2.2*ao, 0.0, 1.0);
+    c *= mix(1.0, (0.35 + 0.65*sh) * (0.45 + 0.55*ao), near);
+  }
+  return c;
+}
+vec3 bg(vec3 rd){ return PAPER*0.92*mix(1.0, 0.86, sstep(0.0, 0.5, rd.y)); }
+vec3 reflectTrace(vec3 ro, vec3 rd){
+  float t = march(ro, rd, 30.0);
+  if (t > 0.0) { vec3 p = ro + rd*t; vec3 n = nrm(p); vec3 r = reflect(rd, n);
+    float f = 0.92 + 0.08*pow(1.0 - max(dot(-rd, n), 0.0), 5.0);
+    float tf = r.y < 0.0 ? (uFloorY - p.y)/r.y : -1.0;
+    vec3 rc = (tf > 0.0 && (p + r*tf).z < 3.0) ? floorCol(p + r*tf, false) : env(r);
+    return f*rc; }
+  float tf = rd.y < 0.0 ? (uFloorY - ro.y)/rd.y : -1.0;
+  if (tf > 0.0) { vec3 fp = ro + rd*tf; if (fp.z > 3.0) return mix(floorCol(fp, false), env(rd), sstep(3.0, 3.4, fp.z)); return floorCol(fp, false); }
+  // ink beyond z 4 on the camera side
+  return env(rd);
+}
+vec3 tone(vec3 x){ return mix(x, 0.9 + 0.1*(1.0 - exp(-(x - 0.9)/0.1)), step(0.9, x)); }
+vec3 toSRGB(vec3 c){ c = clamp(c, 0.0, 1.0); return mix(c*12.92, 1.055*pow(c, vec3(1.0/2.4)) - 0.055, step(0.0031308, c)); }
+void main(){
+  vec2 fc = gl_FragCoord.xy + uJit;
+  vec2 uv = (fc - 0.5*uRes) / uRes.y;
+  vec3 ww = normalize(uCamTgt - uCamPos), uu = normalize(cross(ww, vec3(0.0,1.0,0.0))), vv = cross(uu, ww);
+  float fl = 0.5 / tan(radians(uFov)*0.5);
+  vec3 rd = normalize(uv.x*uu + uv.y*vv + fl*ww), ro = uCamPos;
+  vec3 col;
+  float t = march(ro, rd, 40.0);
+  float tf = rd.y < 0.0 ? (uFloorY - ro.y)/rd.y : 1e9;
+  if (t > 0.0 && t < tf) {
+    vec3 p = ro + rd*t, n = nrm(p), r = reflect(rd, n);
+    float f = 0.92 + 0.08*pow(1.0 - max(dot(-rd, n), 0.0), 5.0);
+    col = f * reflectTrace(p + n*0.004, r);
+  } else if (tf < 1e8) {
+    vec3 p = ro + rd*tf;
+    col = floorCol(p, true);
+    // 6% floor reflection of the chrome
+    vec3 rr = reflect(rd, vec3(0.0,1.0,0.0));
+    float tr = march(p + vec3(0.0,0.002,0.0), rr, 6.0);
+    if (tr > 0.0) { vec3 q = p + rr*tr; vec3 n = nrm(q); vec3 r2 = reflect(rr, n); col = mix(col, 0.92*env(r2), 0.06*exp(-tr*0.8)); }
+    // fade floor into cyclorama (no horizon line)
+    col = mix(col, bg(rd), sstep(7.0, 22.0, tf));
+  } else col = bg(rd);
+  gl_FragColor = vec4(toSRGB(tone(col)), 1.0);
+}`;
+
+let renderer, scene, cam, mat;
+function setup(bk) {
+  renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  document.body.appendChild(renderer.domElement);
+  scene = new THREE.Scene(); cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const v4 = () => Array.from({ length: 8 }, () => new THREE.Vector4());
+  mat = new THREE.ShaderMaterial({
+    vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: FRAG,
+    uniforms: {
+      uRes: { value: new THREE.Vector2(W, H) }, uJit: { value: new THREE.Vector2() },
+      uTex: { value: bk.tex }, uRect: { value: new THREE.Vector4(...bk.rect) },
+      uDrop: { value: v4() }, uDVel: { value: v4() }, uK: { value: new Array(8).fill(0) }, uBev: { value: new Array(8).fill(0.03) },
+      uSlab: { value: bk.glyphs.map(g => new THREE.Vector4(...g.slab)) },
+      uBlob: { value: new THREE.Vector4() }, uNeck: { value: 0 }, uBlobS: { value: new THREE.Vector3(1, 1, 1) }, uSmK: { value: 0.35 }, uSlumpY: { value: 0 }, uGlint: { value: -999 },
+      uCamPos: { value: new THREE.Vector3() }, uCamTgt: { value: new THREE.Vector3() }, uFov: { value: 30 }, uFloorY: { value: FLOOR_Y }, uTime: { value: 0 },
+      uBMin: { value: new THREE.Vector3(VT ? -1.35 : -1.75, FLOOR_Y + 0.001, -0.85) }, uBMax: { value: new THREE.Vector3(VT ? 1.35 : 1.75, VT ? 1.05 : 0.95, 0.85) },
+    },
+  });
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
+}
+// 4 quarter-pixel jitter offsets picked from frac(t*60) (tuned so 4 subframes at a 180-degree shutter hit all 4)
+const JIT = [[0.125, 0.375], [-0.375, 0.125], [0.375, -0.125], [-0.125, -0.375]];
+window.renderAt = function (t) {
+  const S = state(t), U = mat.uniforms;
+  const fr = ((t * 60) % 1 + 1) % 1, ji = Math.round(fr * 8) % 4;
+  U.uJit.value.set(...JIT[ji]);
+  S.drops.forEach((d, i) => { U.uDrop.value[i].set(...d); U.uDVel.value[i].set(...S.dvel[i]); });
+  U.uK.value = S.K; U.uBev.value = S.bevel;
+  U.uBlob.value.set(...S.blob.c, S.blob.r); U.uNeck.value = S.neck; U.uBlobS.value.set(...S.blob.s);
+  U.uSmK.value = S.k; U.uSlumpY.value = S.slumpY; U.uGlint.value = S.glint; U.uTime.value = ((t % D) + D) % D;
+  U.uCamPos.value.set(...S.cam.pos); U.uCamTgt.value.set(...S.cam.tgt); U.uFov.value = S.cam.fov;
+  renderer.render(scene, cam);
+  renderer.getContext().finish();
+};
+window.probe = function (t) {
+  const S = state(t);
+  const vis = S.drops.filter(d => d[3] > 0.01 && S.blob.r < 0.3);
+  const hero = vis.length ? [vis.reduce((a, d) => a + d[0], 0) / vis.length, vis.reduce((a, d) => a + d[1], 0) / vis.length] : [S.blob.c[0], S.blob.c[1] + S.blob.r * S.blob.s[1]];
+  return { hero, blobSy: S.blob.s[1], blobR: S.blob.r, K: S.K, drops: S.drops.map(d => d.slice(0, 2)), smk: S.k, camDist: Math.hypot(...S.cam.pos.map((v, i) => v - S.cam.tgt[i])), glint: S.glint };
+};
+
+window.audit = function () {
+  const P = (f) => window.probe(f / FPS), A = [];
+  let sqMin = 9, sqF = -1; for (let f = 60; f < 92; f++) { const v = state(f / FPS).blob.s[1]; if (v < sqMin) { sqMin = v; sqF = f; } }
+  A.push({ name: 'squash bottom', planned: 84, actual: sqF, tol: 0 });
+  const lands = G.glyphs.map((_, i) => firstCrossing(i));
+  A.push({ name: 'droplets land L->R, last by f132', planned: 1, actual: (lands.every((v, i) => i === 0 || v > lands[i - 1]) && lands[7] <= 132) ? 1 : 0, tol: 0 });
+  G.glyphs.forEach((g, i) => { let f = 0; while (f < N && P(f).K[i] < 0.999) f++; A.push({ name: `letter ${g.ch} locks`, planned: 156 + 3 * i, actual: f, tol: 0 }); });
+  let gs = 0; while (gs < N && P(gs).glint < -900) gs++; A.push({ name: 'glint starts', planned: 198, actual: gs, tol: 0 });
+  let mf = 300; while (mf < N && state(mf / FPS).blob.r < 0.62 * 0.97 * Math.cbrt(0.999)) mf++; A.push({ name: 'merge (blob mass back)', planned: 337, actual: mf, tol: 1 });
+  const d0 = P(0).camDist, dN = P(N).camDist; A.push({ name: 'camera seam |d(0)-d(360)| x1000', planned: 0, actual: Math.round(Math.abs(d0 - dN) * 1000), tol: 0 });
+  return A;
+};
+const bk = await bake();
+G = bk;
+const lands = G.glyphs.map((_, i) => firstCrossing(i));
+const locks = G.glyphs.map((_, i) => { let f = 0; while (f < N && state(f / FPS).K[i] < 0.999) f++; return f; });
+window.META = {
+  title: 'Liquid chrome — WORK BY AX', fps: FPS, duration: D, loop: true, bpm: 120,
+  stills: { f000_blob: 0, f072_squash_in: 72, f084_squash: 84, f110_pinch: 110, f150_forming: 150, f220_glint: 220, f300_slump: 300, f337_merge: 337, f359_seam: 359 },
+  cues: [
+    { f: 84, kind: 'thud', gain: 0 },
+    ...lands.map((f, i) => ({ f, kind: 'plip', gain: -4, pitch: i })),
+    ...locks.map((f, i) => ({ f, kind: 'tick', gain: -9, pitch: i })),
+    { f: 198, kind: 'shimmer', gain: -6, len: 48 },
+    { f: 288, kind: 'swell', gain: -8, len: 30 },
+    { f: 337, kind: 'bloop', gain: 0 },
+  ],
+  sound: { bpm: 120, root: 73.42, chord: [0, 7, 10, 15, 19], pad_lp: 1200, hats: true, sub: 0.9, hit_db: 4.5 },
+  probe: { lands, locks, glyphs: G.glyphs.map(g => g.ch).join('') },
+};
+setup(bk); window.__dbg = { mat, renderer, scene, cam, state, G };
+const T = Q.get('t');
+window.renderAt(T !== null ? +T : 0);
+window.__ready = true;
+if (T === null) { const t0 = performance.now(); const loop = () => { window.renderAt(((performance.now() - t0) / 1000) % D); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script>
+</body></html>

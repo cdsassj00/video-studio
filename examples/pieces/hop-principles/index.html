@@ -1,0 +1,290 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>03 Hop — five principles</title>
+<style>html,body{margin:0;background:#EFEDE8;overflow:hidden}canvas{display:block}</style>
+<script>/*<motion.js>*/
+/* motion.js — motion-lab tokens. Paste inline into every piece (tools/sync_motion.py does it).
+   Every function here is pure: same input, same output. No Date.now, no timers, no Math.random. */
+(function (G) {
+  'use strict';
+  // ---- easing tokens (cubic-bezier control points) ----
+  const EASE_PTS = {
+    enter: [0.16, 1, 0.3, 1],     // ease-out-expo-ish: arrive fast, settle long
+    move: [0.76, 0, 0.24, 1],     // in-out for on-screen travel
+    exit: [0.7, 0, 0.84, 0],      // ease-in: leave, accelerating. Exits run 40-50% shorter than enters
+    pop: [0.34, 1.56, 0.64, 1],   // overshoot for small UI pops only
+    linear: [0, 0, 1, 1],
+  };
+  function cubicBezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t) => ((ax * t + bx) * t + cx) * t;
+    const sy = (t) => ((ay * t + by) * t + cy) * t;
+    const dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return function (x) {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-7) return sy(t); if (Math.abs(d) < 1e-6) break; t -= e / d; }
+      let lo = 0, hi = 1; t = x;
+      for (let i = 0; i < 30; i++) { const v = sx(t); if (Math.abs(v - x) < 1e-7) break; if (v < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+      return sy(t);
+    };
+  }
+  const EASE = {};
+  for (const k in EASE_PTS) EASE[k] = cubicBezier(...EASE_PTS[k]);
+
+  // ---- time helpers ----
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const seg = (t, a, b) => clamp((t - a) / (b - a));            // local 0..1 progress inside [a,b]
+  const tween = (t, a, b, from, to, ease = EASE.move) => lerp(from, to, ease(seg(t, a, b)));
+  const F = (frames, fps = 60) => frames / fps;                 // frames -> seconds
+  const frameOf = (t, fps = 60) => Math.round(t * fps);
+  const exitDur = (enterDur) => enterDur * 0.55;                // exits 40-50% shorter (0.55 = 45% shorter)
+
+  // Closed-form damped spring step response, 0 -> 1. zeta = damping ratio, f = natural frequency (Hz).
+  // zeta 0.7-0.85 for UI settle, 0.3-0.5 for rubbery bounces. t in seconds since release (t<0 -> 0).
+  function spring(t, zeta = 0.75, f = 2.5) {
+    if (t <= 0) return 0;
+    const w = 2 * Math.PI * f;
+    if (zeta >= 1) return 1 - Math.exp(-w * t) * (1 + w * t);
+    const wd = w * Math.sqrt(1 - zeta * zeta);
+    return 1 - Math.exp(-zeta * w * t) * (Math.cos(wd * t) + (zeta * w / wd) * Math.sin(wd * t));
+  }
+  // Impulse-style wobble (starts at 0, rings, decays): good for jiggle after contact.
+  function wobble(t, zeta = 0.25, f = 3) {
+    if (t <= 0) return 0;
+    const w = 2 * Math.PI * f, wd = w * Math.sqrt(1 - Math.min(zeta * zeta, 0.999));
+    return Math.exp(-zeta * w * t) * Math.sin(wd * t);
+  }
+
+  // ---- stagger / hold ----
+  const STAGGER = { letterFrames: 1, wordMs: [60, 120] };
+  const staggerLetter = (i, fps = 60) => i * STAGGER.letterFrames / fps;
+  const staggerWord = (i, ms = 90) => i * ms / 1000;
+  const holdFor = (words) => 0.3 * words + 0.5;                  // seconds a text state must stay still
+  // Secondary move: starts `delay` s after the hero and travels `travel` of its distance.
+  const secondary = (t, heroStart, heroDur, { delay = 0.15, travel = 0.6, ease = EASE.enter } = {}) =>
+    travel * ease(seg(t, heroStart + delay, heroStart + delay + heroDur));
+
+  // ---- beat grid: computed per beat from time, never accumulated ----
+  const beatTime = (n, bpm) => n * 60 / bpm;
+  const beatFrame = (n, bpm, fps = 60) => Math.round(n * 60 / bpm * fps);
+  const beatPhase = (t, bpm) => { const b = t * bpm / 60; return b - Math.floor(b); };
+
+  // ---- loop-safe noise / random ----
+  function mulberry32(seed) { let a = seed >>> 0; return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const hash = (i, seed = 1) => mulberry32((i * 2654435761 + seed * 97) >>> 0)();
+  // periodic 1D value noise: period P seconds, `k` knots per period -> exactly loops at P
+  function loopNoise(t, P, k = 6, seed = 1) {
+    const x = ((t / P) % 1 + 1) % 1 * k, i = Math.floor(x), fr = x - i;
+    const a = hash(i % k, seed) * 2 - 1, b = hash((i + 1) % k, seed) * 2 - 1;
+    const s = fr * fr * (3 - 2 * fr); return a + (b - a) * s;
+  }
+  // loop phase helper: whole cycles per loop so frame N-1 flows into frame 0
+  const loopPhase = (t, D, cycles = 1) => 2 * Math.PI * cycles * t / D;
+
+  G.Motion = { EASE, EASE_PTS, cubicBezier, clamp, lerp, seg, tween, F, frameOf, exitDur, spring, wobble,
+    STAGGER, staggerLetter, staggerWord, holdFor, secondary, beatTime, beatFrame, beatPhase, mulberry32, hash, loopNoise, loopPhase };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/*</motion.js>*/</script>
+</head><body>
+<canvas id="c"></canvas>
+<script type="module">
+const M = window.Motion, { EASE, seg, lerp, clamp, spring, wobble } = M;
+const Q = new URLSearchParams(location.search);
+const FMT = Q.get('fmt') || 'sq', VT = FMT === 'vt';
+const W = +(Q.get('w') || 1080), H = +(Q.get('h') || (VT ? 1920 : 1080)), SC = W / 1080, DH = H / SC;
+const FPS = 60, D = 8, N = 480, CYC = 240, BPM = 120;
+const C = { ink: '#0D0C0B', paper: '#EFEDE8', coral: '#FF4D2E', gold: '#D4AF69' };
+const FONT = (w) => `https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/files/inter-latin-${w}-normal.woff2`;
+const L = VT
+  ? { R: 124, floorY: 1480, ppf: 2.0, xp: 780, arcH: 460, labX: 84, labY: 200, labDY: 88, labFS: 56, numFS: 30, rulerFS: 26 }   // r1 note 2; r3 notes 1-3 (vt)
+  : { R: 84, floorY: 900, ppf: 2.4, xp: 760, arcH: 300, labX: 84, labY: 96, labDY: 52, labFS: 36, numFS: 22, rulerFS: 20 };   // r1 note 2; r2 note 1: apex cleared the label column
+const CONTACTS = [120, 360];
+const DIAMONDS = [[30, 'small'], [60, 'small'], [90, 'small'], [120, 'big'], [270, 'small'], [300, 'small'], [330, 'small'], [360, 'big']];
+const DMD = { big: 20, small: 11 };   // r2 note 2            // half-height of a diamond
+const LABELS = [['ANTICIPATION', 150], ['SQUASH & STRETCH', 180], ['OVERLAPPING ACTION', 184], ['ARCS', 210], ['FOLLOW-THROUGH', 4]];
+const CLEAR_U = 130;
+const AIR = 60, TAKE = 180;
+const HOP_DX = (CYC - TAKE) * L.ppf + 0;     // screen travel; set below
+const mod = (a, n) => ((a % n) + n) % n;
+
+// u = frames since the last contact (0..239)
+const uOf = (tf) => mod(tf - CONTACTS[0], CYC);
+const contactTop = L.floorY - DMD.big;       // the character stands on the big diamond's top
+
+function character(tf) {
+  const u = uOf(tf);
+  const xRest = (uu) => L.xp - uu * L.ppf;    // rides the ruler after contact
+  let x, yb, sy = 1, ang = 0, lean = 0, eye = 0, air = false;
+  // contact squash + follow-through: sy(u) = 1 - 0.35 * (decaying response), dip reached by u 2
+  const squash = (uu) => {
+    if (uu < 2) return 1 - 0.35 * EASE.enter(uu / 2);
+    const tt = (uu - 2) / FPS; const z = 0.32, w = 2 * Math.PI * 2.2, wd = w * Math.sqrt(1 - z * z);
+    return 1 - 0.35 * Math.exp(-z * w * tt) * Math.cos(wd * tt);
+  };
+  if (u < TAKE) {
+    x = xRest(u); yb = contactTop;
+    sy = squash(u);
+    if (u >= 150) { const a = EASE.move(seg(u, 150, TAKE)); sy = lerp(sy, 0.78, a); lean = -10 * a; eye = a; }   // r1 note 4: 0.72 -> 0.78
+  } else {
+    air = true;
+    const s = (u - TAKE) / AIR;                         // 0..1 through the flight
+    const x0 = xRest(TAKE), x1 = L.xp;                  // lands on the playhead
+    x = lerp(x0, x1, s); yb = contactTop - L.arcH * 4 * s * (1 - s);
+    const vx = (x1 - x0), vy = -L.arcH * 4 * (1 - 2 * s);
+    ang = Math.atan2(vy, vx);
+    // stretch along velocity: 1.30 at takeoff (after a 4-frame snap from 0.72), 1.0 at apex, 1.22 before contact
+    const k = s < 0.5 ? lerp(1.30, 1.0, EASE.enter(s / 0.5)) : lerp(1.0, 1.22, EASE.exit((s - 0.5) / 0.5));
+    const snap = EASE.enter(clamp((u - TAKE) / 4));
+    sy = lerp(0.78, k, snap); eye = 1;
+    if (u - TAKE < 4) ang = lerp(-Math.PI / 2, ang, snap);
+  }
+  // antenna: sum of damped responses to takeoff and contact, evaluated per event
+  const tk = mod(u - (TAKE + 3), CYC) / FPS, ct = mod(u, CYC) / FPS;
+  const tuft = -1.0 * wobble(tk, 0.28, 2.5) + 1.1 * wobble(ct, 0.25, 2.2);   // r1 note 3: 0.55/0.65 -> 1.0/1.1 rad
+  return { x: x + lean, yb, sy, sx: 1 / sy, ang, tuft, eye, air, u };
+}
+
+function labelLit(u, i) { return mod(u - CLEAR_U, CYC) >= mod(LABELS[i][1] - CLEAR_U, CYC); }
+let g, cv;
+async function setup() {
+  for (const w of [500, 800]) { const ff = new FontFace(`AXI${w}`, `url(${FONT(w)})`, { weight: String(w) }); await ff.load(); document.fonts.add(ff); }
+  await document.fonts.ready;
+  cv = document.getElementById('c'); cv.width = W; cv.height = H; g = cv.getContext('2d');
+}
+function diamond(x, y, h, fill, stroke) {
+  g.beginPath(); g.moveTo(x, y - h); g.lineTo(x + h, y); g.lineTo(x, y + h); g.lineTo(x - h, y); g.closePath();
+  if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 3; g.stroke(); }
+}
+function draw(t) {
+  t = mod(t, D); const tf = t * FPS;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = C.paper; g.fillRect(0, 0, W, H); g.scale(SC, SC);
+  const ch = character(tf), u = ch.u;
+  // ---- labels (never move; state switches on exact frames) ----
+  const clear = EASE.exit(seg(mod(u - CLEAR_U, CYC), 0, 10));     // 0..1 over 10 frames after u 130
+  LABELS.forEach(([name, ul], i) => {
+    // lit if the event has happened since the last clear
+    const sinceClear = mod(u - CLEAR_U, CYC);
+    const lit = labelLit(u, i);
+    const clearing = !lit && sinceClear < 10;          // labels from the previous cycle fading out
+    const y = L.labY + i * L.labDY;
+    g.font = `800 ${L.labFS}px AXI800`; g.textBaseline = 'middle';
+    let a = 0.22; if (lit) a = 1; if (clearing) a = lerp(1, 0.22, clear);
+    g.fillStyle = C.ink; g.globalAlpha = a; g.fillText(name, L.labX + 26, y); g.globalAlpha = 1;
+    if (lit || clearing) {
+      g.globalAlpha = lit ? 1 : 1 - clear;
+      g.fillStyle = C.coral; g.beginPath(); g.arc(L.labX + 6, y, 6, 0, 7); g.fill();
+      // r1 note 1: the frame the event happened in this cycle, as an integer (was float garbage)
+      const fr = mod(Math.round(tf - (lit ? mod(u - ul, CYC) : mod(u - ul, CYC))), N);
+      g.font = `500 ${L.numFS}px AXI500`; g.fillStyle = C.ink; g.globalAlpha *= 0.6;
+      const w = g.measureText(name).width; g.font = `800 ${L.labFS}px AXI800`; const w2 = g.measureText(name).width;
+      g.font = `500 ${L.numFS}px AXI500`; g.fillText('f' + String(fr).padStart(3, '0'), L.labX + 26 + w2 + 16, y + 2);
+      g.globalAlpha = 1;
+    }
+  });
+  // ---- ruler ----
+  const y0 = L.floorY;
+  g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(0, y0); g.lineTo(1080, y0); g.stroke();
+  const fL = Math.floor(tf - L.xp / L.ppf) - 5, fR = Math.ceil(tf + (1080 - L.xp) / L.ppf) + 5;
+  for (let f = Math.ceil(fL / 5) * 5; f <= fR; f += 5) {
+    const x = L.xp + (f - tf) * L.ppf, major = mod(f, 30) === 0;
+    g.lineWidth = 2; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + (major ? 22 : 10)); g.stroke();
+    if (major) { g.font = `500 ${L.rulerFS}px AXI500`; g.fillStyle = C.ink; g.globalAlpha = 0.55; g.textBaseline = 'top'; g.fillText(String(mod(f, N)), x + 5, y0 + 26); g.globalAlpha = 1; }
+  }
+  // diamonds (gold once the playhead has crossed them, for the following 240 frames)
+  for (let k = -1; k <= 1; k++) for (const [df, kind] of DIAMONDS) {
+    const f = df + k * N, x = L.xp + (f - tf) * L.ppf; if (x < -40 || x > 1120) continue;
+    const since = mod(tf - df, N); const lit = since < CYC && tf - f >= -1e-6 || (since < CYC && k !== 0 && tf - f >= 0);
+    const on = mod(Math.round(tf * 1000) / 1000 - df, N) < CYC;
+    diamond(x, y0, DMD[kind], on ? C.gold : C.paper, C.ink);
+  }
+  // playhead + counter
+  g.strokeStyle = C.coral; g.lineWidth = 4; g.beginPath(); g.moveTo(L.xp, y0 - (VT ? 760 : 520)); g.lineTo(L.xp, y0 + 50); g.stroke();
+  g.fillStyle = C.coral; g.font = `800 ${L.numFS + 8}px AXI800`; g.textBaseline = 'bottom';   // r2 note 3
+  g.fillText('f ' + String(Math.round(tf) % N).padStart(3, '0'), L.xp + 10, y0 - (VT ? 760 : 520) + 36);
+  // ---- arc trace: dots every 4 frames along the flown path ----
+  const flying = u >= TAKE, after = u < 20;
+  if (flying || after) {
+    const a = after ? 1 - EASE.exit(u / 20) : 1;
+    g.fillStyle = C.ink; g.globalAlpha = 0.4 * a;   // r1 note 5
+    const uNow = flying ? u : CYC + u;
+    for (let uu = TAKE; uu <= Math.min(uNow, CYC); uu += 4) {
+      const c2 = character(tf - (uNow - uu));
+      const cx = c2.x, cy = c2.yb - L.R;
+      g.beginPath(); g.arc(cx, cy, 5.5, 0, 7); g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+  // ---- contact shadow ----
+  const hgt = contactTop - ch.yb, sh = 1 - clamp(hgt / L.arcH) * 0.7;
+  g.fillStyle = C.ink; g.globalAlpha = 0.14 * sh; g.beginPath(); g.ellipse(ch.x, contactTop + 2, L.R * 1.05 * sh * ch.sx, 7 * sh, 0, 0, 7); g.fill(); g.globalAlpha = 1;
+  // ---- character ----
+  g.save();
+  const R = L.R;
+  // pivot at the contact point when grounded, at the centre in the air
+  if (!ch.air) {
+    g.translate(ch.x, ch.yb); g.scale(ch.sx, ch.sy); g.translate(0, -R);
+  } else {
+    g.translate(ch.x, ch.yb - R); g.rotate(ch.ang + Math.PI / 2); g.scale(1 / Math.sqrt(ch.sy), ch.sy); g.rotate(-(ch.ang + Math.PI / 2));
+  }
+  // antenna (drawn first, behind the body)
+  const base = [0, -R * 0.92], len = R * 0.95, th = -Math.PI / 2 + ch.tuft;
+  const tip = [base[0] + Math.cos(th) * len, base[1] + Math.sin(th) * len];
+  const mid = [base[0] + Math.cos(-Math.PI / 2 + ch.tuft * 0.35) * len * 0.55, base[1] + Math.sin(-Math.PI / 2 + ch.tuft * 0.35) * len * 0.55];
+  g.strokeStyle = C.ink; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(...base); g.quadraticCurveTo(...mid, ...tip); g.stroke();
+  g.fillStyle = C.coral; g.beginPath(); g.arc(tip[0], tip[1], R * 0.16, 0, 7); g.fill(); g.strokeStyle = C.ink; g.lineWidth = 4; g.stroke();
+  // body
+  g.fillStyle = C.coral; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill();
+  // eyes look toward the next diamond as anticipation builds
+  const ex = lerp(0, R * 0.22, ch.eye), ey = -R * 0.12;
+  g.fillStyle = C.ink;
+  for (const s of [-1, 1]) { g.beginPath(); g.ellipse(ex + s * R * 0.28, ey, R * 0.085, R * 0.17, 0, 0, 7); g.fill(); }
+  g.restore();
+}
+window.renderAt = (t) => draw(t);
+window.probe = (t) => {
+  const tf = mod(t, D) * FPS, c = character(tf);
+  return { hero: [c.x, c.yb - L.R], bottom: c.yb, sy: c.sy, tuft: c.tuft, u: c.u, air: c.air };
+};
+window.audit = () => {
+  const A = [];
+  for (const cf of CONTACTS) {
+    let f = cf - 10; while (character(f).air === true && f < cf + 10) f++;
+    A.push({ name: `contact frame (first grounded) ${cf}`, planned: cf, actual: f, tol: 0 });
+    A.push({ name: `bottom on diamond top at f${cf} (px x10)`, planned: 0, actual: Math.round(Math.abs(character(cf).yb - contactTop) * 10), tol: 5 });
+    let ap = cf - 60, best = 1e9; for (let ff = cf - 60; ff < cf; ff++) { const y = character(ff).yb; if (y < best) { best = y; ap = ff; } }
+    A.push({ name: `apex ${cf - 30}`, planned: cf - 30, actual: ap, tol: 0 });
+    let sq = cf, mn = 9; for (let ff = cf; ff < cf + 20; ff++) { const s = character(ff).sy; if (s < mn) { mn = s; sq = ff; } }
+    A.push({ name: `max squash at contact+2 (${cf + 2})`, planned: cf + 2, actual: sq, tol: 0 });
+  }
+  LABELS.forEach(([name, ul], i) => {
+    const on = []; for (let f = 0; f < N; f++) if (labelLit(uOf(f), i) && !labelLit(uOf(f - 1), i)) on.push(f);
+    CONTACTS.forEach((cf, j) => A.push({ name: `${name} lights (scan)`, planned: mod(cf + ul, N), actual: on.sort((a, b) => a - b).find(f => Math.abs(f - mod(cf + ul, N)) < 60) ?? -1, tol: 0 }));
+  });
+  const a = character(0), b = character(N); A.push({ name: 'seam: character(0) == character(480) (px x100)', planned: 0, actual: Math.round(Math.hypot(a.x - b.x, a.yb - b.yb) * 100), tol: 0 });
+  return A;
+};
+await setup();
+window.META = {
+  title: 'Hop — five principles', fps: FPS, duration: D, loop: true, bpm: BPM,
+  stills: { f000: 0, f030_anticipation: 30, f060_takeoff: 60, f064_overlap: 64, f090_apex: 90, f120_contact: 120, f122_squash: 122, f124_follow: 124, f150_rest: 150, f250_clear: 250, f479_seam: 479 },
+  cues: [
+    ...CONTACTS.flatMap(cf => [
+      { f: mod(cf + 150, N), kind: 'tick', pitch: 0 },
+      { f: mod(cf + 180, N), kind: 'boing' },
+      { f: mod(cf + 184, N), kind: 'tick', pitch: 2 },
+      { f: mod(cf + 210, N), kind: 'chime', pitch: 0 },
+      { f: cf, kind: 'land' },
+      { f: mod(cf + 4, N), kind: 'tick', pitch: 4 },
+    ]),
+  ],
+  sound: { bpm: BPM, root: 130.81, chord: [0, 4, 7, 11, 14], pad_lp: 2000, hats: true, sub: 0.6, hit_db: 4.5 },
+};
+const T = Q.get('t');
+window.renderAt(T !== null ? +T : 0);
+window.__ready = true;
+if (T === null) { const t0 = performance.now(); const loop = () => { window.renderAt(((performance.now() - t0) / 1000) % D); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script>
+</body></html>

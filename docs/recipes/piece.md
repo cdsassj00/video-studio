@@ -1,0 +1,51 @@
+# Motion piece recipe (full reference)
+
+A lab-notebook method for short, seamless, code-rendered motion (logo stings, 3D product loops, explainer loops),
+from Florence's "Opus 5.5 Motion Lab" article (docs/articles/2026-10-11-florence-motion-lab.md). Runs on the shared
+core: one renderer (`core/web/render.mjs`, piece contract in `core/web/piece.mjs`), one format registry
+(`core/formats.py` PIECE_FORMATS), shared rules (`core/rules/`). Skill: `motion-piece`.
+
+## Layout
+```
+core/web/piece.mjs         piece renderer (Playwright Chromium, SwiftShader ok), subframe motion blur, H.264 encode, probe/audit
+core/web/browser.mjs       Chromium launch profiles + offline CDN cache (core/web/vendor: three.js 0.160.0, Inter)
+core/piece/cli.py          `python -m studio piece ...`
+core/piece/motion.js       easing tokens, closed-form springs, stagger/hold, beat grid, loop-safe noise
+core/piece/lab.py          stills | sheet | onion | speed | pair
+core/piece/sound.py        numpy synthesis from META.cues + META.sound -> out/audio/<piece>.wav (hits at frame+1)
+core/piece/qa.py           mux | check | gif
+core/piece/log_qa.py       append final QA receipts + weak spots to LOG.md
+core/rules/                prompt-template, render-contract, critique-prompts, fixes, motion-numbers, sfx-sync, banned-moves
+templates/piece/index.html 2D canvas starter that already passes probe/audit
+styles/piece3d/NOTES.md    3D / shader look (three.js, raymarch) and its CPU cost
+examples/pieces/<name>/    prompt.md, index.html, LOG.md (full receipts) — liquid-chrome, keyboard, hop-principles
+pieces/<name>/             your working pieces (gitignored; renders in out/)
+```
+
+## Workflow (one piece)
+1. `python -m studio piece new pieces/<name>` — prompt.md (numeric template), LOG.md, starter index.html.
+   Fill EVERY number in prompt.md. LOG.md: "Prompt 1: pasted verbatim from prompt.md".
+2. Build `index.html` to `core/rules/render-contract.md`. `python -m studio piece sync` re-inlines motion.js.
+   Define `window.META` (stills, cues, sound), `window.probe`, `window.audit`.
+3. Audit before rendering: `python -m studio piece probe pieces/<name> [--fmt sq]` until planned == actual (log it).
+4. Preview: `python -m studio piece preview pieces/<name> --fmt sq --scale 0.5 --workers 6 --tag r1` (writes contact
+   sheets). 3D/raymarch: `--scale 0.25`, or `--frames 0-359 --step 6` for a sparse look first.
+5. Lab views: `python -m studio piece lab sheet|stills|onion|pair pieces/<name>/out/sq_r1 ...`; `piece lab speed pieces/<name>`.
+6. Critique (`core/rules/critique-prompts.md` #2): ten numbered notes with frame numbers, apply the top 5, re-render.
+   2-4 rounds. Log every note list verbatim and the numeric changes.
+7. Vertical (`--fmt vt`, alias `shorts`) is recomposed, not cropped. Landscape `--fmt ls` is available too.
+8. Finals: `python -m studio piece render pieces/<name> --fmt sq --blur 4 --workers 6` (and vt). Lower --blur or
+   --fps 30 only when CPU time forces it, and write that down in LOG.md.
+9. Sound: `python -m studio piece probe pieces/<name> && python -m studio piece sound pieces/<name>`.
+10. QA: `python -m studio piece qa pieces/<name> --fmt sq` (mux + check; repeat for vt), `python -m studio piece gif
+    pieces/<name> --fmt sq`. Pass = frame count, -14 ± 0.5 LUFS, decoded true peak < -1 dBTP, every hit onset
+    1.00 ± 0.06 frames after its visual frame, video seam <= 1.5x median step, audio seam jump <= largest interior step,
+    GIF < 15 MB.
+11. `python -m studio piece log pieces/<name> "weak spot 1" ...` appends QA receipts and weak spots to LOG.md.
+
+## Honest limits
+- No GPU on the box: SwiftShader (CPU). 2D canvas pieces render at ~0.01 s/frame at half size; three.js scenes
+  ~2-2.5 s per 1080 frame at blur 4; raymarched SDFs ~1-2.5 s per 1080 SUBFRAME (a 6 s blur-4 final ≈ 1 h per format).
+  Preview raymarch at --scale 0.25-0.5 and render finals in the background with a log; renders resume.
+- Never start two renders into the same `out/<fmt>_<tag>/` (check `pgrep -af render.mjs`).
+- Can't do well: realistic faces, photoreal live action (use generated video for those — story style).

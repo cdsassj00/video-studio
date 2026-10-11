@@ -1,0 +1,311 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>02 Keyboard — WORK BY AX</title>
+<style>html,body{margin:0;background:#EFEDE8;overflow:hidden}canvas{display:block;position:absolute;left:0;top:0}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>/*<motion.js>*/
+/* motion.js — motion-lab tokens. Paste inline into every piece (tools/sync_motion.py does it).
+   Every function here is pure: same input, same output. No Date.now, no timers, no Math.random. */
+(function (G) {
+  'use strict';
+  // ---- easing tokens (cubic-bezier control points) ----
+  const EASE_PTS = {
+    enter: [0.16, 1, 0.3, 1],     // ease-out-expo-ish: arrive fast, settle long
+    move: [0.76, 0, 0.24, 1],     // in-out for on-screen travel
+    exit: [0.7, 0, 0.84, 0],      // ease-in: leave, accelerating. Exits run 40-50% shorter than enters
+    pop: [0.34, 1.56, 0.64, 1],   // overshoot for small UI pops only
+    linear: [0, 0, 1, 1],
+  };
+  function cubicBezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t) => ((ax * t + bx) * t + cx) * t;
+    const sy = (t) => ((ay * t + by) * t + cy) * t;
+    const dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return function (x) {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-7) return sy(t); if (Math.abs(d) < 1e-6) break; t -= e / d; }
+      let lo = 0, hi = 1; t = x;
+      for (let i = 0; i < 30; i++) { const v = sx(t); if (Math.abs(v - x) < 1e-7) break; if (v < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+      return sy(t);
+    };
+  }
+  const EASE = {};
+  for (const k in EASE_PTS) EASE[k] = cubicBezier(...EASE_PTS[k]);
+
+  // ---- time helpers ----
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const seg = (t, a, b) => clamp((t - a) / (b - a));            // local 0..1 progress inside [a,b]
+  const tween = (t, a, b, from, to, ease = EASE.move) => lerp(from, to, ease(seg(t, a, b)));
+  const F = (frames, fps = 60) => frames / fps;                 // frames -> seconds
+  const frameOf = (t, fps = 60) => Math.round(t * fps);
+  const exitDur = (enterDur) => enterDur * 0.55;                // exits 40-50% shorter (0.55 = 45% shorter)
+
+  // Closed-form damped spring step response, 0 -> 1. zeta = damping ratio, f = natural frequency (Hz).
+  // zeta 0.7-0.85 for UI settle, 0.3-0.5 for rubbery bounces. t in seconds since release (t<0 -> 0).
+  function spring(t, zeta = 0.75, f = 2.5) {
+    if (t <= 0) return 0;
+    const w = 2 * Math.PI * f;
+    if (zeta >= 1) return 1 - Math.exp(-w * t) * (1 + w * t);
+    const wd = w * Math.sqrt(1 - zeta * zeta);
+    return 1 - Math.exp(-zeta * w * t) * (Math.cos(wd * t) + (zeta * w / wd) * Math.sin(wd * t));
+  }
+  // Impulse-style wobble (starts at 0, rings, decays): good for jiggle after contact.
+  function wobble(t, zeta = 0.25, f = 3) {
+    if (t <= 0) return 0;
+    const w = 2 * Math.PI * f, wd = w * Math.sqrt(1 - Math.min(zeta * zeta, 0.999));
+    return Math.exp(-zeta * w * t) * Math.sin(wd * t);
+  }
+
+  // ---- stagger / hold ----
+  const STAGGER = { letterFrames: 1, wordMs: [60, 120] };
+  const staggerLetter = (i, fps = 60) => i * STAGGER.letterFrames / fps;
+  const staggerWord = (i, ms = 90) => i * ms / 1000;
+  const holdFor = (words) => 0.3 * words + 0.5;                  // seconds a text state must stay still
+  // Secondary move: starts `delay` s after the hero and travels `travel` of its distance.
+  const secondary = (t, heroStart, heroDur, { delay = 0.15, travel = 0.6, ease = EASE.enter } = {}) =>
+    travel * ease(seg(t, heroStart + delay, heroStart + delay + heroDur));
+
+  // ---- beat grid: computed per beat from time, never accumulated ----
+  const beatTime = (n, bpm) => n * 60 / bpm;
+  const beatFrame = (n, bpm, fps = 60) => Math.round(n * 60 / bpm * fps);
+  const beatPhase = (t, bpm) => { const b = t * bpm / 60; return b - Math.floor(b); };
+
+  // ---- loop-safe noise / random ----
+  function mulberry32(seed) { let a = seed >>> 0; return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const hash = (i, seed = 1) => mulberry32((i * 2654435761 + seed * 97) >>> 0)();
+  // periodic 1D value noise: period P seconds, `k` knots per period -> exactly loops at P
+  function loopNoise(t, P, k = 6, seed = 1) {
+    const x = ((t / P) % 1 + 1) % 1 * k, i = Math.floor(x), fr = x - i;
+    const a = hash(i % k, seed) * 2 - 1, b = hash((i + 1) % k, seed) * 2 - 1;
+    const s = fr * fr * (3 - 2 * fr); return a + (b - a) * s;
+  }
+  // loop phase helper: whole cycles per loop so frame N-1 flows into frame 0
+  const loopPhase = (t, D, cycles = 1) => 2 * Math.PI * cycles * t / D;
+
+  G.Motion = { EASE, EASE_PTS, cubicBezier, clamp, lerp, seg, tween, F, frameOf, exitDur, spring, wobble,
+    STAGGER, staggerLetter, staggerWord, holdFor, secondary, beatTime, beatFrame, beatPhase, mulberry32, hash, loopNoise, loopPhase };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/*</motion.js>*/</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const M = window.Motion, { EASE, seg, lerp, clamp, spring, wobble } = M;
+const Q = new URLSearchParams(location.search);
+const FMT = Q.get('fmt') || 'sq', VT = FMT === 'vt';
+const W = +(Q.get('w') || 1080), H = +(Q.get('h') || (VT ? 1920 : 1080)), SC = W / 1080;
+const FPS = 60, D = 8, N = D * FPS, BPM = 120;
+const C = { ink: '#0D0C0B', paper: '#EFEDE8', coral: '#FF4D2E', gold: '#D4AF69' };
+const FONT = (w) => `https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/files/inter-latin-${w}-normal.woff2`;
+
+// ---------------- layout: 65% board, 1 unit = 1 key pitch ----------------
+const ROWS = [
+  [['`', 1], ['1', 1], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['0', 1], ['-', 1], ['=', 1], ['⌫', 2]],
+  [['TAB', 1.5], ['Q', 1], ['W', 1], ['E', 1], ['R', 1], ['T', 1], ['Y', 1], ['U', 1], ['I', 1], ['O', 1], ['P', 1], ['[', 1], [']', 1], ['\\', 1.5]],
+  [['CAPS', 1.75], ['A', 1], ['S', 1], ['D', 1], ['F', 1], ['G', 1], ['H', 1], ['J', 1], ['K', 1], ['L', 1], [';', 1], ["'", 1], ['ENTER', 2.25]],
+  [['SHIFT', 2.25], ['Z', 1], ['X', 1], ['C', 1], ['V', 1], ['B', 1], ['N', 1], ['M', 1], [',', 1], ['.', 1], ['/', 1], ['SHIFT ', 1.75], ['↑', 1]],
+  [['CTRL', 1.25], ['ALT', 1.25], ['⌘', 1.25], ['SPACE', 6.25], ['⌘ ', 1], ['FN', 1], ['←', 1], ['↓', 1], ['→', 1]],
+];
+const KEYS = [];
+ROWS.forEach((row, r) => { let x = -7.5; for (const [lab, w] of row) { KEYS.push({ lab, w, r, x: x + w / 2, z: (r - 2) * 1.0 }); x += w; } });
+const keyIdx = (lab) => KEYS.findIndex(k => k.lab === lab);
+
+// ---------------- typing on the beat grid (per beat, never accumulated) ----------------
+const beatF = (b) => Math.round(b * 60 / BPM * FPS);
+const TYPE = [['W', 2], ['O', 2.5], ['R', 3], ['K', 3.5], ['SPACE', 4], ['B', 6], ['Y', 6.5], ['SPACE', 7], ['A', 8], ['X', 8.5], ['ENTER', 11]]
+  .map(([lab, b], i) => ({ lab, k: keyIdx(lab), F: beatF(b), big: lab === 'ENTER' || lab === 'SPACE', ch: lab === 'SPACE' ? ' ' : lab === 'ENTER' ? '' : lab,
+    zoom: i <= 4 ? 1.55 : lab === 'ENTER' ? 0.85 : 0.95 }));
+const TRAVEL = 0.16, TRAVEL_BIG = 0.24;
+// one press: down 5 frames (exit ease, bottom-out on F), hold 2 frames, spring release (zeta 0.42, 9 Hz)
+function pressDepth(t, P) {
+  const tf = t * FPS, F = P.F, tr = P.lab === 'ENTER' ? TRAVEL_BIG : TRAVEL;
+  if (tf < F - 5) return 0;
+  if (tf <= F) return tr * EASE.exit(seg(tf, F - 5, F));
+  if (tf <= F + 2) return tr;
+  return tr * (1 - spring((tf - F - 2) / FPS, 0.42, 9));
+}
+function keyDepths(t) {
+  const d = new Float32Array(KEYS.length);
+  for (const P of TYPE) {
+    const v = pressDepth(t, P); d[P.k] += v;
+    // neighbours dip 6% of travel 3 frames later (overlap)
+    const kk = KEYS[P.k];
+    KEYS.forEach((o, j) => { if (j !== P.k && Math.abs(o.z - kk.z) <= 1.01 && Math.abs(o.x - kk.x) <= (o.w + kk.w) / 2 + 0.05) d[j] += 0.06 * pressDepth(t - 3 / FPS, P); });
+  }
+  return d;
+}
+function releaseFrame(P) { // first frame after the hold where the cap is back at <= 2% travel
+  const tr = P.lab === 'ENTER' ? TRAVEL_BIG : TRAVEL;
+  for (let f = P.F + 3; f < P.F + 60; f++) if (pressDepth(f / FPS, P) <= 0.02 * tr) return f;
+  return -1;
+}
+
+// ---------------- camera ----------------
+// r1 notes 1-3: the target follows the key being pressed (Gaussian weights around each press, wrapped in time),
+// and the camera rides a closed uniform Catmull-Rom of 3 offsets around that target. Uniform parameter = no
+// per-leg easing, so speed never collapses (it did at f300) and never whips (24 u/s at f400 in r1).
+const S_ = VT ? 1.12 : 1.0;
+const OFFS = [ [-5.0, 3.4, 5.9], [-0.7, 8.6, 3.8], [4.8, 3.4, 5.8] ];          // low 3/4 left, crane, 3/4 right (r2: x0.77; r3 note 1: back to x0.9)
+const LEG = D / OFFS.length;
+function cr(p0, p1, p2, p3, u) { const u2 = u * u, u3 = u2 * u; return p1.map((_, i) => 0.5 * ((2 * p1[i]) + (-p0[i] + p2[i]) * u + (2 * p0[i] - 5 * p1[i] + 4 * p2[i] - p3[i]) * u2 + (-p0[i] + 3 * p1[i] - 3 * p2[i] + p3[i]) * u3)); }
+const wrapD = (x) => ((x % D) + D * 1.5) % D - D / 2;
+function keyWorld(k) { const K = KEYS[k], a = 7 * Math.PI / 180; return [K.x, 0.24 * Math.cos(a) - K.z * Math.sin(a), 0.24 * Math.sin(a) + K.z * Math.cos(a)]; }
+function camAt(t) {
+  t = ((t % D) + D) % D;
+  // target: weighted average of pressed keys around their press time + a weak centre anchor
+  // r4 note 1: W..O span 7 keys, so the camera frames the WORD, not the key: word-level sigma 0.45 s for the target and
+  // a per-word zoom (WORK wide 1.55, BY/AX close 0.95, Enter closest 0.85), blended with sigma 0.6 s.
+  let wsum = 0.05, tg = [0.05 * 0.5, 0, 0], zsum = 0.05, zoom = 0.05 * 1.0;
+  for (const P of TYPE) {
+    const dt = wrapD(t - P.F / FPS + 0.1), w = Math.exp(-0.5 * (dt / 0.45) ** 2), wz = Math.exp(-0.5 * (dt / 0.6) ** 2);
+    const kw = keyWorld(P.k); wsum += w; tg = tg.map((v, i) => v + w * kw[i]); zsum += wz; zoom += wz * P.zoom;
+  }
+  tg = tg.map(v => v / wsum); zoom /= zsum;
+  const n = OFFS.length, x = t / LEG, i = Math.floor(x) % n, u = x - Math.floor(x);
+  const g = (k) => OFFS[((k % n) + n) % n];
+  const off = cr(g(i - 1), g(i), g(i + 1), g(i + 2), u).map(v => v * S_ * zoom);
+  return { pos: tg.map((v, j) => v + off[j]), tgt: tg };
+}
+
+// ---------------- scene ----------------
+let renderer, scene, camera, board, caps = [], legendOverlay, ctx2d, keyMeshes = [];
+function legendTex(lab, color) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+  const big = lab.length > 1 && !'⌫⌘←→↑↓'.includes(lab.trim());
+  g.fillStyle = color; g.font = `700 ${big ? 54 : 104}px AXInter7`; g.textBaseline = 'top';
+  g.fillText(lab.trim(), big ? 34 : 40, big ? 40 : 30);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+async function setup() {
+  for (const w of [700, 800]) { const ff = new FontFace(`AXInter${w === 700 ? 7 : 8}`, `url(${FONT(w)})`, { weight: String(w) }); await ff.load(); document.fonts.add(ff); }
+  await document.fonts.ready;
+  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(W, H);
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.appendChild(renderer.domElement);
+  scene = new THREE.Scene(); scene.background = new THREE.Color(C.paper); scene.fog = new THREE.Fog(C.paper, 26, 46);
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  camera = new THREE.PerspectiveCamera(VT ? 40 : 32, W / H, 0.5, 200);   // r3 note 1: 28/36 -> 32/40
+  // lights
+  const key = new THREE.DirectionalLight(0xFFF1E0, 3.2); key.position.set(-10, 14, 6); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -11, right: 11, top: 8, bottom: -8, near: 1, far: 50 }); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+  const fill = new THREE.DirectionalLight(0xEAF0FF, 0.6); fill.position.set(10, 5, 12);
+  const rim = new THREE.DirectionalLight(0xFFFFFF, 4.0); rim.position.set(9, 6, -12);
+  scene.add(key, fill, rim, new THREE.HemisphereLight(0xEFEDE8, 0x0D0C0B, 0.25));
+  // floor
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: C.paper, roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.62; floor.receiveShadow = true; scene.add(floor);
+  // board group with 7 degree typing angle
+  board = new THREE.Group(); board.rotation.x = 7 * Math.PI / 180; scene.add(board);
+  const caseMat = new THREE.MeshStandardMaterial({ color: 0x1A1917, roughness: 0.45, metalness: 0.1, envMapIntensity: 0.8 });
+  const kase = new THREE.Mesh(new RoundedBoxGeometry(15.6, 0.55, 5.6, 4, 0.18), caseMat); kase.position.y = -0.3; kase.castShadow = kase.receiveShadow = true; board.add(kase);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(15.02, 0.03, 5.02),   // r1 note 4: brass is a hairline, not a band
+    new THREE.MeshStandardMaterial({ color: 0x1A1917, metalness: 0.6, roughness: 0.5 }));   // r2 note 2: plate ink; gold only on its outer edge
+  const brass = new THREE.MeshStandardMaterial({ color: C.gold, metalness: 1, roughness: 0.35 });
+  for (const [w, d, x, z] of [[15.06, 0.02, 0, 2.52], [15.06, 0.02, 0, -2.52], [0.02, 5.06, 7.52, 0], [0.02, 5.06, -7.52, 0]]) { const e = new THREE.Mesh(new THREE.BoxGeometry(w, 0.035, d), brass); e.position.set(x, -0.035, z); board.add(e); }
+  plate.position.y = -0.035; board.add(plate);
+  const capMat = new THREE.MeshStandardMaterial({ color: C.ink, roughness: 0.74, envMapIntensity: 0.3 });   // r1 note 5: grazing caps read white
+  const coralMat = new THREE.MeshStandardMaterial({ color: C.coral, roughness: 0.55, envMapIntensity: 0.6 });
+  const cache = {};
+  for (const k of KEYS) {
+    const isEnter = k.lab === 'ENTER';
+    const gkey = `${k.w}`;
+    cache[gkey] = cache[gkey] || new RoundedBoxGeometry(k.w - 0.14, 0.42, 0.86, 2, 0.09);
+    const m = new THREE.Mesh(cache[gkey], isEnter ? coralMat : capMat); m.castShadow = m.receiveShadow = true;
+    const grp = new THREE.Group(); grp.position.set(k.x, 0.24, k.z); grp.add(m);
+    const lt = legendTex(isEnter ? '↵' : k.lab, isEnter ? C.ink : C.paper);
+    const lw = Math.min(0.72, k.w - 0.3);
+    const lg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.72), new THREE.MeshStandardMaterial({ map: lt, transparent: true, roughness: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    lg.rotation.x = -Math.PI / 2; lg.position.set(-(k.w - 0.14) / 2 + 0.43, 0.211, 0); grp.add(lg);
+    board.add(grp); keyMeshes.push(grp);
+  }
+  // 2D overlay for the typed line
+  legendOverlay = document.createElement('canvas'); legendOverlay.width = W; legendOverlay.height = H; document.body.appendChild(legendOverlay);
+  ctx2d = legendOverlay.getContext('2d');
+}
+
+function typedState(t) {
+  const tf = Math.round(t * FPS * 1000) / 1000;
+  let s = ''; for (const P of TYPE) if (tf >= P.F && P.ch) s += P.ch;
+  const enterF = TYPE.find(P => P.lab === 'ENTER').F;
+  const under = EASE.enter(seg(tf, enterF, enterF + 18));
+  const clear = EASE.exit(seg(tf, 450, 460));
+  return { s, under, clear, entered: tf >= enterF };
+}
+function drawOverlay(t) {
+  const g = ctx2d; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.scale(SC, SC);
+  const st = typedState(t);
+  const x0 = 84, y0 = VT ? 1440 : 84, fs = VT ? 92 : 68, padX = 34, slabW = VT ? 912 : 600, slabH = fs * 1.75;
+  // slab: ink, square-ish corners, left aligned (part of the layout from frame 0)
+  g.fillStyle = C.ink; const r = 14; g.beginPath(); g.roundRect(x0, y0, slabW, slabH, r); g.fill();
+  // small label above the slab
+  g.font = `800 ${VT ? 26 : 20}px AXInter8`; g.fillStyle = C.ink; g.globalAlpha = 0.55; g.fillText('WORK BY AX — TYPE', x0 + 2, y0 - (VT ? 18 : 14)); g.globalAlpha = 1;
+  g.save(); g.beginPath(); g.rect(x0, y0, slabW, slabH); g.clip();
+  g.font = `700 ${fs}px AXInter7`; g.fillStyle = C.paper; g.textBaseline = 'middle';
+  const tx = x0 + padX, ty = y0 + slabH / 2 + fs * 0.04;
+  // clear: wipe from the left with exit ease
+  const wipe = st.clear * (slabW + 20);
+  g.save(); g.beginPath(); g.rect(x0 + wipe, y0, slabW, slabH); g.clip();
+  g.fillText(st.s, tx, ty);
+  const w = g.measureText(st.s).width;
+  if (!st.entered) { g.fillStyle = C.coral; g.fillRect(tx + w + 6, ty - fs * 0.42, 6, fs * 0.84); }
+  if (st.under > 0) { g.fillStyle = C.coral; g.fillRect(tx, ty + fs * 0.52, w * st.under, 7); }
+  g.restore(); g.restore();
+}
+
+function stateAt(t) {
+  t = ((t % D) + D) % D;
+  const d = keyDepths(t);
+  const enter = TYPE.find(P => P.lab === 'ENTER');
+  const nudge = 0.06 * wobble((t * FPS - enter.F) / FPS, 0.35, 6) * (t * FPS >= enter.F ? 1 : 0);
+  return { d, nudge, cam: camAt(t) };
+}
+window.renderAt = function (t) {
+  const S = stateAt(t);
+  keyMeshes.forEach((m, i) => { m.position.y = 0.24 - S.d[i]; });
+  board.position.y = -S.nudge;
+  camera.position.set(...S.cam.pos); camera.lookAt(...S.cam.tgt); camera.updateProjectionMatrix();
+  renderer.render(scene, camera);
+  drawOverlay(((t % D) + D) % D);
+};
+window.probe = function (t) {
+  const S = stateAt(t);
+  const act = TYPE.reduce((m, P) => Math.max(m, S.d[P.k]), 0);
+  const S2 = stateAt(t + 1 / FPS); const camSpeed = Math.hypot(...S.cam.pos.map((v, i) => v - S2.cam.pos[i])) * FPS;
+  return { hero: [S.cam.tgt[0], S.cam.tgt[2]], camSpeed3d: camSpeed, keyDepth: act, typed: typedState(((t % D) + D) % D).s };
+};
+window.audit = function () {
+  const A = [];
+  for (const P of TYPE) {
+    let best = -1, bf = -1; for (let f = P.F - 10; f <= P.F + 3; f++) { const v = pressDepth(f / FPS, P); if (v > best + 1e-9) { best = v; bf = f; } }
+    A.push({ name: `${P.lab} bottom-out == beat frame`, planned: P.F, actual: bf, tol: 0 });
+  }
+  for (const P of TYPE.filter(p => p.ch)) { let f = 0; while (f < N && typedState(f / FPS).s.length < TYPE.filter(q => q.ch && q.F <= P.F).length) f++; A.push({ name: `char '${P.ch}' appears`, planned: P.F, actual: f, tol: 0 }); }
+  const sp = []; for (let f = 0; f < N; f++) { const a = camAt(f / FPS).pos, b = camAt((f + 1) / FPS).pos; sp.push(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) * FPS); }
+  const med = [...sp].sort((a, b) => a - b)[sp.length >> 1], mn = Math.min(...sp);
+  A.push({ name: 'camera min speed >= 15% median (x100)', planned: 1, actual: mn >= 0.15 * med ? 1 : 0, tol: 0, note: `min ${mn.toFixed(2)} median ${med.toFixed(2)} u/s` });
+  const a = camAt(0).pos, b = camAt(D).pos; A.push({ name: 'camera seam |p(0)-p(8s)| x1000', planned: 0, actual: Math.round(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) * 1000), tol: 0 });
+  return A;
+};
+await setup();
+window.META = {
+  title: 'Keyboard — WORK BY AX', fps: FPS, duration: D, loop: true, bpm: BPM,
+  stills: { f000: 0, f060_W: 60, f090_R: 90, f150: 150, f200: 200, f255_X: 255, f330_enter: 330, f348_under: 348, f400: 400, f455_clear: 455, f479_seam: 479 },
+  cues: [
+    ...TYPE.map((P, i) => ({ f: P.F, kind: P.big ? 'keybig' : 'key', pitch: i % 5 })),
+    ...TYPE.map((P, i) => ({ f: releaseFrame(P), kind: 'release', pitch: i % 3 })),
+    { f: 450, kind: 'whoosh', gain: -14, len: 12 },
+  ],
+  sound: { bpm: BPM, root: 98.0, chord: [0, 7, 12, 14, 19], pad_lp: 1600, hats: true, sub: 0.8, hit_db: 4.5 },
+};
+const T = Q.get('t');
+window.renderAt(T !== null ? +T : 0);
+window.__ready = true;
+if (T === null) { const t0 = performance.now(); const loop = () => { window.renderAt(((performance.now() - t0) / 1000) % D); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script>
+</body></html>
