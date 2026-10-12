@@ -3,6 +3,11 @@
 One entry per change set; one article = one commit (see docs/articles/README.md). Versions: new rule/style/job =
 minor, fix = patch, layout change = major.
 
+## 2.5.0 — 2026-10-13 — narrated 3D Short route
+- start-here row: topic/trend with premium 3D + narration -> `narrated-video` + piece3d (narrated).
+- narrated-video SKILL: Narrated 3D Short recipe (one three.js scene, renderAt(t), cue-timed scenes, in-frame subtitles, -14 LUFS mix, takeaway card, scenecheck/qa); piece3d NOTES link.
+- New `examples/narrated-3d` (AI builds AI episode; known flaw: '2월' label partly hidden by gold tag).
+
 ## 2.4.0 — 2026-10-12 — start-here router + no-slideshow rule
 - Why: in another agent the plugin did not know which skill to pick, and slide material became slide-to-slide
   transitions.

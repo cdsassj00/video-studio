@@ -43,3 +43,12 @@ Repo root = two folders up from this file (on the agent box: `/workspace/video-s
    is public: confirm accounts and caption first.
 
 Never: unverified numbers, screenshots/logos in capture, keys in files (env vars only; channel ids only in config.json).
+
+## Narrated 3D Short (piece3d, narrated)
+Use when a topic / trend should look like a premium three.js product film, with narration. Reference: `examples/narrated-3d` (AI builds AI, 36 s).
+1. Script + facts as usual -> Bin TTS (ElevenLabs) -> word timing (`words.json`) -> cue table (`scenes.js`: scene start = narration cue, with onset compensation).
+2. ONE three.js HTML scene (`index.html`) with `window.renderAt(t)`: every value a pure function of t, no rAF when `?t=` is set, `window.__ready` after fonts. Scenes switch inside that one scene graph (camera move / morph / build), never page fades.
+3. Subtitles are drawn in the frames by the page (from `subtitles.json`), inside the 9:16 safe area; check labels are not covered by other objects.
+4. Mix narration + music + sfx (beat/cue-aligned) to -14 LUFS.
+5. End on the takeaway (시사점) card, narrated and on screen.
+6. Brief + 3 direction stills first; then `python -m studio scenecheck --strict` and `qa`; upload private.

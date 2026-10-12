@@ -16,3 +16,6 @@ bounded raymarch (box + capped steps), motion blur from the renderer (`--blur`),
 faces need a swept strip wide enough to light each face for 6+ frames (core/rules/fixes.md).
 
 Typical brand palette used so far (Work by AX): ink #0D0C0B, paper #EFEDE8, coral #FF4D2E, gold #D4AF69.
+
+## Narrated mode
+piece3d can carry a narrated Short: see `skills/narrated-video/SKILL.md` (Narrated 3D Short) and `examples/narrated-3d`.

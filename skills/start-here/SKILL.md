@@ -22,6 +22,7 @@ Repo root = two folders up from this file (agent box: `/workspace/video-studio`)
 | how-it-works / history / principle | explainer (Short or 16:9 3-10 min) | `narrated-video` | whiteboard · motion · scrapbook · story (generated images) |
 | numbers over time, ranking | chart video | `narrated-video` | chart |
 | product / affiliate link | product Short | `product-shorts` | footage · story · motion |
+| topic / trend explained with premium 3D (three.js product-film look, narration) | narrated 3D Short (9:16, < 60 s) | `narrated-video` | piece3d (narrated) — open `examples/narrated-3d` first |
 | logo, brand loop, UI launch shot, no narration | motion piece (1:1 / 9:16 / 16:9 loop) | `motion-piece` | piece2d / piece3d |
 | a real recording someone else filmed (hearing, speech, NASA, archive) | clip Short with Korean subtitles | `clip-shorts` | — (license gate first) |
 | an article about motion / video technique | improve the studio | `ingest-article` | — |

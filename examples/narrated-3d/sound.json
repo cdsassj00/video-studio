@@ -1,0 +1,18 @@
+{
+ "seed": 1,
+ "hitOffsetFrames": 1,
+ "bedLevel": 0.30,
+ "hitLevel": 0.45,
+ "beds": [
+  {"type": "hum", "from": 0, "to": "s:2"},
+  {"type": "drone", "from": "s:2", "to": "s:4", "notes": [[38, 1], [45, 0.5]], "fade": 0.8},
+  {"type": "warm", "from": "s:4", "to": "end"}
+ ],
+ "hits": [
+  {"type": "whoosh", "at": "s:2-0.1", "dur": 0.5, "gain": 0.8},
+  {"type": "riser", "at": "s:3", "dur": 1.0},
+  {"type": "boom", "at": "s:3", "keep": 1.0},
+  {"type": "bells", "at": "s:4+0.05", "notes": [84, 88, 91]}
+ ],
+ "silence": []
+}

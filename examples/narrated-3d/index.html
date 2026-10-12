@@ -1,0 +1,314 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#EFEDE8;overflow:hidden}canvas{display:block;position:absolute;left:0;top:0}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>/*<motion.js>*/
+/* motion.js — motion-lab tokens. Paste inline into every piece (tools/sync_motion.py does it).
+   Every function here is pure: same input, same output. No Date.now, no timers, no Math.random. */
+(function (G) {
+  'use strict';
+  // ---- easing tokens (cubic-bezier control points) ----
+  const EASE_PTS = {
+    enter: [0.16, 1, 0.3, 1],     // ease-out-expo-ish: arrive fast, settle long
+    move: [0.76, 0, 0.24, 1],     // in-out for on-screen travel
+    exit: [0.7, 0, 0.84, 0],      // ease-in: leave, accelerating. Exits run 40-50% shorter than enters
+    pop: [0.34, 1.56, 0.64, 1],   // overshoot for small UI pops only
+    linear: [0, 0, 1, 1],
+  };
+  function cubicBezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t) => ((ax * t + bx) * t + cx) * t;
+    const sy = (t) => ((ay * t + by) * t + cy) * t;
+    const dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return function (x) {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-7) return sy(t); if (Math.abs(d) < 1e-6) break; t -= e / d; }
+      let lo = 0, hi = 1; t = x;
+      for (let i = 0; i < 30; i++) { const v = sx(t); if (Math.abs(v - x) < 1e-7) break; if (v < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+      return sy(t);
+    };
+  }
+  const EASE = {};
+  for (const k in EASE_PTS) EASE[k] = cubicBezier(...EASE_PTS[k]);
+
+  // ---- time helpers ----
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const seg = (t, a, b) => clamp((t - a) / (b - a));            // local 0..1 progress inside [a,b]
+  const tween = (t, a, b, from, to, ease = EASE.move) => lerp(from, to, ease(seg(t, a, b)));
+  const F = (frames, fps = 60) => frames / fps;                 // frames -> seconds
+  const frameOf = (t, fps = 60) => Math.round(t * fps);
+  const exitDur = (enterDur) => enterDur * 0.55;                // exits 40-50% shorter (0.55 = 45% shorter)
+
+  // Closed-form damped spring step response, 0 -> 1. zeta = damping ratio, f = natural frequency (Hz).
+  // zeta 0.7-0.85 for UI settle, 0.3-0.5 for rubbery bounces. t in seconds since release (t<0 -> 0).
+  function spring(t, zeta = 0.75, f = 2.5) {
+    if (t <= 0) return 0;
+    const w = 2 * Math.PI * f;
+    if (zeta >= 1) return 1 - Math.exp(-w * t) * (1 + w * t);
+    const wd = w * Math.sqrt(1 - zeta * zeta);
+    return 1 - Math.exp(-zeta * w * t) * (Math.cos(wd * t) + (zeta * w / wd) * Math.sin(wd * t));
+  }
+  // Impulse-style wobble (starts at 0, rings, decays): good for jiggle after contact.
+  function wobble(t, zeta = 0.25, f = 3) {
+    if (t <= 0) return 0;
+    const w = 2 * Math.PI * f, wd = w * Math.sqrt(1 - Math.min(zeta * zeta, 0.999));
+    return Math.exp(-zeta * w * t) * Math.sin(wd * t);
+  }
+
+  // ---- stagger / hold ----
+  const STAGGER = { letterFrames: 1, wordMs: [60, 120] };
+  const staggerLetter = (i, fps = 60) => i * STAGGER.letterFrames / fps;
+  const staggerWord = (i, ms = 90) => i * ms / 1000;
+  const holdFor = (words) => 0.3 * words + 0.5;                  // seconds a text state must stay still, counted from its first LEGIBLE frame
+  // Secondary move: starts `delay` s after the hero and travels `travel` of its distance.
+  const secondary = (t, heroStart, heroDur, { delay = 0.15, travel = 0.6, ease = EASE.enter } = {}) =>
+    travel * ease(seg(t, heroStart + delay, heroStart + delay + heroDur));
+
+  // ---- beat grid: computed per beat from time, never accumulated ----
+  const beatTime = (n, bpm) => n * 60 / bpm;
+  const beatFrame = (n, bpm, fps = 60) => Math.round(n * 60 / bpm * fps);
+  const beatPhase = (t, bpm) => { const b = t * bpm / 60; return b - Math.floor(b); };
+
+  // ---- loop-safe noise / random ----
+  function mulberry32(seed) { let a = seed >>> 0; return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const hash = (i, seed = 1) => mulberry32((i * 2654435761 + seed * 97) >>> 0)();
+  // periodic 1D value noise: period P seconds, `k` knots per period -> exactly loops at P
+  function loopNoise(t, P, k = 6, seed = 1) {
+    const x = ((t / P) % 1 + 1) % 1 * k, i = Math.floor(x), fr = x - i;
+    const a = hash(i % k, seed) * 2 - 1, b = hash((i + 1) % k, seed) * 2 - 1;
+    const s = fr * fr * (3 - 2 * fr); return a + (b - a) * s;
+  }
+  // loop phase helper: whole cycles per loop so frame N-1 flows into frame 0
+  const loopPhase = (t, D, cycles = 1) => 2 * Math.PI * cycles * t / D;
+
+  // shared spring presets + beat snapping from core/web/timing.js (inline it above this file with `piece sync`)
+  const TM = G.Timing || null;
+  const SPRINGS = TM ? TM.SPRINGS : { snappy: { zeta: 0.78, f: 3.2 }, gentle: { zeta: 0.78, f: 1.6 }, bouncy: { zeta: 0.45, f: 2.4 } };
+  const springAt = (t, t0, p = 'snappy') => { const s = typeof p === 'string' ? SPRINGS[p] : p; return spring(t - t0, s.zeta, s.f); };
+  const springEase = TM ? TM.springEase : null;
+  const snapBeat = TM ? TM.snapBeat : null;
+  // cursor press: scale 1 -> 0.92 at tPress -> 1 (down 2 frames, up 4 frames at 30 fps; time-based)
+  const pressScale = (t, tPress, depth = 0.92, down = 2 / 30, up = 4 / 30) => {
+    const d = t - tPress; if (d < -down || d > up) return 1;
+    return d <= 0 ? lerp(1, depth, (d + down) / down) : lerp(depth, 1, 1 - Math.pow(1 - d / up, 3));
+  };
+  G.Motion = { SPRINGS, springAt, pressScale, springEase, snapBeat, EASE, EASE_PTS, cubicBezier, clamp, lerp, seg, tween, F, frameOf, exitDur, spring, wobble,
+    STAGGER, staggerLetter, staggerWord, holdFor, secondary, beatTime, beatFrame, beatPhase, mulberry32, hash, loopNoise, loopPhase };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/*</motion.js>*/</script>
+</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const M = window.Motion, { EASE, seg, lerp, clamp, spring, wobble, springAt, pressScale } = M;
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get('w') || 1080), H = +(Q.get('h') || 1920), SC = W / 1080;
+const FPS = 30, D = 36.6, BPM = 120;
+const C = { ink: '#0D0C0B', paper: '#EFEDE8', coral: '#FF4D2E', gold: '#D4AF69', grey: '#8C8781' };
+const SUBS = [{"text": "AI 연구의 4분의 1을,", "start": 0.0, "end": 2.171}, {"text": "이제 AI가 이끌고 있습니다.", "start": 2.171, "end": 4.433}, {"text": "앤트로픽이 9월에 공개한", "start": 4.433, "end": 6.082}, {"text": "자체 측정치입니다.", "start": 6.082, "end": 7.601}, {"text": "올해 2월엔 1%도 안 됐는데,", "start": 7.601, "end": 10.063}, {"text": "8월엔 클로드가 주도한 연구", "start": 10.063, "end": 11.734}, {"text": "업무가 26%로 뛰었습니다.", "start": 11.734, "end": 14.275}, {"text": "주도란, 큰 지시만 받으면", "start": 14.275, "end": 15.994}, {"text": "처음부터 끝까지 해내고,", "start": 15.994, "end": 17.503}, {"text": "사람은 감독만 한다는 뜻이죠.", "start": 17.503, "end": 19.73}, {"text": "같은 시기 내부에선 에이전트", "start": 19.73, "end": 21.518}, {"text": "3만 개가 동시에 일했습니다.", "start": 21.518, "end": 23.675}, {"text": "다만 완전 자율은 아직 0%,", "start": 23.675, "end": 26.042}, {"text": "외부 검증도 없습니다.", "start": 26.042, "end": 27.572}, {"text": "결국 경쟁력은,", "start": 27.572, "end": 28.756}, {"text": "맡기고 검증하는 능력입니다.", "start": 28.756, "end": 30.914}, {"text": "여러분은 업무의 몇 퍼센트를", "start": 30.914, "end": 32.516}, {"text": "맡기고 있나요?", "start": 32.516, "end": 33.561}, {"text": "댓글로 알려주세요.", "start": 33.561, "end": 35.296}];
+const WD = [{"word": "AI", "start": 0.0, "end": 0.267}, {"word": "연구의", "start": 0.325, "end": 0.836}, {"word": "4분의", "start": 1.207, "end": 1.463}, {"word": "1을,", "start": 1.521, "end": 1.939}, {"word": "이제", "start": 2.171, "end": 2.473}, {"word": "AI가", "start": 2.682, "end": 3.17}, {"word": "이끌고", "start": 3.239, "end": 3.541}, {"word": "있습니다.", "start": 3.564, "end": 4.133}, {"word": "앤트로픽이", "start": 4.433, "end": 5.095}, {"word": "9월에", "start": 5.269, "end": 5.536}, {"word": "공개한", "start": 5.582, "end": 5.989}, {"word": "자체", "start": 6.082, "end": 6.43}, {"word": "측정치입니다.", "start": 6.511, "end": 7.301}, {"word": "올해", "start": 7.601, "end": 7.81}, {"word": "2월엔", "start": 7.834, "end": 8.251}, {"word": "1%도", "start": 8.391, "end": 8.995}, {"word": "안", "start": 9.029, "end": 9.076}, {"word": "됐는데,", "start": 9.111, "end": 9.738}, {"word": "8월엔", "start": 10.063, "end": 10.457}, {"word": "클로드가", "start": 10.597, "end": 10.945}, {"word": "주도한", "start": 10.991, "end": 11.34}, {"word": "연구", "start": 11.444, "end": 11.711}, {"word": "업무가", "start": 11.734, "end": 12.129}, {"word": "26%로", "start": 12.361, "end": 13.244}, {"word": "뛰었습니다.", "start": 13.267, "end": 13.975}, {"word": "주도란,", "start": 14.275, "end": 14.867}, {"word": "큰", "start": 14.995, "end": 15.169}, {"word": "지시만", "start": 15.216, "end": 15.471}, {"word": "받으면", "start": 15.506, "end": 15.866}, {"word": "처음부터", "start": 15.994, "end": 16.4}, {"word": "끝까지", "start": 16.435, "end": 16.737}, {"word": "해내고,", "start": 16.771, "end": 17.329}, {"word": "사람은", "start": 17.503, "end": 17.874}, {"word": "감독만", "start": 18.083, "end": 18.548}, {"word": "한다는", "start": 18.583, "end": 18.85}, {"word": "뜻이죠.", "start": 18.884, "end": 19.43}, {"word": "같은", "start": 19.73, "end": 19.974}, {"word": "시기", "start": 20.009, "end": 20.276}, {"word": "내부에선", "start": 20.403, "end": 20.868}, {"word": "에이전트", "start": 21.135, "end": 21.46}, {"word": "3만", "start": 21.518, "end": 21.727}, {"word": "개가", "start": 21.773, "end": 22.04}, {"word": "동시에", "start": 22.098, "end": 22.528}, {"word": "일했습니다.", "start": 22.609, "end": 23.375}, {"word": "다만", "start": 23.675, "end": 23.884}, {"word": "완전", "start": 23.919, "end": 24.151}, {"word": "자율은", "start": 24.197, "end": 24.534}, {"word": "아직", "start": 24.766, "end": 25.01}, {"word": "0%,", "start": 25.103, "end": 25.742}, {"word": "외부", "start": 26.042, "end": 26.274}, {"word": "검증도", "start": 26.309, "end": 26.634}, {"word": "없습니다.", "start": 26.657, "end": 27.272}, {"word": "결국", "start": 27.572, "end": 27.839}, {"word": "경쟁력은,", "start": 27.862, "end": 28.582}, {"word": "맡기고", "start": 28.756, "end": 29.255}, {"word": "검증하는", "start": 29.348, "end": 29.813}, {"word": "능력입니다.", "start": 29.906, "end": 30.614}, {"word": "여러분은", "start": 30.914, "end": 31.39}, {"word": "업무의", "start": 31.529, "end": 31.935}, {"word": "몇", "start": 31.958, "end": 32.075}, {"word": "퍼센트를", "start": 32.098, "end": 32.481}, {"word": "맡기고", "start": 32.516, "end": 32.794}, {"word": "있나요?", "start": 32.829, "end": 33.236}, {"word": "댓글로", "start": 33.561, "end": 33.955}, {"word": "알려주세요.", "start": 34.06, "end": 34.896}];
+const w = (i) => WD[i].start;
+// scene windows (seconds, from narration word timings)
+const SC_T = { A: [0, w(8)], B: [w(8), w(25)], C: [w(25), w(36)], D: [w(36), w(44)], E: [w(44), w(52)], F: [w(52), w(57)], G: [w(57), D] };
+const sceneAt = (t) => Object.keys(SC_T).find(k => t >= SC_T[k][0] && t < SC_T[k][1]) || 'G';
+// presence of a group: spring in at a, quick exit at b
+function pres(t, a, b) { const i = springAt(t, a, 'snappy'), o = EASE.exit(seg(t, b - 0.22, b)); return clamp(i) * (1 - o); }
+
+let R, scene, cam, ctx, G = {};
+const mat = (c, r = 0.5, m = 0, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o });
+async function setup() {
+  const ff = new FontFace('PT', 'url(pretendard.woff2)'); await ff.load(); document.fonts.add(ff); await document.fonts.ready;
+  R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(W, H);
+  R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.appendChild(R.domElement);
+  scene = new THREE.Scene(); scene.background = new THREE.Color(C.paper); scene.fog = new THREE.Fog(C.paper, 22, 40);
+  const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  cam = new THREE.PerspectiveCamera(36, W / H, 0.5, 200);
+  const key = new THREE.DirectionalLight(0xFFF1E0, 3.0); key.position.set(-8, 14, 8); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 50 }); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+  scene.add(key, new THREE.DirectionalLight(0xEAF0FF, 0.6).translateX(10).translateY(4).translateZ(10), new THREE.DirectionalLight(0xffffff, 3.2).translateX(7).translateY(6).translateZ(-10), new THREE.HemisphereLight(0xEFEDE8, 0x0D0C0B, 0.3));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), mat(C.paper, 0.95)); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const sh = (m) => { m.castShadow = m.receiveShadow = true; return m; };
+  const inkM = mat(0x1A1917, 0.42, 0.1), coralM = mat(C.coral, 0.38, 0.05), goldM = mat(C.gold, 0.3, 1), paperM = mat(0xF7F5F0, 0.6);
+  // A/F: ring of 4 wedges
+  G.ring = new THREE.Group(); G.wedges = [];
+  for (let i = 0; i < 4; i++) {
+    const s = new THREE.Shape(), a0 = Math.PI / 2 - i * Math.PI / 2 - 0.04, a1 = a0 - Math.PI / 2 + 0.08, ro = 2.2, ri = 1.15;
+    s.absarc(0, 0, ro, a0, a1, true); s.absarc(0, 0, ri, a1, a0, false);
+    const g = new THREE.ExtrudeGeometry(s, { depth: 0.55, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 4, curveSegments: 48 });
+    g.translate(0, 0, -0.275);
+    const m = sh(new THREE.Mesh(g, i === 0 ? coralM : inkM)); const pv = new THREE.Group(); pv.add(m);
+    pv.userData.dir = new THREE.Vector3(Math.cos((a0 + a1) / 2), Math.sin((a0 + a1) / 2), 0);
+    G.ring.add(pv); G.wedges.push(pv);
+  }
+  const hub = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.7, 48), goldM)); hub.rotation.x = Math.PI / 2; G.ring.add(hub); G.hub = hub;
+  scene.add(G.ring);
+  // B: plinth + bars
+  G.bars = new THREE.Group();
+  G.bars.add(sh(new THREE.Mesh(new RoundedBoxGeometry(5.6, 0.4, 2.4, 3, 0.1), paperM)));
+  G.tag = sh(new THREE.Mesh(new RoundedBoxGeometry(2.4, 0.16, 0.9, 3, 0.05), goldM)); G.bars.add(G.tag);
+  G.barF = sh(new THREE.Mesh(new RoundedBoxGeometry(1.3, 1, 1.3, 3, 0.12), inkM)); G.barA = sh(new THREE.Mesh(new RoundedBoxGeometry(1.3, 1, 1.3, 3, 0.12), coralM));
+  G.barF.position.x = -1.3; G.barA.position.x = 1.3; G.bars.add(G.barF, G.barA); scene.add(G.bars);
+  // C/E: staircase AL0..AL5
+  G.stairs = new THREE.Group(); G.steps = [];
+  for (let i = 0; i < 6; i++) {
+    const h = 0.45 * (i + 1), m = sh(new THREE.Mesh(new RoundedBoxGeometry(1.0, h, 1.6, 3, 0.07), i === 5 ? mat(0xffffff, 0.08, 0, { transparent: true, opacity: 0.5 }) : i === 4 ? goldM : inkM));
+    m.position.set(-2.75 + i * 1.1, h / 2, 0); m.userData.h = h; if (i === 5) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.0, h, 1.6)), new THREE.LineBasicMaterial({ color: C.coral }))); G.stairs.add(m); G.steps.push(m);
+  }
+  G.bot = sh(new THREE.Mesh(new RoundedBoxGeometry(0.55, 0.55, 0.55, 3, 0.1), coralM)); G.stairs.add(G.bot);
+  G.human = new THREE.Group(); G.human.add(sh(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.8, 32), paperM)));
+  const head = sh(new THREE.Mesh(new THREE.SphereGeometry(0.22, 32, 16), paperM)); head.position.y = 0.62; G.human.add(head); G.stairs.add(G.human);
+  scene.add(G.stairs);
+  // D: agent grid (300 cubes, 1 cube = 100 agents)
+  G.grid = new THREE.InstancedMesh(new RoundedBoxGeometry(0.34, 0.34, 0.34, 2, 0.06), coralM, 300); G.grid.castShadow = G.grid.receiveShadow = true;
+  scene.add(G.grid);
+  // G: comment key
+  G.key = new THREE.Group(); G.key.add(sh(new THREE.Mesh(new RoundedBoxGeometry(3.6, 0.7, 2.0, 4, 0.2), inkM)));
+  G.cap = sh(new THREE.Mesh(new RoundedBoxGeometry(3.1, 0.6, 1.5, 4, 0.22), coralM)); G.cap.position.y = 0.55; G.key.add(G.cap); scene.add(G.key);
+  const ov = document.createElement('canvas'); ov.width = W; ov.height = H; ov.style.cssText = 'position:absolute;left:0;top:0'; document.body.appendChild(ov); ctx = ov.getContext('2d');
+}
+const _v = new THREE.Vector3();
+function scr(obj, off = [0, 0, 0]) { obj.updateWorldMatrix(true, false); _v.set(...off).applyMatrix4(obj.matrixWorld).project(cam); return [(_v.x + 1) / 2 * 1080, (1 - _v.y) / 2 * (1080 * H / W)]; }
+
+// camera per scene, blended over 0.5 s at each boundary
+const CAMS = { A: [[0, 4.6, 9.6], [0, 2.0, 0]], B: [[2.4, 5.5, 10.5], [0, 2.6, 0]], C: [[-1.5, 5.0, 10.5], [0, 1.6, 0]], D: [[0, 9.5, 8.0], [0, 0.5, 0]], E: [[4.5, 4.5, 7.0], [1.6, 1.4, 0]], F: [[0, 4.4, 9.6], [0, 1.4, 0]], G: [[0, 6.5, 7.5], [0, 0.6, 0]] };
+function camAt(t) {
+  const k = sceneAt(t), [a] = SC_T[k], ks = Object.keys(SC_T), prev = ks[Math.max(0, ks.indexOf(k) - 1)];
+  const u = k === 'A' ? 1 : EASE.move(seg(t, a, a + 0.5));
+  const P = CAMS[prev], N = CAMS[k], orb = 0.35 * Math.sin(t * 0.6);
+  const pos = P[0].map((v, i) => lerp(v, N[0][i], u)), tg = P[1].map((v, i) => lerp(v, N[1][i], u));
+  const dolly = 1.75 - 0.08 * seg(t, a, SC_T[k][1]); // slow push in each scene
+  return { pos: [tg[0] + (pos[0] - tg[0]) * dolly + orb, tg[1] + (pos[1] - tg[1]) * dolly, tg[2] + (pos[2] - tg[2]) * dolly], tg };
+}
+function hopPos(t) { // bot hops AL0 -> AL4 on words 27..31
+  const hops = [27, 28, 29, 30].map(i => w(i)); let s = 0; let x, y;
+  const top = (i) => G.steps[i].userData.h;
+  for (let i = 0; i < hops.length; i++) if (t >= hops[i] + 0.22) s = i + 1;
+  const cur = hops.findIndex(h => t >= h && t < h + 0.22);
+  const sx = (i) => -2.75 + i * 1.1;
+  if (cur >= 0) { const u = (t - hops[cur]) / 0.22; x = lerp(sx(cur), sx(cur + 1), u); y = lerp(top(cur), top(cur + 1), u) + 0.9 * 4 * u * (1 - u); }
+  else { x = sx(s); y = top(s); }
+  return [x, y + 0.275];
+}
+function layout(t) {
+  const sA = pres(t, 0, SC_T.A[1]), sF = pres(t, SC_T.F[0], SC_T.F[1]);
+  // ring (A + F)
+  const rs = Math.max(sA, sF); G.ring.visible = rs > 0.001; G.ring.scale.setScalar(Math.max(rs, 0.001)); G.ring.position.set(0, 2.6, 0);
+  G.ring.rotation.set(-0.35, 0.25 * Math.sin(t * 0.5), 0);
+  G.wedges.forEach((p, i) => {
+    let ex;
+    if (t < SC_T.A[1]) ex = 1 - springAt(t, w(2) + i * 0.1, 'bouncy');
+    else ex = 0.9 * (1 - springAt(t, SC_T.F[0] + 0.1 + i * 0.08, 'snappy'));
+    let lift = 0;
+    if (i === 0) { lift = t < SC_T.A[1] ? 0.6 * springAt(t, w(5), 'snappy') : 0.6 * (1 - springAt(t, w(54), 'bouncy')) * springAt(t, SC_T.F[0], 'snappy'); }
+    p.position.copy(p.userData.dir).multiplyScalar(1.8 * ex + lift); p.position.z = 1.2 * ex + lift * 0.8; p.rotation.z = 0.6 * ex * (i % 2 ? 1 : -1);
+  });
+  G.hub.scale.setScalar(1 + 0.12 * wobble(t - w(55), 0.3, 4) * (t > w(55) ? 1 : 0));
+  // bars (B)
+  const sB = pres(t, SC_T.B[0], SC_T.B[1]); G.bars.visible = sB > 0.001; G.bars.scale.setScalar(Math.max(sB, 0.001)); G.bars.rotation.y = -0.18;
+  G.bars.position.y = 0.2; const drop = 1 - springAt(t, w(11), 'bouncy'); G.tag.position.set(0, 0.28 + 3 * drop, 1.0);
+  const hF = 0.12 + 0.18 * springAt(t, w(15), 'snappy'), hA = 0.12 + 3.4 * springAt(t, w(23) - 0.25, 'gentle');
+  G.barF.scale.y = hF; G.barF.position.y = 0.2 + hF / 2; G.barA.scale.y = hA; G.barA.position.y = 0.2 + hA / 2;
+  // stairs (C + E)
+  const sC = Math.max(pres(t, SC_T.C[0], SC_T.C[1]), pres(t, SC_T.E[0], SC_T.E[1])); G.stairs.visible = sC > 0.001; G.stairs.scale.setScalar(Math.max(sC, 0.001)); G.stairs.rotation.y = 0.12;
+  G.steps.forEach((m, i) => { const e = 1 - springAt(t, SC_T.C[0] + i * 0.06, 'snappy'); m.position.y = m.userData.h / 2 + (t < SC_T.D[0] ? 2.5 * e : 0); });
+  const [bx, by] = hopPos(t); G.bot.position.set(bx, by, 0); G.bot.scale.set(1, pressScale(t, w(31), 0.8), 1);
+  const hu = springAt(t, w(33), 'snappy'); G.human.position.set(-2.75 + 4 * 1.1, G.steps[4].userData.h + 0.4, 0.95 + 0.0); G.human.visible = t > w(33) && t < SC_T.D[0]; G.human.scale.setScalar(Math.max(hu, 0.001));
+  G.human.position.x = -0.4; G.human.position.z = 1.6; G.human.position.y = 0.4;
+  if (t >= SC_T.E[0]) { G.bot.position.set(-2.75 + 4 * 1.1, G.steps[4].userData.h + 0.275, 0); G.bot.scale.set(1, 1, 1); }
+  // grid (D)
+  const sD = pres(t, SC_T.D[0], SC_T.D[1]); G.grid.visible = sD > 0.001; let shown = 0; const o = new THREE.Object3D();
+  for (let i = 0; i < 300; i++) {
+    const cx = i % 20, cz = Math.floor(i / 20), d = Math.hypot(cx - 9.5, cz - 7) / 12;
+    const k = springAt(t, w(38) + d * 1.6, 'bouncy') * sD; if (k > 0.5) shown++;
+    o.position.set((cx - 9.5) * 0.42, 0.17 + 1.5 * (1 - Math.min(k, 1)), (cz - 7) * 0.42); o.scale.setScalar(Math.max(k, 0.001)); o.updateMatrix(); G.grid.setMatrixAt(i, o.matrix);
+  }
+  G.grid.instanceMatrix.needsUpdate = true;
+  // key (G)
+  const sG = pres(t, SC_T.G[0], D + 1); G.key.visible = sG > 0.001; G.key.scale.setScalar(Math.max(sG, 0.001)); G.key.position.y = 0.35; G.key.rotation.y = 0.1 * Math.sin(t * 0.7);
+  G.cap.position.y = 0.55 - 0.3 * (1 - pressScale(t, w(63), 0) );
+  return { shown, hF, hA, drop };
+}
+// ---------- 2D overlay ----------
+function rr(x, y, w_, h, r, fill) { ctx.beginPath(); ctx.roundRect(x, y, w_, h, r); ctx.fillStyle = fill; ctx.fill(); }
+function txt(s, x, y, size, color, wgt = 800, align = 'left', a = 1) { ctx.globalAlpha = a; ctx.font = `${wgt} ${size}px PT`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); ctx.globalAlpha = 1; }
+function callout(p, label, side, k, sub) { // anchored to a 3D point, elbow line, label box
+  if (k <= 0.01) return; const [x, y] = p, dx = side * 150, ex = x + dx * EASE.enter(clamp(k * 1.4)), ey = y - 90;
+  ctx.globalAlpha = clamp(k * 2); ctx.strokeStyle = C.ink; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx * 0.4, ey); ctx.lineTo(Math.min(Math.max(ex, 60), 1020), ey); ctx.stroke();
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(x, y, 10, 0, 7); ctx.fill(); ctx.fillStyle = C.paper; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill();
+  ctx.font = '800 46px PT'; const tw = ctx.measureText(label).width + 44, bx = side > 0 ? ex : ex - tw;
+  const kk = clamp((k - 0.3) / 0.7); let bx2 = Math.min(Math.max(bx, 50), 1030 - tw); ctx.globalAlpha = kk; rr(bx2, ey - 38, tw, 76, 14, C.ink); txt(label, bx2 + 22, ey + 2, 46, C.paper);
+  if (sub) txt(sub, bx2 + 4, ey + 72, 34, C.ink, 600, 'left', kk * 0.75); ctx.globalAlpha = 1;
+}
+function header(t, label) {
+  rr(72, 150, 330, 64, 32, C.ink); txt('AI 트렌드 · Work by AX', 237, 183, 30, C.paper, 700, 'center');
+  if (label) txt(label, 72, 280, 60, C.ink, 800, 'left', clamp(springAt(t, sceneStart(t), 'snappy')));
+}
+const sceneStart = (t) => SC_T[sceneAt(t)][0];
+function subs(t) {
+  const s = SUBS.find(x => t >= x.start && t < x.end + 0.05); if (!s) return;
+  ctx.font = '800 58px PT'; const tw = ctx.measureText(s.text).width;
+  rr(540 - tw / 2 - 34, 1560 - 50, tw + 68, 100, 22, 'rgba(13,12,11,0.92)'); txt(s.text, 540, 1563, 58, '#FFFFFF', 800, 'center');
+}
+function drawOverlay(t, L) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.setTransform(SC, 0, 0, SC, 0, 0);
+  const k = sceneAt(t);
+  if (k === 'A') {
+    header(t, 'AI가 AI를 만든다');
+    const n = springAt(t, w(2), 'snappy'); txt('1/4', 540, 1390, 170, C.ink, 900, 'center', clamp(n));
+    callout(scr(G.wedges[0], [0.9, 1.6, 0.3]), 'AI가 주도', 1, clamp((t - w(5)) / 0.35));
+  }
+  if (k === 'B') {
+    header(t, 'AI가 이끈 연구 업무 비중');
+    callout(scr(G.tag, [0, 0.1, 0]), '앤트로픽 · 자체 측정', -1, clamp((t - w(11) - 0.2) / 0.35) * (1 - seg(t, w(13), w(13) + 0.3)), '2026.09 공개');
+    const pf = scr(G.barF, [0, 0.5, 0]), pa = scr(G.barA, [0, 0.5, 0]);
+    if (t > w(14)) { txt('2월', pf[0], scr(G.barF,[0,-0.5,0.9])[1] + 40, 44, C.ink, 700, 'center'); txt('< 1%', pf[0], pf[1] - 60, 64, C.ink, 900, 'center', clamp((t - w(15)) / 0.2)); }
+    if (t > w(18)) { const v = Math.round((L.hA - 0.12) / 3.4 * 26); txt('8월', pa[0], scr(G.barA,[0,-0.5,0.9])[1] + 40, 44, C.ink, 700, 'center'); txt(v + '%', pa[0], pa[1] - 70, 96, C.coral, 900, 'center'); }
+  }
+  if (k === 'C') {
+    header(t, 'AI 자동화 단계 (AL0~AL5)');
+    G.steps.forEach((m, i) => { const p = scr(m, [0, -m.userData.h / 2, 0.8]); txt('AL' + i, p[0], p[1] + 40, 34, i === 4 ? C.coral : C.ink, 800, 'center'); });
+    callout(scr(G.bot, [0, 0.3, 0]), 'AL4 · 주도', -1, clamp((t - w(31)) / 0.35), '처음부터 끝까지 해냄');
+    if (G.human.visible) callout(scr(G.human, [0, 0.85, 0]), '사람 = 감독', -1, clamp((t - w(33) - 0.1) / 0.35));
+  }
+  if (k === 'D') {
+    header(t, '동시에 일한 에이전트');
+    const v = Math.round(L.shown / 300 * 30000); txt(v.toLocaleString('en-US') + '개', 540, 470, 150, C.coral, 900, 'center');
+    txt('■ 1개 = 에이전트 100개', 540, 570, 36, C.ink, 600, 'center', 0.7);
+  }
+  if (k === 'E') {
+    header(t, '하지만 아직');
+    callout(scr(G.steps[5], [0, 1.4, 0]), 'AL5 완전 자율 0%', -1, clamp((t - w(45)) / 0.35));
+    const s = springAt(t, w(50), 'snappy'); if (t > w(49)) { ctx.save(); ctx.translate(540, 1340); ctx.rotate(-0.08); ctx.scale(1.6 - 0.6 * s, 1.6 - 0.6 * s); ctx.globalAlpha = clamp(s * 2);
+      ctx.strokeStyle = C.coral; ctx.lineWidth = 10; ctx.beginPath(); ctx.roundRect(-300, -70, 600, 140, 18); ctx.stroke(); txt('외부 검증 없음', 0, 4, 76, C.coral, 900, 'center', clamp(s * 2)); ctx.restore(); }
+  }
+  if (k === 'F') {
+    header(t, '');
+    const a = clamp(springAt(t, w(52), 'snappy')); ctx.globalAlpha = a; rr(72, 1230, 936, 250, 28, C.ink);
+    txt('시사점', 112, 1285, 38, C.gold, 800); txt('맡기고, 검증하는 능력', 112, 1380, 76, C.paper, 900);
+    ctx.fillStyle = C.coral; ctx.fillRect(112, 1430, 600 * EASE.enter(seg(t, w(55), w(55) + 0.5)), 8); ctx.globalAlpha = 1;
+  }
+  if (k === 'G') {
+    header(t, '');
+    txt('업무의 몇 %를', 540, 420, 92, C.ink, 900, 'center', clamp(springAt(t, w(57), 'snappy')));
+    txt('AI에게 맡기나요?', 540, 530, 92, C.coral, 900, 'center', clamp(springAt(t, w(59), 'snappy')));
+    const p = scr(G.cap, [0, 0.3, 0]); txt('댓글', p[0], p[1], 70, C.paper, 900, 'center');
+  }
+  txt('출처: Anthropic (2026.9) · State of AI 2026', 540, 1840, 26, C.ink, 500, 'center', 0.5);
+  subs(t);
+}
+window.renderAt = function (t) {
+  const L = layout(t), c = camAt(t); cam.position.set(...c.pos); cam.lookAt(...c.tg); cam.updateProjectionMatrix();
+  R.render(scene, cam); drawOverlay(t, L);
+};
+window.probe = (t) => ({ scene: sceneAt(t) });
+await setup();
+const hitW = [2, 5, 11, 15, 23, 31, 33, 38, 48, 50, 54, 55, 63];
+window.META = { title: 'AI builds AI', fps: FPS, duration: D, loop: false, bpm: BPM,
+  cues: [...hitW.map(i => ({ f: Math.round(w(i) * FPS) + 1, kind: 'key' })), ...Object.values(SC_T).slice(1).map(([a]) => ({ f: Math.round(a * FPS), kind: 'whoosh' }))] };
+const T = Q.get('t'); window.renderAt(T !== null ? +T : 0); window.__ready = true;
+</script></body></html>
