@@ -3,6 +3,12 @@
 One entry per change set; one article = one commit (see docs/articles/README.md). Versions: new rule/style/job =
 minor, fix = patch, layout change = major.
 
+## 2.6.0 — 2026-10-13 — newcomer auto-routing + plain-language start-here
+- start-here: plain numbered 3-question menu (what / vertical-landscape / look; clip and loop sub-options) with no
+  internal names, plus an agent-only answer -> skill/style/example mapping table; broader KO+EN trigger words.
+- Every other skill opens with a gate: came here directly without a chosen type -> run start-here questions first.
+- plugin.json description + README top: any video request starts at start-here. New AGENTS.md / CLAUDE.md for non-Cursor agents.
+
 ## 2.5.1 — 2026-10-13 — clip renderer: 9:16 fill, narration, ducked music
 - core/clip/render.py: optional full 9:16 fill (`layout.stage_y: 0`), voice-over `narration[]`, `audio.src_db`,
   BGM `music` with sidechain ducking; clips without these keys render as before.

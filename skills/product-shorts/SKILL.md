@@ -7,7 +7,9 @@ description: >-
 ---
 # Product / affiliate Shorts
 
-If unsure which skill, read skills/start-here first.
+> **처음이면 먼저 / New here?** If you came here directly and the user hasn't chosen a video type yet, run the
+> 3 questions in `skills/start-here/SKILL.md` first (skip any the request already answers), then come back.
+> 사용자가 영상 종류를 아직 고르지 않았다면 start-here의 질문부터 하세요.
 
 Repo root = two folders up (agent box: `/workspace/video-studio`). Core recipe: `docs/recipes/narrated.md`.
 

@@ -1,5 +1,8 @@
 # Video Studio (영상 스튜디오)
 
+> **모든 영상 요청은 `start-here`에서 시작해요. / Any video request starts at `skills/start-here/SKILL.md`.**
+> 쉬운 질문 3개(무엇을 / 세로·가로 / 어떤 느낌)로 맞는 스킬을 골라 줘요. 다른 스킬을 바로 열어도 그 스킬 맨 위에서 이리로 안내해요.
+
 > **에이전트는 먼저 `skills/start-here/SKILL.md` 를 읽어요** (어떤 스킬·스타일을 쓸지 고르는 표). If unsure which skill, read
 > skills/start-here first. 슬라이드·PDF·문서는 내용 재료일 뿐, 슬라이드 자체를 넘기는 영상은 만들지 않아요 (`core/rules/no-slideshow.md`).
 
