@@ -41,3 +41,16 @@ Examples: `examples/clip-hearing` (Senate HELP, Ken Clark, closing comment), `ex
    `out/frames/contact.png` + `out/metadata.json`, private). Description: sources, license, cut note, interpretation
    label, and a question line "…? 댓글로 알려주세요". Show the video, contact sheet and metadata to the user;
    `clip upload <dir> --confirm` (PRIVATE) only after they say OK.
+
+## Optional clip.json options (v2.5.1; omit them and old clips render unchanged)
+- `"layout": {"stage": [1080, 1920], "stage_y": 0, "anchor_y": 0.5}` — full 9:16 fill instead of the 4:5 stage
+  (crops w:h = 9:16); soft dark bands keep title and attribution readable.
+- `"narration": [{"at": 0.15, "audio": "build/vo/n0.wav"}, ...]` — voice-over lines over the footage (`at` = OUTPUT
+  seconds). Good for B-roll with no speech (see `examples/clip-ls3`).
+- `"audio": {"src_db": -10}` — lower the original audio under narration.
+- `"music": {"file": "build/music.mp3", "db": -17}` — BGM, 0.5 s fade in / 1.5 s fade out, sidechain-ducked under
+  every voice line (narration + closing).
+
+## Upload note
+`clip upload <dir> --confirm` needs a YouTube OAuth client secret. On the box, if it is missing, use the fallback
+`python /workspace/shorts/tools/upload_private.py` (private only; checks the channel id).

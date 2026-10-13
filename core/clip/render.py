@@ -39,7 +39,7 @@ Style: EN,Pretendard,36,&H00D0D0D0,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,
 Style: Laugh,Pretendard,50,&H00FFFFFF,&H00FFFFFF,&H00000000,&HB4000000,1,0,0,0,100,100,0,0,3,14,0,2,50,50,330,1
 Style: Attr,Pretendard,32,&H00DCDCDC,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2,0,2,40,40,150,1
 """
-    if c.closing:
+    if c.closing or c.layout["stage_y"] == 0:
         st += """Style: Card,Pretendard,10,&H00000000,&H00000000,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 Style: CardTag,Pretendard,40,&H00101010,&H00FFFFFF,&H0000D7FF,&H0000D7FF,1,0,0,0,100,100,2,0,3,10,0,8,40,40,820,1
 Style: CardL1,Black Han Sans,78,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,6,3,8,40,40,920,1
@@ -54,6 +54,9 @@ Dialogue: 0,{ts(0)},{ts(T)},T2,,0,0,0,,{l2}
 Dialogue: 0,{ts(0)},{ts(T)},Ctx,,0,0,0,,{c.j['context']}
 Dialogue: 0,{ts(0)},{ts(T)},Attr,,0,0,0,,{c.j['attribution']}
 """
+    if c.layout["stage_y"] == 0:                    # full-frame stage: soft dark bands keep title/attribution readable
+        st += f"Dialogue: 0,{ts(0)},{ts(T)},Card,,0,0,0,,{{\\p1\\c&H000000&\\1a&H78&\\blur12\\pos(0,0)}}m 0 0 l 1080 0 l 1080 310 l 0 310{{\\p0}}\n"
+        st += f"Dialogue: 0,{ts(0)},{ts(T)},Card,,0,0,0,,{{\\p1\\c&H000000&\\1a&H90&\\blur12\\pos(0,1700)}}m 0 0 l 1080 0 l 1080 220 l 0 220{{\\p0}}\n"
     pop = r"{\fad(60,60)\t(0,90,\fscx106\fscy106)\t(90,180,\fscx100\fscy100)}"
     for s in c.j["subtitles"]:
         a, b = c.span(*s["t"])
@@ -65,7 +68,7 @@ Dialogue: 0,{ts(0)},{ts(T)},Attr,,0,0,0,,{c.j['attribution']}
         st += f"Dialogue: 1,{ts(a)},{ts(b)},Laugh,,0,0,0,,{{\\fad(80,0)}}{r.get('text', '(객석 폭소)')}\n"
     if c.closing:
         k = c.closing; L1, L2 = k["lines"]
-        st += f"Dialogue: 2,{ts(TM)},{ts(T)},Card,,0,0,0,,{{\\fad(250,0)\\p1\\c&H000000&\\1a&H{k.get('dim', '50')}&\\pos(0,{c.layout['stage_y']})}}m 0 0 l 1080 0 l 1080 1350 l 0 1350{{\\p0}}\n"
+        st += f"Dialogue: 2,{ts(TM)},{ts(T)},Card,,0,0,0,,{{\\fad(250,0)\\p1\\c&H000000&\\1a&H{k.get('dim', '50')}&\\pos(0,{c.layout['stage_y']})}}m 0 0 l 1080 0 l 1080 {c.layout['stage'][1]} l 0 {c.layout['stage'][1]}{{\\p0}}\n"
         st += f"Dialogue: 3,{ts(TM + 0.15)},{ts(T)},CardTag,,0,0,0,,{{\\fad(200,0)}}{k['tag']}\n"
         st += f"Dialogue: 3,{ts(TM + 0.25)},{ts(T)},CardL1,,0,0,0,,{{\\fad(200,0)}}{L1}\n"
         st += (f"Dialogue: 3,{ts(c.voice_at + k['line2_at'])},{ts(T)},CardL2,,0,0,0,,"
@@ -96,12 +99,33 @@ def graph(c):
     ain = "".join(f"[a{tags[i]}]" for i in range(len(c.segments)))
     fc += (f"{ain}concat=n={len(c.segments)}:v=0:a=1,aformat=sample_rates=48000:channel_layouts=stereo,"
            f"highpass=f={A['highpass']},acompressor={A['comp']},alimiter=limit={A['pre_limit']}:attack=1:release=50:level=false")
+    if A.get("src_db"):
+        fc += f",volume={A['src_db']}dB"
+    fc += f",apad=whole_dur={T:.3f}[ah];"
+    mix, k = ["[ah]"], 1
+    vo = []
     if c.closing:
         ms = int(c.voice_at * 1000)
-        fc += (f",apad=whole_dur={T:.3f}[ah];[1:a]adelay={ms}|{ms},apad=whole_dur={T:.3f}[an];"
-               f"[ah][an]amix=inputs=2:normalize=0:duration=first[a0]")
-    else:
-        fc += "[a0]"
+        fc += f"[{k}:a]adelay={ms}|{ms},apad=whole_dur={T:.3f}[an];"; vo.append("[an]"); k += 1
+    for i, n in enumerate(c.j.get("narration", [])):     # optional voice-over lines over the body (output seconds)
+        ms = int(n["at"] * 1000)
+        fc += f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms},apad=whole_dur={T:.3f}[n{i}];"
+        vo.append(f"[n{i}]"); k += 1
+    if vo:
+        fc += f"{''.join(vo)}amix=inputs={len(vo)}:normalize=0:duration=first,asplit=2[vo][vk];"
+        mix.append("[vo]")
+    mu = c.j.get("music")
+    if mu:                                               # optional BGM, ducked under every voice line
+        fc += (f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:{T:.3f},volume={mu.get('db', -20)}dB,"
+               f"afade=t=in:d=0.5,afade=t=out:st={T - 1.5:.3f}:d=1.5,apad=whole_dur={T:.3f}[mb];")
+        if vo:
+            fc += f"[mb][vk]sidechaincompress=threshold=0.02:ratio=6:attack=20:release=350[md];"
+        else:
+            fc += "[mb]anull[md];"
+        mix.append("[md]")
+    elif vo:
+        fc += "[vk]anullsink;"
+    fc += f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first[a0]" if len(mix) > 1 else "[ah]anull[a0]"
     return fc
 
 
@@ -117,6 +141,10 @@ def build(c, log=print):
         if not na.exists():
             raise SystemExit(f"closing voice missing: {na} (python -m studio clip voice {c.dir})")
         ins += ["-i", str(na)]
+    for n in c.j.get("narration", []):
+        ins += ["-i", str(c.dir / n["audio"])]
+    if c.j.get("music"):
+        ins += ["-i", str(c.dir / c.j["music"]["file"])]
     fc = graph(c); A = c.audio
     tgt = f"I={A['lufs']}:TP={A['tp']}:LRA={A['lra']}"
     m = subprocess.run(["ffmpeg", "-hide_banner", *ins, "-filter_complex", fc + f";[a0]loudnorm={tgt}:print_format=json[ao]",

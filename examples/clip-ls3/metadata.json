@@ -1,0 +1,55 @@
+{
+ "title": "해병대가 시험한 로봇 노새, 왜 창고로 갔을까? #Shorts",
+ "description": "미 국방부 DARPA가 5년간 약 4,200만 달러를 들여 개발한 4족 보행 로봇 '로봇 노새' LS3(Legged Squad Support System). 180kg(400파운드)의 짐을 지고 병사를 따라 걷고, 넘어져도 스스로 일어섰지만, 미 해병대는 2015년 말 이 로봇을 보류했습니다. 가장 큰 이유는 잔디깎이 같은 가솔린 엔진 소음이 부대 위치를 드러낸다는 점이었습니다.\n\n영상: 2014년 7월, 미 해병대 3연대 3대대와 LS3의 야전 시험(RIMPAC 훈련) 장면. 원본 영상에는 대사가 없어, 내용은 채널 내레이션으로 설명했습니다.\n(편집: 같은 영상의 서로 다른 장면 네 곳을 이어 붙였고, 장면이 바뀌는 지점은 화면 확대로 표시했습니다.)\n\n내레이션과 마지막 '채널 코멘트'(AI도 결국 데모가 아니라 현장에서 살아남아야 합니다)는 저희 채널의 해석입니다. 내레이션은 AI 음성(ElevenLabs), 배경음악은 AI 생성 음악입니다.\n\n여러분 회사에서 '데모는 멋졌는데 현장에선 못 쓴' AI가 있었나요? 댓글로 알려주세요.\n\n출처: LS3 in action along side 3-3 Marines (Sgt. William Holdaway, 미 국방부 DVIDS)\nhttps://www.dvidshub.net/video/349764/ls3-action-along-side-3-3-marines\n원본 파일: https://commons.wikimedia.org/wiki/File:349764-LS3_in_action_along_side_3-3_Marines.webm\n라이선스: 퍼블릭 도메인(미국 연방정부 저작물, PD-USGov-Military)\n참고 기사: Military.com (2015.12.22) https://www.military.com/daily-news/2015/12/22/marine-corps-shelves-futuristic-robo-mule-due-to-noise-concerns.html\nArs Technica (2015.12.29) https://arstechnica.com/information-technology/2015/12/us-militarys-ls3-robotic-mule-deemed-too-loud-for-real-world-combat/\n\n#Shorts #AI #로봇 #DARPA #보스턴다이나믹스 #AI역사",
+ "tags": [
+  "AI",
+  "로봇",
+  "DARPA",
+  "LS3",
+  "로봇 노새",
+  "보스턴다이나믹스",
+  "Boston Dynamics",
+  "해병대",
+  "AI 역사",
+  "robot mule"
+ ],
+ "categoryId": "28",
+ "defaultLanguage": "ko",
+ "defaultAudioLanguage": "ko",
+ "madeForKids": false,
+ "containsSyntheticMedia": true,
+ "privacyStatus": "private",
+ "file": "/workspace/video-studio/clips/ls3/out/ls3_robomule_short.mp4",
+ "source": {
+  "title": "LS3 in action along side 3-3 Marines",
+  "publisher": "U.S. Department of Defense (DVIDS), Sgt. William Holdaway",
+  "date": "2014-07-10",
+  "page": "https://commons.wikimedia.org/wiki/File:349764-LS3_in_action_along_side_3-3_Marines.webm",
+  "license": "Public domain, US federal government work (17 U.S.C. 105), PD-USGov-Military",
+  "segments_sec": [
+   [
+    26.0,
+    30.0
+   ],
+   [
+    45.5,
+    53.0
+   ],
+   [
+    108.0,
+    117.0
+   ],
+   [
+    141.0,
+    154.0
+   ]
+  ]
+ },
+ "closing_commentary": {
+  "text": "AI도 결국, 데모가 아니라 현장에서 살아남아야 합니다.",
+  "voice": "ElevenLabs Bin jB1Cifc2UQbq1gR3wnb0, eleven_multilingual_v2, speed 1.2",
+  "start_sec": 33.5,
+  "duration_sec": 4.0,
+  "label": "channel's interpretation (not the speaker's words)"
+ }
+}
