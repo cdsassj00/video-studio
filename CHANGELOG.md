@@ -3,6 +3,13 @@
 One entry per change set; one article = one commit (see docs/articles/README.md). Versions: new rule/style/job =
 minor, fix = patch, layout change = major.
 
+## 2.7.0 — 2026-10-15 — premium 9:16 fx presets
+- New `templates/fx-presets/`: generic three.js/GLSL engine + `render.cjs` (stills / range / full 30 fps, silent `beats`
+  preview or subtitles.json) + `presets.js` helpers (kf, takeaway, question, cta, endcard, prompt card).
+- Presets: SDF chrome melt → core, glass shard swarm text → vortex → text, glass cell division (refraction + RGB
+  fringe), thumbnail card cascade → wall, spreadsheet cells → scatter + regression; motion blur + DOF post.
+- Examples + reference stills/contact sheet; motion-piece SKILL section, start-here row, README line.
+
 ## 2.6.0 — 2026-10-13 — newcomer auto-routing + plain-language start-here
 - start-here: plain numbered 3-question menu (what / vertical-landscape / look; clip and loop sub-options) with no
   internal names, plus an agent-only answer -> skill/style/example mapping table; broader KO+EN trigger words.

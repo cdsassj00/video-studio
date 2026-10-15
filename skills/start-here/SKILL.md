@@ -55,6 +55,7 @@ Skip any question the request already answers (e.g. "매일 AI 뉴스" answers a
 | Q1-3 상품 | `product-shorts` | Q3: 1→motion, 6→story, 7→footage | `examples/story-foilseal` |
 | Q1-4 실제 영상 | `clip-shorts` (license gate first) | 4a 자막만 / 4b +시사점 카드 / 4c fill+narration+music | 4a `examples/clip-classic`, 4b `examples/clip-hearing`, 4c `examples/clip-ls3` |
 | Q1-5 3D 루프 | `motion-piece` | 2D→piece2d, 3D→piece3d | `examples/pieces` |
+| 프리미엄 3D 모션 쇼츠 (광고 훅, "어떻게 만들었지") | `narrated-video` + `templates/fx-presets` | melt / swarm / mito / cascade / scatter | `templates/fx-presets/stills/contact.png` |
 | Q1-6 자료 설명 | `narrated-video` (content only, no slideshow) | Q3 1/2/3 | `examples/motion-morph` |
 | Q2-1 / Q2-2 | — | 9:16 <60 s / 16:9 3-10 min | — |
 | Q3-1 그래픽 | — | motion (MS.K components) | `examples/motion-ainews`, `examples/motion-morph`, `examples/motion-panicbar` |

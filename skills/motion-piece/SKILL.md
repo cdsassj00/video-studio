@@ -35,3 +35,11 @@ beat-grid, design-tokens, harness, reference-analysis, copy-fit, scene-boundarie
 6. `piece probe` → `piece sound` (sample cues are onset-aligned) → `piece qa --fmt sq` (and vt) →
    `python -m studio cues pieces/<name>` (event vs audible frame) → `piece gif` → `piece log "weak spots"`.
 Honest limits: CPU raymarch ≈ 1 h per 1080 format at blur 4; no realistic faces/live action.
+
+## Premium 9:16 fx presets (narrated Shorts, ad hooks)
+For "이거 어떻게 만들었지" motion behind narration use `templates/fx-presets/` (README + `stills/contact.png`):
+`melt` SDF chrome slabs → glowing core · `swarm` glass shards text → vortex → new text · `mito` refracting glass
+cell division with chromatic fringe + labels · `cascade` thumbnail cards tunnel → wall (`--list` image URLs/paths) ·
+`swarm line:true` spreadsheet cells shatter → scatter + regression. Built-in motion blur + DOF + cut flash/shake.
+Copy the folder into the episode, write a `cfg.js` (scenes from subtitle starts), `node render.cjs cfg.js --subs …`.
+Stills first (`--still`), user OK, then full render.

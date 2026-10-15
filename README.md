@@ -15,6 +15,7 @@
 2층  styles/ + templates/   그림 스타일·프리셋 (옵션, 한 영상 안에서 섞기 가능)
      story(생성 이미지·영상) · motion · whiteboard · scrapbook · capture · chart · footage
      + 모션 피스 룩 piece2d / piece3d(three.js·레이마칭)
+     + 프리미엄 9:16 fx 프리셋 templates/fx-presets (크롬 멜트·유리 파편 스웜·세포 분열·카드 캐스케이드·셀→산점도, 모션블러+DOF)
 1층  core/        공용 엔진 (한 벌만): 형식(9:16·16:9·1:1) · 내레이션+단어 타이밍 · 자막 · 음악/효과음 믹스
      · 헤드리스 렌더(core/web) · QA · 업로드 · 피스 도구(core/piece) · 클립 도구(core/clip)
      core/rules/  모든 스타일이 따르는 공통 규칙: 숫자 프롬프트 · 모션 숫자표 · 프레임 비평 루프
