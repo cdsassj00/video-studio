@@ -3,6 +3,12 @@
 One entry per change set; one article = one commit (see docs/articles/README.md). Versions: new rule/style/job =
 minor, fix = patch, layout change = major.
 
+## 2.7.1 — 2026-10-16 — daily news Shorts rotate styles
+- daily-news-shorts: mandatory "스타일 선택" step (history log, never reuse last 2 styles, least-used of last 5, topic -> style map,
+  vary palette/composition/opening, STYLE.txt, fx-preset still check); step 5 no longer hard-codes `ainews`/`capture`; report adds
+  "오늘 스타일: X (이유)".
+- New `episodes/ai_news_style_log.txt` (date|style|topic) with 10-10..10-16 backfilled as "(추정)".
+
 ## 2.7.0 — 2026-10-15 — premium 9:16 fx presets
 - New `templates/fx-presets/`: generic three.js/GLSL engine + `render.cjs` (stills / range / full 30 fps, silent `beats`
   preview or subtitles.json) + `presets.js` helpers (kf, takeaway, question, cta, endcard, prompt card).
