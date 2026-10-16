@@ -1,0 +1,12 @@
+{
+  "name": "video-studio-marketplace",
+  "interface": {"displayName": "Video Studio"},
+  "plugins": [
+    {
+      "name": "video-studio",
+      "source": {"source": "url", "url": "https://github.com/cdsassj00/video-studio.git"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    }
+  ]
+}

@@ -85,6 +85,15 @@ story·footage·chart 는 렌더러가 달라서 아직 섞을 수 없어요.
 `skills/ingest-article/SKILL.md` 와 `docs/articles/README.md` 를 따라요. 아티클 하나 = 기록 하나(`docs/articles/<날짜>-<제목>.md`)
 + 바뀐 파일 + 전후 비교 샘플 + CHANGELOG 한 줄 = 커밋 하나. 기법은 가장 낮은 층에 넣어요(규칙 → 엔진 → 스타일/프리셋 → 부품 → 스킬 단계).
 
+## Codex / ChatGPT 플러그인으로 설치
+
+```
+codex plugin marketplace add cdsassj00/video-studio
+```
+
+GitHub 에서 설치하세요. 로컬 폴더를 통째로 복사하지 마세요 (episodes/clips/pieces 는 gitignore 대상이며 약 12GB).
+매니페스트: `plugin.json`, `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`.
+
 ## Cursor 플러그인으로 쓰기
 - 로컬: 저장소 폴더를 `~/.cursor/plugins/local/video-studio/` 에 두고(복사 또는 심볼릭 링크) Developer: Reload Window.
   `.cursor-plugin/plugin.json` 의 `"skills": "./skills/"` 로 스킬 7개가 잡혀요 (입구: start-here). 명령은 저장소 루트에서 실행해요.

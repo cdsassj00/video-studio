@@ -3,6 +3,13 @@
 One entry per change set; one article = one commit (see docs/articles/README.md). Versions: new rule/style/job =
 minor, fix = patch, layout change = major.
 
+## 2.7.2 — 2026-10-16 — Codex / ChatGPT plugin manifests
+- Added root `plugin.json` (portable Agent Plugins manifest), `.codex-plugin/plugin.json` (skills path + interface) and
+  `.agents/plugins/marketplace.json`. v2.7.1 only had `.cursor-plugin`, so Codex/ChatGPT install showed a plugin error.
+- Install: `codex plugin marketplace add cdsassj00/video-studio` (from GitHub). Do not copy the whole local folder:
+  episodes/clips/pieces are gitignored and ~12GB.
+- `.cursor-plugin/plugin.json` version bumped to 2.7.2.
+
 ## 2.7.1 — 2026-10-16 — daily news Shorts rotate styles
 - daily-news-shorts: mandatory "스타일 선택" step (history log, never reuse last 2 styles, least-used of last 5, topic -> style map,
   vary palette/composition/opening, STYLE.txt, fx-preset still check); step 5 no longer hard-codes `ainews`/`capture`; report adds

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "video-studio",
+  "version": "2.7.2",
+  "description": "Korean video studio: narrated videos, daily news Shorts, product Shorts, motion pieces, clip Shorts. Start with the start-here skill. Needs Node, ffmpeg, Python and an ElevenLabs key.",
+  "author": {"name": "Work by AX"},
+  "repository": "https://github.com/cdsassj00/video-studio",
+  "keywords": ["youtube-shorts","video","motion-graphics","korean","tts"]
+}
