@@ -3,6 +3,13 @@
 One entry per change set; one article = one commit (see docs/articles/README.md). Versions: new rule/style/job =
 minor, fix = patch, layout change = major.
 
+## 2.8.0 — 2026-10-16 — onetake: one-take camera, narration-synced reactions, finish pass, SFX
+- New `templates/fx-presets/onetake/` (generic; palette/font/logo in `CFG.theme`, no channel look): subject generators (`car, arch, rocket, ring, text, grid, sphere, cloud`),
+  shard-morph scene graph + Catmull-Rom camera path, word-timestamp reactions (pulse/split/roll/count/highlight) with word-level subtitles,
+  finish pass (grain, bloom, reflections, contact shadow, vignette, motion blur; default on), `events.json` + `sfx/sfx_mix.py` (whoosh/hit/tick, ducking, -14 LUFS).
+- Sample: `episodes/onetake-roadster` (new Tesla Roadster reveal; sources in facts.md). Docs: motion-piece SKILL, fx-presets README, start-here row.
+- Versions bumped to 2.8.0 (includes 2.7.2 manifests).
+
 ## 2.7.2 — 2026-10-16 — Codex / ChatGPT plugin manifests
 - Added root `plugin.json` (portable Agent Plugins manifest), `.codex-plugin/plugin.json` (skills path + interface) and
   `.agents/plugins/marketplace.json`. v2.7.1 only had `.cursor-plugin`, so Codex/ChatGPT install showed a plugin error.

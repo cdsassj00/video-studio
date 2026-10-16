@@ -40,3 +40,7 @@ SwiftShader CPU ≈ 0.3–1 s/frame; 45 s Short ≈ 15–40 min. Mix narration/m
 Copy the folder into the episode before editing. Copy rules still apply: no claims the creator can't back up;
 opinions labelled. Known limits: `melt`'s first second is sparse (start `p` at ~0.1 if it looks empty); long
 lines auto-shrink but check edges.
+
+
+## v2.8.0 — onetake (one-take camera, narration-synced reactions, finish pass, SFX)
+See `onetake/README.md`. `node templates/fx-presets/onetake/render.cjs <cfg> --words words.json` + `onetake/sfx/sfx_mix.py`. Theme (palette/font/logo) is config; no channel look in the skill.

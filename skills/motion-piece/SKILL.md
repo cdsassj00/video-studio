@@ -43,3 +43,10 @@ cell division with chromatic fringe + labels · `cascade` thumbnail cards tunnel
 `swarm line:true` spreadsheet cells shatter → scatter + regression. Built-in motion blur + DOF + cut flash/shake.
 Copy the folder into the episode, write a `cfg.js` (scenes from subtitle starts), `node render.cjs cfg.js --subs …`.
 Stills first (`--still`), user OK, then full render.
+
+### One-take upgrades (v2.8.0, generic — `templates/fx-presets/onetake/README.md`)
+1. **One-take camera**: `subjects` morph into each other under one smooth camera path (`camera` keyframes, no cuts).
+2. **Narration-synced reactions**: `reactions` match words in `words.json` → pulse / split / roll / count-up / highlight on the spoken keyword.
+3. **Finish pass** (default on): grain, bloom, glass+floor reflections, contact shadow, vignette, motion blur — `finish:{…}` switches.
+4. **Sound design**: render emits `events.json`; `sfx/sfx_mix.py` adds whoosh/hit/tick, ducks music, −14 LUFS.
+Theme (palette/font/logo) is `CFG.theme` — never hard-code a channel look into the shared skill. Sample: `episodes/onetake-roadster`.

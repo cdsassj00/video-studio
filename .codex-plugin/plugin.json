@@ -1,6 +1,6 @@
 {
   "name": "video-studio",
-  "version": "2.7.2",
+  "version": "2.8.0",
   "description": "Korean video studio: narrated videos, daily news Shorts, product Shorts, motion pieces, clip Shorts. Start with the start-here skill. Needs Node, ffmpeg, Python and an ElevenLabs key.",
   "author": {"name": "Work by AX"},
   "repository": "https://github.com/cdsassj00/video-studio",
