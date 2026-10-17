@@ -1,0 +1,13 @@
+{
+  "name": "work-by-ax",
+  "description": "Work by AX plugins",
+  "owner": {"name": "Work by AX"},
+  "plugins": [
+    {
+      "name": "video-studio",
+      "source": "./",
+      "description": "Korean video studio: narrated videos, daily news Shorts, product Shorts, motion pieces, clip Shorts. Start with the start-here skill.",
+      "version": "2.8.1"
+    }
+  ]
+}

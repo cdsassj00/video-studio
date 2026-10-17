@@ -25,6 +25,7 @@
 ## 폴더
 ```
 video-studio/
+├─ .claude-plugin/              Claude Code 플러그인 + 마켓플레이스 매니페스트
 ├─ .cursor-plugin/plugin.json   Cursor 플러그인 매니페스트 (skills/ 를 스킬로 인식)
 ├─ skills/<job>/SKILL.md         3층 스킬 7개 (start-here 가 입구)
 ├─ studio.py                     명령 입구: python -m studio ... (예전 shorts-studio 와 같은 명령 + piece ...)
@@ -84,6 +85,24 @@ story·footage·chart 는 렌더러가 달라서 아직 섞을 수 없어요.
 ## 새 아티클 반영하기
 `skills/ingest-article/SKILL.md` 와 `docs/articles/README.md` 를 따라요. 아티클 하나 = 기록 하나(`docs/articles/<날짜>-<제목>.md`)
 + 바뀐 파일 + 전후 비교 샘플 + CHANGELOG 한 줄 = 커밋 하나. 기법은 가장 낮은 층에 넣어요(규칙 → 엔진 → 스타일/프리셋 → 부품 → 스킬 단계).
+
+## Claude Code 플러그인으로 설치
+
+```
+/plugin marketplace add cdsassj00/video-studio
+/plugin install video-studio@work-by-ax
+```
+
+비공개 저장소라 GitHub 로그인(git 자격 증명)이 되어 있어야 해요. 설치 후 새 세션에서 `/video-studio:start-here` 로 시작해요.
+플러그인은 저장소 전체를 캐시에 복사하므로 `templates/`, `core/`, `styles/` 가 스킬과 같이 들어가요 (`${CLAUDE_PLUGIN_ROOT}`).
+매니페스트: `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`.
+
+### 수동 복사 (플러그인 없이)
+저장소를 한 폴더에 두고, 스킬 폴더만 스킬 위치에 복사해요. 스킬이 저장소 루트를 "두 단계 위"로 찾으므로 저장소 전체를 같이 두는 게 안전해요
+(예: 저장소를 `~/.claude/skills/video-studio` 에 두고 `skills/*` 7개를 `~/.claude/skills/` 로 복사하면 경로가 어긋날 수 있어요. 어긋나면 저장소 전체를 심볼릭 링크로 연결).
+- Claude Code: `~/.claude/skills/` (윈도우 `%USERPROFILE%\.claude\skills\`)
+- Codex: `%USERPROFILE%\.agents\skills\` (맥/리눅스 `~/.agents/skills/`)
+복사 후 세션을 새로 열어야 보여요.
 
 ## Codex / ChatGPT 플러그인으로 설치
 

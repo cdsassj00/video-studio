@@ -3,6 +3,12 @@
 One entry per change set; one article = one commit (see docs/articles/README.md). Versions: new rule/style/job =
 minor, fix = patch, layout change = major.
 
+## 2.8.1 — 2026-10-17 — Claude Code plugin
+- Added `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (marketplace `work-by-ax`, plugin source `./`).
+  Install: `/plugin marketplace add cdsassj00/video-studio` then `/plugin install video-studio@work-by-ax`.
+- README: Claude Code install + manual copy (`~/.claude/skills`, Codex `%USERPROFILE%\.agents\skills`); start-here notes `${CLAUDE_PLUGIN_ROOT}`.
+- All manifests (plugin.json, .codex-plugin, .cursor-plugin) bumped to 2.8.1.
+
 ## 2.8.0 — 2026-10-16 — onetake: one-take camera, narration-synced reactions, finish pass, SFX
 - New `templates/fx-presets/onetake/` (generic; palette/font/logo in `CFG.theme`, no channel look): subject generators (`car, arch, rocket, ring, text, grid, sphere, cloud`),
   shard-morph scene graph + Catmull-Rom camera path, word-timestamp reactions (pulse/split/roll/count/highlight) with word-level subtitles,

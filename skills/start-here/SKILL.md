@@ -11,7 +11,7 @@ description: >-
 ---
 # Start here (video-studio router)
 
-Repo root = two folders up from this file (agent box: `/workspace/video-studio`); every command is
+Repo root = two folders up from this file (agent box: `/workspace/video-studio`; installed as a Claude Code plugin: `${CLAUDE_PLUGIN_ROOT}`, which holds `templates/`, `core/`, `styles/`; if copied by hand, keep the whole repo next to the skills, never copy `skills/*` alone); every command is
 `python -m studio ...` run there. Works in any agent: plain shell + file reads are enough. Tool names like Cursor's
 `Shell` / `Read` / `CopyToBox` are optional conveniences, never required.
 
