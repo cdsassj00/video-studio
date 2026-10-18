@@ -3,7 +3,7 @@
 const K='assets/vendor/kitbitz/svg/';
 const HOLD=.4;window.ANCHORS=['챗봇','에이전트는','말만','이제는','여러분은'];   // word that starts scenes 2..6; retime.cjs delays narration there when a draw needs more time
    // rule: scene length >= draw end + HOLD  (see ../README.md)
-window.CFG={duration:W=>W[W.length-1].end+1.6,
+window.CFG={duration:W=>W.length?W[W.length-1].end+1.6:24,
  theme:{bg:'#fbf9f3',subY:1500,subColor:'#1b1b1b',subShadow:'none',ink:'#1b1b1b',blue:'#2563eb',red:'#e11d48',green:'#16a34a'},
  assets:{terminal:K+'cyberpunk-computer-terminal.svg',radio:K+'ruins-radio-console.svg',robot:K+'space-robot-control-panel.svg',
    target:K+'medieval-bullseye-target-with-arrows.svg',map:K+'pirate-treasure-map-scroll.svg',clock:K+'interior-wall-clock.svg',
