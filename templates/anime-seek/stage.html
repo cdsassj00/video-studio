@@ -1,0 +1,48 @@
+<!doctype html><meta charset=utf-8>
+<style>
+@font-face{font-family:Pretendard;src:url(../../core/web/fonts/pretendard.woff2);font-weight:100 900}
+@font-face{font-family:BHS;src:url(../../core/web/fonts/BlackHanSans-Regular.ttf)}
+@font-face{font-family:Pen;src:url(../../core/web/fonts/NanumPenScript.woff2)}
+html,body{margin:0;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Pretendard,sans-serif}
+#stage *{box-sizing:border-box}
+.abs{position:absolute}
+#sub{position:absolute;left:60px;right:60px;top:1500px;text-align:center;font:800 62px/1.25 Pretendard;color:#fff;
+  text-shadow:0 0 6px rgba(0,0,0,.9),0 4px 18px rgba(0,0,0,.6);word-break:keep-all}
+#sub span{opacity:.55}#sub span.on{opacity:1}
+</style>
+<div id=stage></div>
+<script src="../vendor/animejs/anime.umd.min.js"></script>
+<script src="anime-seek.js"></script>
+<script>
+/* window.init(CFG, words, assets) ; window.frame(t seconds). CFG={duration,theme,assets:{name:relpath},build(ctx)} */
+let AS,CFGx,W=[],SUB=[];window.EVENTS=[];
+window.init=(CFG,words,assets)=>{
+  CFGx=CFG;W=words||[];const st=document.getElementById('stage');
+  st.style.background=(CFG.theme&&CFG.theme.bg)||'#fff';
+  AS=AnimeSeek.create({duration:CFG.duration*1000});
+  // subtitle groups (<=14 chars or sentence end)
+  let g=[];W.forEach((w,i)=>{g.push(i);const L=g.reduce((a,j)=>a+W[j].word.length+1,0);
+    if(/[.?!]$/.test(w.word)||L>14||i===W.length-1){SUB.push({a:W[g[0]].start,b:W[i].end,ix:[...g]});g=[]}});
+  SUB.forEach((s,k)=>{s.b=Math.max(s.b,(SUB[k+1]?SUB[k+1].a:CFG.duration)-.02)});
+  const sub=document.createElement('div');sub.id='sub';sub.style.top=((CFG.theme&&CFG.theme.subY)||1500)+'px';
+  if(CFG.theme&&CFG.theme.subColor)sub.style.color=CFG.theme.subColor;if(CFG.theme&&CFG.theme.subShadow!==undefined)sub.style.textShadow=CFG.theme.subShadow;
+  sub.style.zIndex=50;st.appendChild(sub);
+  const ctx={AS,stage:st,words:W,theme:CFG.theme||{},assets,
+    // sound cue for the mixer: kind whoosh|hit|tick at t seconds (gain 0-1)
+    sfx:(t,kind='hit',gain=.4)=>window.EVENTS.push({t:+t.toFixed(3),kind,gain}),
+    // time (s) at which the n-th occurrence of a spoken word (string or RegExp) starts; falls back to dflt
+    at:(m,nth=0,dflt=0)=>{const r=W.filter(w=>m instanceof RegExp?m.test(w.word):w.word.includes(m));return r[nth]?r[nth].start:dflt},
+    el:(html,css={},parent=st)=>{const d=document.createElement('div');d.className='abs';d.innerHTML=html||'';Object.assign(d.style,css);parent.appendChild(d);return d},
+    svg:(name,css={},parent=st)=>{const d=document.createElement('div');d.className='abs';d.innerHTML=assets[name];Object.assign(d.style,css);
+      const s=d.querySelector('svg');s.style.width='100%';s.style.height='100%';s.setAttribute('preserveAspectRatio','xMidYMid meet');s.style.overflow='visible';parent.appendChild(d);return d}};
+  CFG.build(ctx);
+  AS.seek(CFG.duration*1000);AS.seek(0);   // warm-up: every tween writes its inline styles once, so frame(t) never depends on visit order
+  window.__ready=true;return CFG.duration;
+};
+window.frame=t=>{AS.seek(t*1000);const sub=document.getElementById('sub');
+  const s=SUB.find(s=>t>=s.a-.05&&t<s.b);
+  sub.innerHTML=s?s.ix.map(j=>`<span class="${t>=W[j].start-.02?'on':''}">${W[j].word}</span>`).join(' '):'';
+  sub.style.display=CFGx.subs===false?'none':'block';
+  if(CFGx.onFrame)CFGx.onFrame(t)};
+</script>

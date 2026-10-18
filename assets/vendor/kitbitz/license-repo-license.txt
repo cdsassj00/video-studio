@@ -1,0 +1,58 @@
+URL: https://github.com/CaptExcellent/kits-library-assets/blob/main/LICENSE.md
+Captured: 2026-10-18T03:49:49.699Z
+
+Skip to content
+Navigation Menu
+Platform
+Solutions
+Resources
+Open Source
+Enterprise
+Pricing
+Sign in
+Sign up
+CaptExcellent
+kits-library-assets
+Repository navigation
+Code
+Issues
+Pull requests
+Actions
+Projects
+Security and quality
+Insights
+Files
+main
+kits
+.gitignore
+AGENTS.md
+CLAUDE.md
+LICENSE.md
+README.md
+Breadcrumbs
+kits-library-assets
+/LICENSE.md
+Latest commit
+CaptExcellent
+Document CC0 asset licensing
+ea1f1de
+ · 
+History
+History
+File metadata and controls
+Preview
+Code
+Blame
+19 lines (15 loc) · 909 Bytes
+Raw
+CC0 1.0 Universal
+
+To the extent that the rights holders own or control copyright and related rights, the original illustration assets in this repository are dedicated to the public domain under the CC0 1.0 Universal Public Domain Dedication.
+
+You may copy, modify, and distribute these assets, including for commercial purposes, without asking permission. Attribution is not required, although a credit to Kits Library is appreciated.
+
+CC0 does not grant patent, trademark, publicity, or privacy rights. It does not apply to third-party names, brands, trademarks, or other material that the rights holders do not own. The assets are provided without warranties, and use of an asset must not imply endorsement by Kits Library or another depicted party.
+
+The full legal code is available at https://creativecommons.org/publicdomain/zero/1.0/legalcode.
+
+ 

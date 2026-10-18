@@ -44,6 +44,9 @@ cell division with chromatic fringe + labels · `cascade` thumbnail cards tunnel
 Copy the folder into the episode, write a `cfg.js` (scenes from subtitle starts), `node render.cjs cfg.js --subs …`.
 Stills first (`--still`), user OK, then full render.
 
+### anime.js + CC0 assets (v2.9.0, generic — `templates/anime-seek/README.md`)
+Hand-drawn line-draw (Kitbitz SVG, `AS.draw`) and floating 3D icon cards (3dicons) on a seekable anime.js timeline: `render.cjs <cfg.js> --words words.json`. Assets and licences: `assets/vendor/SOURCES.md` (CC0 only; re-verify before adding). Obey the 4 rules in the README (one tween per property, `AS.stroke` for dashes, pure-of-t motion, run `test-seek.cjs`).
+
 ### One-take upgrades (v2.8.0, generic — `templates/fx-presets/onetake/README.md`)
 1. **One-take camera**: `subjects` morph into each other under one smooth camera path (`camera` keyframes, no cuts).
 2. **Narration-synced reactions**: `reactions` match words in `words.json` → pulse / split / roll / count-up / highlight on the spoken keyword.

@@ -3,6 +3,13 @@
 One entry per change set; one article = one commit (see docs/articles/README.md). Versions: new rule/style/job =
 minor, fix = patch, layout change = major.
 
+## 2.9.0 — 2026-10-18 — anime-seek (anime.js v4 seek adapter) + CC0 assets (Kitbitz, 3dicons)
+- New `templates/anime-seek/` (generic, no channel look): anime.js 4.5.0 vendored (`templates/vendor/animejs`, MIT notice kept), `anime-seek.js` adapter
+  (paused master timeline, `seek(ms)` per frame; `visible/stroke/draw` helpers), `stage.html` + `render.cjs` (stills / full video / `events.json`), `test-seek.cjs` (out-of-order seek = identical pixels).
+- New `assets/vendor/`: 70 Kitbitz SVGs + 58 3dicons V1 renders, all CC0, licence pages captured (txt + png), `SOURCES.md` (file, URL, licence, date). Premium/clay variants skipped.
+- Samples (private, not uploaded): `episodes/anime-wb` (whiteboard line-draw, Kitbitz) and `episodes/anime-cards` (floating 3dicons cards) — "AI 에이전트가 뭔가요", Bin voice, ElevenLabs music, SFX mix, -14 LUFS.
+- Docs: motion-piece SKILL, start-here rows, README. Versions bumped to 2.9.0.
+
 ## 2.8.1 — 2026-10-17 — Claude Code plugin
 - Added `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (marketplace `work-by-ax`, plugin source `./`).
   Install: `/plugin marketplace add cdsassj00/video-studio` then `/plugin install video-studio@work-by-ax`.

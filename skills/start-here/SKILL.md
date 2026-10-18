@@ -57,6 +57,7 @@ Skip any question the request already answers (e.g. "매일 AI 뉴스" answers a
 | Q1-5 3D 루프 | `motion-piece` | 2D→piece2d, 3D→piece3d | `examples/pieces` |
 | 프리미엄 3D 모션 쇼츠 (광고 훅, "어떻게 만들었지") | `narrated-video` + `templates/fx-presets` | melt / swarm / mito / cascade / scatter | `templates/fx-presets/stills/contact.png` |
 | 끊김 없는 원테이크 3D 모션 쇼츠 (카메라 이동 + 모핑 + 나레이션 키워드 반응 + 효과음) | `narrated-video` + `templates/fx-presets/onetake` | one-take camera / reactions / finish pass / SFX | `templates/fx-presets/onetake/README.md` |
+| 손그림 라인드로우 설명 쇼츠 (CC0 일러스트) / 떠다니는 3D 아이콘 카드 설명 쇼츠 | `narrated-video` + `templates/anime-seek` | anime.js seek adapter + `assets/vendor` | `templates/anime-seek/README.md` |
 | Q1-6 자료 설명 | `narrated-video` (content only, no slideshow) | Q3 1/2/3 | `examples/motion-morph` |
 | Q2-1 / Q2-2 | — | 9:16 <60 s / 16:9 3-10 min | — |
 | Q3-1 그래픽 | — | motion (MS.K components) | `examples/motion-ainews`, `examples/motion-morph`, `examples/motion-panicbar` |
