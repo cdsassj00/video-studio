@@ -18,7 +18,7 @@ html,body{margin:0;background:#000}
 /* window.init(CFG, words, assets) ; window.frame(t seconds). CFG={duration,theme,assets:{name:relpath},build(ctx)} */
 let AS,CFGx,W=[],SUB=[];window.EVENTS=[];
 window.init=(CFG,words,assets)=>{
-  CFGx=CFG;W=words||[];const st=document.getElementById('stage');
+  CFGx=CFG;W=words||[];if(typeof CFG.duration==='function')CFG.duration=CFG.duration(W);const st=document.getElementById('stage');
   st.style.background=(CFG.theme&&CFG.theme.bg)||'#fff';
   AS=AnimeSeek.create({duration:CFG.duration*1000});
   // subtitle groups (<=14 chars or sentence end)
@@ -30,7 +30,7 @@ window.init=(CFG,words,assets)=>{
   sub.style.zIndex=50;st.appendChild(sub);
   const ctx={AS,stage:st,words:W,theme:CFG.theme||{},assets,
     // sound cue for the mixer: kind whoosh|hit|tick at t seconds (gain 0-1)
-    sfx:(t,kind='hit',gain=.4)=>window.EVENTS.push({t:+t.toFixed(3),kind,gain}),
+    sfx:(t,kind='hit',gain=.4,dur)=>window.EVENTS.push(dur?{t:+t.toFixed(3),kind,gain,dur:+dur.toFixed(3)}:{t:+t.toFixed(3),kind,gain}),
     // time (s) at which the n-th occurrence of a spoken word (string or RegExp) starts; falls back to dflt
     at:(m,nth=0,dflt=0)=>{const r=W.filter(w=>m instanceof RegExp?m.test(w.word):w.word.includes(m));return r[nth]?r[nth].start:dflt},
     el:(html,css={},parent=st)=>{const d=document.createElement('div');d.className='abs';d.innerHTML=html||'';Object.assign(d.style,css);parent.appendChild(d);return d},

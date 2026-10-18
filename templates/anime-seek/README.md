@@ -8,6 +8,7 @@ Deterministic headless render of an **anime.js v4** timeline: paused master time
 | `../vendor/animejs/anime.umd.min.js` + `LICENSE.md` | anime.js 4.5.0, MIT (c) Julian Garnier (verified against github.com/juliangarnier/anime LICENSE.md) |
 | `anime-seek.js` | adapter: `AnimeSeek.create({duration})` → `add / set / call / seek / visible / stroke / draw` (main loop OFF) |
 | `stage.html` + `render.cjs` | 1080×1920 page + headless renderer (stills, ranges, full video, `events.json` for SFX) |
+| `retime.cjs` | enforces rule 6: reads each scene's draw end, inserts narration silence + shifts `words.json` where a scene would cut early (`--check` = verify) |
 | `test-seek.cjs` | determinism check: identical pixels for out-of-order seeks (`node test-seek.cjs [cfg.js]`) |
 | `examples/whiteboard-agent.cfg.js` | whiteboard Short: Kitbitz CC0 illustrations, **stroke line-draw → colour-in** (`AS.draw`) |
 | `examples/icon-cards-agent.cfg.js` | explainer Short: floating 3dicons CC0 cards (spring 3D flip, bob, contact shadow) |
@@ -30,3 +31,7 @@ python3 templates/fx-presets/onetake/sfx/sfx_mix.py --events .../out/events.json
 5. Assets: `assets/vendor/SOURCES.md` lists file, URL, licence, date. Only CC0 files are vendored; 3dicons "premium/clay/gradient" renders are **not** (licence not stated per variant).
    3dicons previews are 400 px RGB on white (no alpha): put them on white tiles with `mix-blend-mode:multiply`.
    Kitbitz SVGs are flat vector with filters: `AS.draw` outlines every path/rect/circle, then fades the fill in.
+6. **Scene length >= draw end + hold (0.4 s).** A scene may never cut (or fade out) before every illustration/marker in it has finished its line-draw *and* colour-in. `AS.draw()/AS.stroke()` set `AS.lastDraw={start,strokeEnd,end}` (ms); the cfg tracks the max `end` per scene and uses `cut = max(next narration cue - .1, drawEnd + .4)`.
+   When the narration cue is earlier than that, do not shorten the draw: run `node templates/anime-seek/retime.cjs <cfg> --words words.json --narration narration.mp3` (inserts silence before the next scene's anchor word, keeps `*.v1` originals), then `... --check` must print `OK`. Total length grows; keep Shorts <= ~30 s by using shorter draw durations (1.0-1.5 s) before adding pauses.
+7. **Draw SFX = the draw.** Record `ctx.sfx(start, 'scribble', gain, dur)` with `dur = (strokeEnd-start)/1000`; `sfx_mix.py` synthesises a swish of exactly that length (25 ms fades), so it begins with the first stroke and ends with the last, never after the cut. Don't use the fixed-length `whoosh` for draws.
+8. **No dots at the start of a line-draw.** A dash of length 0 with `stroke-linecap:round` paints a dot on every path before it starts: `AS.draw/stroke` keep `strokeOpacity` 0 until each path begins (one keyframed tween, rule 1) and use an `out(2)` ease so the first segment is long instead of dotted.

@@ -27,26 +27,35 @@
         if(b){kf.push({to:1,duration:Math.max(1,b-a-inMs-outMs),ease:'linear'},{to:0,duration:outMs,ease:'linear'})}
         tl.add(el,{opacity:kf},a);return api},
       /* draw ONE path on (marker underline, arrow, connector): unitless dash values so pathLength scaling stays valid */
-      stroke(path,p={}){path.setAttribute('pathLength','1');path.style.strokeDasharray='1 1';path.style.strokeDashoffset='1';path.style.strokeOpacity='1';
-        tl.add(path,{strokeDashoffset:[1,0],duration:p.dur||600,ease:p.ease||'inOut(2)'},p.at||0);return api},
+      stroke(path,p={}){path.setAttribute('pathLength','1');path.style.strokeDasharray='1 1';path.style.strokeDashoffset='1';path.style.strokeOpacity='0';
+        const at=p.at||0,dur=p.dur||600;   /* opacity 0 until the stroke starts: a round-cap dash of length 0 would show as a dot */
+        tl.add(path,{strokeOpacity:[0,1],duration:1,ease:'linear'},at);
+        tl.add(path,{strokeDashoffset:[1,0],duration:dur,ease:p.ease||'out(2)'},at);
+        api.lastDraw={start:at,strokeEnd:at+dur,end:at+dur};return api},
       /* line-draw an inlined <svg>: stroke offset 1->0 per shape (staggered), then fill fades 0->1 (the "colour-in") */
       draw(svg,p={}){
-        const at=p.at||0,dur=p.dur||1200,gap=p.stagger??Math.min(60,dur/ Math.max(1,svg.querySelectorAll('path,rect,circle,ellipse,polygon,line').length));
+        const at=p.at||0,dur=p.dur||1200,gap=p.stagger??Math.min(60,.5*dur/ Math.max(1,svg.querySelectorAll('path,rect,circle,ellipse,polygon,line').length));
         const els=[...svg.querySelectorAll('path,rect,circle,ellipse,polygon,line')].filter(e=>!e.closest('defs,clipPath,mask,filter'));
         const vb=svg.viewBox&&svg.viewBox.baseVal,bb=svg.getBoundingClientRect(),sc=vb&&vb.width?Math.min(bb.width/vb.width,bb.height/vb.height)||1:1;
         const stroke=p.stroke||'#1b1b1b',sw=(p.strokeWidth||2.4)/sc,   /* strokeWidth is in SCREEN px; non-scaling-stroke would break pathLength dashes */
         fillDur=p.fillDur||Math.round(dur*.55);
+        let sEnd=0,end=0;
         els.forEach((e,i)=>{
           const keep=e.getAttribute('fill')||'';e.dataset.fill=keep;
           e.setAttribute('pathLength','1');
           e.style.stroke=stroke;e.style.strokeWidth=sw;e.style.strokeLinecap='round';e.style.strokeLinejoin='round';
-          e.style.strokeDasharray='1 1';e.style.strokeDashoffset='1';e.style.strokeOpacity='1';
+          e.style.strokeDasharray='1 1';e.style.strokeDashoffset='1';e.style.strokeOpacity='0';
           const fo=e.getAttribute('fill-opacity');e.style.fillOpacity='0';e._fo=fo===null?1:+fo;
-          const t0=at+i*gap;
-          tl.add(e,{strokeDashoffset:[1,0],duration:Math.max(250,dur-i*gap*.5),ease:p.ease||'inOut(2)'},t0);
-          tl.add(e,{fillOpacity:[0,e._fo],duration:fillDur,ease:'linear'},at+dur*.6+i*gap*.5);
-          if(p.fadeStroke!==false)tl.add(e,{strokeOpacity:[1,0],duration:350,ease:'linear'},at+dur+fillDur*.5+i*gap*.6);
+          const t0=at+i*gap,sd=Math.max(250,dur-i*gap*.5),fillAt=at+dur*.6+i*gap*.5,fadeAt=at+dur+fillDur*.5+i*gap*.6;
+          /* ONE keyframed strokeOpacity tween: 0 (hidden, no round-cap dots) until this path starts, 1 while drawing, fade-out after the colour-in */
+          const kf=[{from:0,to:0,duration:Math.max(1,t0-at),ease:'linear'},{to:1,duration:1,ease:'linear'}];
+          if(p.fadeStroke!==false)kf.push({to:1,duration:Math.max(1,fadeAt-t0-1),ease:'linear'},{to:0,duration:350,ease:'linear'});
+          tl.add(e,{strokeOpacity:kf},at);
+          tl.add(e,{strokeDashoffset:[1,0],duration:sd,ease:p.ease||'out(2)'},t0);   /* out(2): fast first segment, not a slow dotted start */
+          tl.add(e,{fillOpacity:[0,e._fo],duration:fillDur,ease:'linear'},fillAt);
+          sEnd=Math.max(sEnd,t0+sd);end=Math.max(end,t0+sd,fillAt+fillDur,p.fadeStroke!==false?fadeAt+350:0);
         });
+        api.lastDraw={start:at,strokeEnd:sEnd,end};   /* ms: swish SFX = start..strokeEnd; scene must last >= end + hold */
         return api;
       }
     };
