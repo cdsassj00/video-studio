@@ -3,6 +3,12 @@
 One entry per change set; one article = one commit (see docs/articles/README.md). Versions: new rule/style/job =
 minor, fix = patch, layout change = major.
 
+
+## 2.10.0 — 2026-10-29 — cinematic-promo skill
+- New `skills/cinematic-promo/` (CDSA v7 trailer recipe: 5-act arc, ~1 s cuts on narration word timestamps, flat Pretendard type, orchestral score, silent name roll, search-bar ending; story prompt template, scripts for TTS+timestamps, timeline, cut plan, search ending, mix, STT check, storyboard). Same skill as video-marketplace `promo-ads` 1.2.0.
+- Vendored Lemo-Opuscar toolkit (MIT) at `templates/vendor/lemo-opuscar` for the film renderer.
+- start-here: new routing rows for cinematic promos.
+- Rule: every new video source/style goes into BOTH this repo and video-marketplace.
 ## 2.9.0 — 2026-10-18 — anime-seek (anime.js v4 seek adapter) + CC0 assets (Kitbitz, 3dicons)
 - New `templates/anime-seek/` (generic, no channel look): anime.js 4.5.0 vendored (`templates/vendor/animejs`, MIT notice kept), `anime-seek.js` adapter
   (paused master timeline, `seek(ms)` per frame; `visible/stroke/draw` helpers), `stage.html` + `render.cjs` (stills / full video / `events.json`), `test-seek.cjs` (out-of-order seek = identical pixels).

@@ -58,6 +58,7 @@ Skip any question the request already answers (e.g. "매일 AI 뉴스" answers a
 | 프리미엄 3D 모션 쇼츠 (광고 훅, "어떻게 만들었지") | `narrated-video` + `templates/fx-presets` | melt / swarm / mito / cascade / scatter | `templates/fx-presets/stills/contact.png` |
 | 끊김 없는 원테이크 3D 모션 쇼츠 (카메라 이동 + 모핑 + 나레이션 키워드 반응 + 효과음) | `narrated-video` + `templates/fx-presets/onetake` | one-take camera / reactions / finish pass / SFX | `templates/fx-presets/onetake/README.md` |
 | 손그림 라인드로우 설명 쇼츠 (CC0 일러스트) / 떠다니는 3D 아이콘 카드 설명 쇼츠 | `narrated-video` + `templates/anime-seek` | anime.js seek adapter + `assets/vendor` | `templates/anime-seek/README.md` |
+| 시네마틱 홍보영상 (브랜드·기관·교육 홍보 쇼츠, 트레일러풍 광고, 진지한 톤, 60-70 s) | `cinematic-promo` | CDSA v7: 5막 트레일러, ~1 s 컷, Pretendard 플랫 타이포, 오케스트라 스코어, 검색창 엔딩 | `skills/cinematic-promo/references/cdsa-v7/scenario.md` |
 | Q1-6 자료 설명 | `narrated-video` (content only, no slideshow) | Q3 1/2/3 | `examples/motion-morph` |
 | Q2-1 / Q2-2 | — | 9:16 <60 s / 16:9 3-10 min | — |
 | Q3-1 그래픽 | — | motion (MS.K components) | `examples/motion-ainews`, `examples/motion-morph`, `examples/motion-panicbar` |
@@ -78,6 +79,7 @@ Defaults if the user says "알아서": Q2 세로 쇼츠, Q3 깔끔한 그래픽.
 | how-it-works / history / principle | explainer (Short or 16:9 3-10 min) | `narrated-video` | whiteboard · motion · scrapbook · story (generated images) |
 | numbers over time, ranking | chart video | `narrated-video` | chart |
 | product / affiliate link | product Short | `product-shorts` | footage · story · motion |
+| brand / institution / course to promote, serious trailer tone | cinematic promo Short (9:16, 60-70 s) | `cinematic-promo` | CDSA v7 trailer recipe |
 | topic / trend explained with premium 3D (three.js product-film look, narration) | narrated 3D Short (9:16, < 60 s) | `narrated-video` | piece3d (narrated) — open `examples/narrated-3d` first |
 | logo, brand loop, UI launch shot, no narration | motion piece (1:1 / 9:16 / 16:9 loop) | `motion-piece` | piece2d / piece3d |
 | a real recording someone else filmed (hearing, speech, NASA, archive) | clip Short with Korean subtitles | `clip-shorts` | — (license gate first) |

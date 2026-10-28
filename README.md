@@ -28,7 +28,7 @@
 video-studio/
 ├─ .claude-plugin/              Claude Code 플러그인 + 마켓플레이스 매니페스트
 ├─ .cursor-plugin/plugin.json   Cursor 플러그인 매니페스트 (skills/ 를 스킬로 인식)
-├─ skills/<job>/SKILL.md         3층 스킬 7개 (start-here 가 입구)
+├─ skills/<job>/SKILL.md         3층 스킬 8개 (start-here 가 입구)
 ├─ studio.py                     명령 입구: python -m studio ... (예전 shorts-studio 와 같은 명령 + piece ...)
 ├─ core/                         1층: config, formats, tts, music, mux, qa, upload, crosspost, chapters, excerpt, web.py
 │   ├─ web/                      render.mjs(에피소드 계약) · piece.mjs(피스 계약) · browser.mjs(크로미움·CDN 캐시) · overlay.js · fonts/ · vendor/
@@ -100,7 +100,7 @@ story·footage·chart 는 렌더러가 달라서 아직 섞을 수 없어요.
 
 ### 수동 복사 (플러그인 없이)
 저장소를 한 폴더에 두고, 스킬 폴더만 스킬 위치에 복사해요. 스킬이 저장소 루트를 "두 단계 위"로 찾으므로 저장소 전체를 같이 두는 게 안전해요
-(예: 저장소를 `~/.claude/skills/video-studio` 에 두고 `skills/*` 7개를 `~/.claude/skills/` 로 복사하면 경로가 어긋날 수 있어요. 어긋나면 저장소 전체를 심볼릭 링크로 연결).
+(예: 저장소를 `~/.claude/skills/video-studio` 에 두고 `skills/*` 8개를 `~/.claude/skills/` 로 복사하면 경로가 어긋날 수 있어요. 어긋나면 저장소 전체를 심볼릭 링크로 연결).
 - Claude Code: `~/.claude/skills/` (윈도우 `%USERPROFILE%\.claude\skills\`)
 - Codex: `%USERPROFILE%\.agents\skills\` (맥/리눅스 `~/.agents/skills/`)
 복사 후 세션을 새로 열어야 보여요.
@@ -116,7 +116,7 @@ GitHub 에서 설치하세요. 로컬 폴더를 통째로 복사하지 마세요
 
 ## Cursor 플러그인으로 쓰기
 - 로컬: 저장소 폴더를 `~/.cursor/plugins/local/video-studio/` 에 두고(복사 또는 심볼릭 링크) Developer: Reload Window.
-  `.cursor-plugin/plugin.json` 의 `"skills": "./skills/"` 로 스킬 7개가 잡혀요 (입구: start-here). 명령은 저장소 루트에서 실행해요.
+  `.cursor-plugin/plugin.json` 의 `"skills": "./skills/"` 로 스킬 8개가 잡혀요 (입구: start-here). 명령은 저장소 루트에서 실행해요.
 - 다른 에이전트(Claude 등): `skills/<job>/` 폴더를 스킬 폴더(`~/.agents/skills/` 등)에 넣되, 스킬이 저장소 루트를
   "두 단계 위"로 찾으므로 저장소 전체를 함께 두거나 SKILL.md 의 경로를 고쳐 주세요.
 - 팀 배포: GitHub 비공개 저장소에 올린 뒤 Cursor 팀 마켓플레이스로 추가 (`.cursor-plugin/marketplace.json` 필요, 아직 없음).
@@ -253,6 +253,7 @@ Google Cloud → YouTube Data API v3 사용 설정 → OAuth 클라이언트(데
 다른 채널로 잘못 올라가는 걸 막아 줘요. 쇼핑 상품 태그는 API 로 안 되니 스튜디오에서 직접 달아요.
 
 ## 7. 확장하기
+- **규칙: 새 영상 소스·스타일은 항상 두 곳에 함께 추가해요** — 이 저장소(번들 video-studio 플러그인/스킬)와 `cdsassj00/video-marketplace`(플러그인 또는 해당 플러그인의 새 스킬). / Every new video source or style is added to BOTH this repo and video-marketplace.
 - **새 스타일**: `styles/<이름>/build.py` (캔버스형이면 motion 엔진의 `Canvas` 재사용 + `<이름>.js` 에서 `MS.theme`·도우미 정의),
   `styles/__init__.py` 에 설명 등록, `core/config.py` STYLES·notices 에 추가, `templates/<이름>/`, `NOTES.md`.
   두 형식 모두 preview·build·QA 로 확인.
