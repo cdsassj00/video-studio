@@ -4,6 +4,10 @@ One entry per change set; one article = one commit (see docs/articles/README.md)
 minor, fix = patch, layout change = major.
 
 
+
+## 2.10.1 — 2026-10-29 — Claude upload clean-up
+- Vendored CDN paths no longer contain '@' (Claude upload rule): `core/web/vendor/cdn.jsdelivr.net/npm/three@x` -> `three_at_x`, `@fontsource/inter@x` -> `_at_fontsource/inter_at_x`. `core/web/browser.mjs` maps CDN URLs to the local path with '@' -> '_at_'; HTML/import URLs are unchanged.
+- `episodes/ai_news_style_log.txt` untracked (file kept locally); .gitignore also covers `__pycache__/`, `node_modules/`, `out/`.
 ## 2.10.0 — 2026-10-29 — cinematic-promo skill
 - New `skills/cinematic-promo/` (CDSA v7 trailer recipe: 5-act arc, ~1 s cuts on narration word timestamps, flat Pretendard type, orchestral score, silent name roll, search-bar ending; story prompt template, scripts for TTS+timestamps, timeline, cut plan, search ending, mix, STT check, storyboard). Same skill as video-marketplace `promo-ads` 1.2.0.
 - Vendored Lemo-Opuscar toolkit (MIT) at `templates/vendor/lemo-opuscar` for the film renderer.

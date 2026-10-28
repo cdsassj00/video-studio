@@ -21,3 +21,10 @@ client_secret*.json
 token*.json
 *.pem
 *.key
+
+# not part of the package
+/episodes/
+episodes/ai_news_style_log.txt
+__pycache__/
+node_modules/
+out/

@@ -23,7 +23,7 @@ export function launch(profile = 'episode') {
 export async function routeCdn(page) {
   await page.route(/^https:\/\/cdn\.jsdelivr\.net\//, async (route) => {
     const u = new URL(route.request().url());
-    const local = path.join(VENDOR, u.host, decodeURIComponent(u.pathname));
+    const local = path.join(VENDOR, u.host, decodeURIComponent(u.pathname).replaceAll('@', '_at_')); // '@' is not allowed in plugin upload paths
     if (!fs.existsSync(local)) {
       const r = await fetch(u.href);
       if (!r.ok) return route.abort();

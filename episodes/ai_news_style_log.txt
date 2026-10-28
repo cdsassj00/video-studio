@@ -1,9 +1,0 @@
-# date|style|topic   — daily AI-news Shorts. "(추정)" = best guess backfilled from episode folders/titles.
-2026-10-10|motion:ainews|AI가 한밤중에 경찰에 보낸 것 (추정)
-2026-10-10|capture|AI가 한밤중에 경찰에 보낸 것, 캡처 버전 (추정)
-2026-10-11|motion:ainews|AI 회사들이 몰래 준비하는 '그날' (추정)
-2026-10-12|capture|개발자 한 명이 AI로 포토샵을 복제한 이유 (추정)
-2026-10-13|motion:ainews|AI가 뇌 스캔만 보고 그린 그림 (추정)
-2026-10-14|motion:ainews|Gemini Argon, 영상만 보여줬더니 로봇이 일곱 번 꽂은 이유 (추정)
-2026-10-15|motion:ainews|Scion/Git, 코드가 하루 삼만 건이면 생기는 일 (추정)
-2026-10-16|motion:ainews|Willow, 양자컴퓨터가 20년째 막힌 그곳 (추정)
