@@ -6,9 +6,8 @@ description: >-
   not one template: blueprint / line-art assembly, isometric flow (bottleneck -> fix), kinetic typography + geometric
   morph, and room for new looks. Use for 벡터 모션그래픽, 선 모션, 설계도 애니메이션, 도면 스타일, 아이소메트릭,
   키네틱 타이포, 기하학 모핑, "Motion Theory 같은 느낌", vector motion graphics Shorts with narration.
-  Also the "champion" look (vertical or wide 1920x1080): 3D perspective boxes with orbit camera / push-in / pull-back /
-  whip pans, curl-noise point-cloud morphs, gravity glyphDrop, dark/light flip cuts, moire clock, ink branches,
-  flower of life, narration-loudness waveform, clean modern human silhouette, 720p mobile export.
+  Also the "champion" look (vertical or wide): 3D boxes with orbit camera / push-in / pull-back / whip, curl-noise
+  point-cloud morphs, glyphDrop, flip cuts, moire clock, ink branches, narration waveform, clean human silhouette.
   Brief-first: ALWAYS ask the user which style/approach before building. Narration first (ElevenLabs Bin), cuts on
   line timings, voice >= 16 dB over music, STT sync check and full-resolution line-sharpness QA after render.
 ---
