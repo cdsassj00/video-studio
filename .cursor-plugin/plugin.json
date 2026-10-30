@@ -1,6 +1,6 @@
 {
   "name": "video-studio",
-  "version": "2.11.0",
+  "version": "2.12.0",
   "description": "Any video request starts at the start-here skill: it asks at most 3 plain questions (what, vertical/landscape, look) and routes to the right skill + style. Korean video studio in three layers: a shared core (formats 9:16/16:9/1:1, ElevenLabs narration + word timing, subtitles, music/SFX mix, headless render, QA, private YouTube upload) and shared motion rules; pluggable, mixable styles (story, motion, whiteboard, scrapbook, capture, chart, footage, 2D/3D motion pieces); and skills by job: narrated video, daily news Shorts, product Shorts, motion piece, clip Shorts from licensed real footage (license gate, local transcript, 4:5 reframe, Korean subtitles, closing comment), and article ingest. Slides and documents are content sources only (no slideshows).",
   "author": {
     "name": "Work by AX"

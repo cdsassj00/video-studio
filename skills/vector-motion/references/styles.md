@@ -29,3 +29,13 @@ All styles: flat vector on canvas 2D, no fake 3D lighting, no glow/blur on text,
 ## Ending (every style)
 payoff line (big, replaces hook) -> `endCard(t, L(last), {ink, acc, bg, tag, cta})`: Work by AX wordmark in a double ruled frame,
 tag line in mono, ONE CTA line. No invented logos; the wordmark is type only.
+
+
+## champion (3D orbit + point clouds + flips) — `templates/champion.html`, helpers in `web/fx.js`
+- Palette: paper `#F3EBDD`, night `#141518`, ink `#1E1F22`, copper accent `#B8693A`. Hard dark/light flips on hit syllables.
+- Fonts: Pretendard 800-900 for hits, 300-400 for quiet lines, mono 15 px tracking 3-6 for English sub-labels, Nanum Pen for one handwritten title max.
+- Devices: 3D boxes on a perspective floor with orbit rings and billboard labels; camera establish -> push-in -> swing -> pull-back;
+  text <-> silhouette point-cloud morphs with curl-noise; glyphDrop payoffs; moire clock for time pressure; ink branches for people;
+  flower of life backdrop; waveform from real narration loudness; section chrome (01 만남 ...) and two-tier screen-fixed captions.
+- Human figure: only the clean modern silhouette (`silhouette()`); no stick figures, no Vitruvian/Da Vinci.
+- Proven on: champion-message v3 (vertical) and champion-message-wide v2 (2:29, 16 lines, orbit camera).

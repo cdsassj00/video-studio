@@ -5,6 +5,10 @@ minor, fix = patch, layout change = major.
 
 
 
+## 2.12.0 — 2026-10-30 — vector-motion: champion techniques
+- New `skills/vector-motion/web/fx.js` helper library extracted from champion-message v3 / champion-message-wide v2: flip cuts + emphasis bounce, 3D perspective camera (`pj, line3, box3` opaque boxes, `bill, floor3, orbitRing3, net3`, `camAt` orbit/push-in/pull-back keys, `FX.whip`, `FX.push`), screen-fixed `capFixed`, curl-noise point-cloud morphs (`sampleText, sampleStrokes, silhouettePts, cloud, burst`), `glyphDrop`, `strike`, `moireClock`, `inkBranches`, `flowerOfLife`, narration-loudness `wave` + `scripts/envelope.py` (env.js), clean modern `silhouette()` (never stick figures / Da Vinci).
+- New `templates/champion.html` (wide by default; previews on a 3 s grid without tl.json). SKILL.md: style option 4 (챔피언), aspect question, technique catalog, 3D-orbit-serves-the-story rule, voice >= +16 dB.
+- `vm.js` canvas size via `data-w/data-h`; `render.mjs --wide` (1920x1080) and a fix for missing optional files (404 instead of crash); `encode.py --mobile` writes `<out>_m720.mp4` (720p, crf 28, yuv420p, faststart); `make.sh` runs envelope + mobile export, `WIDE=1` for wide.
 ## 2.11.0 — 2026-10-30 — vector-motion skill
 - New `skills/vector-motion/`: narrated vertical vector motion Shorts as a style library (blueprint / line-art assembly, isometric flow, kinetic type + morph) on one primitive lib `web/vm.js` (grid, dimension lines, callouts, bubbles, counters, packets on paths, morphs, iso boxes, overshoot easing, captions, Work by AX end card with one CTA).
 - Brief-first: the skill always asks which style/approach before building. Narration first (ElevenLabs Bin, ssjvoice refused) -> `tl.json`, cuts on line/word timings, music ducked (voice >= +14 dB), faster-whisper STT sync check, full-res line-sharpness QA (`scripts/make.sh`).

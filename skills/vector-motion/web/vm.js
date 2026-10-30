@@ -1,6 +1,6 @@
-// vector-motion primitives (1080x1920 canvas, DPR 1, seekable: the page defines setT(t) and draws frame t from scratch).
+// vector-motion primitives (1080x1920 canvas; wide: <script src=/vm/vm.js data-w=1920 data-h=1080>, DPR 1, seekable: the page defines setT(t) and draws frame t from scratch).
 // Narration timing: the page calls VM.load('tl.json') -> TL = {dur, lines:[{text,start,end,words:[{w,s,e}]}]}.
-const W=1080,H=1920;const cv=document.getElementById('c');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+const W=+((document.currentScript&&document.currentScript.dataset.w)||1080),H=+((document.currentScript&&document.currentScript.dataset.h)||1920);const cv=document.getElementById('c');cv.width=W;cv.height=H;const g=cv.getContext('2d');
 // ---- easing ----
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};          // in-out cubic

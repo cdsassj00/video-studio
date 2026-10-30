@@ -1,0 +1,35 @@
+<html><head><meta charset="utf-8"></head><body style="margin:0"><canvas id="c"></canvas>
+<!-- champion style (wide 1920x1080; for vertical drop data-w/data-h and render without --wide). Optional env.js from scripts/envelope.py -->
+<script src="env.js" onerror="0"></script>
+<script src="/vm/vm.js" data-tl="tl.json" data-w="1920" data-h="1080"></script><script src="/vm/fx.js"></script><script>
+// Beat clock: B(i) = line i start from tl.json, falling back to a 3 s grid so the template previews without narration.
+const B=i=>TL.lines[i]?TL.lines[i].start:i*3, Be=i=>TL.lines[i]?TL.lines[i].end:i*3+2.6;
+const CFG={blocks:[{l:'불편',e:'DISCOMFORT'},{l:'문제',e:'PROBLEM'},{l:'변화',e:'CHANGE',acc:1},{l:'동료',e:'PEERS'}],
+ hook:'원본 인간',morphFrom:'질문',payoff:'끝까지 살피는'};
+function buildCues(){cue(.2,'swoosh',2);[B(1),B(3)].forEach(x=>cue(x-.04,'hit'));[B(2),B(4)].forEach(x=>cue(x-.3,'swoosh'))}
+FX.flips=[[0,B(1)-.04],[B(3)-.04,B(4)-.04]];      // dark spans -> hard flips on beats
+FX.emph=[B(1),B(2)+.6,B(3)];
+// S0 hook: glyphDrop on dark, burst on the hit
+function S0(t,A){if(A<=0)return;g.save();g.globalAlpha=A;glyphDrop(CFG.hook,W/2,H*.45,170,900,FX.FG,.4,t);burst(W/2,H*.45,t,.9);mono('THE ORIGINAL HUMAN',W/2,H*.45+130,15,FX.acc,'center',6);g.restore()}
+// S1 3D boxes: establish wide -> push in on each block (yaw swing) -> pull back reveal
+function S1(t,A){if(A<=0)return;g.save();g.globalAlpha=A;const a=B(1),b=Be(2),n=CFG.blocks.length,gx=k=>(k-(n-1)/2)*520,seg=(b-a-1.2)/n;
+ const keys=[[a,{yaw:-.9,pitch:.3,dist:2800,tx:gx(0),ty:-90,f:1300,cx:W/2,cy:H*.56}]];CFG.blocks.forEach((_,k)=>keys.push([a+.6+seg*(k+.5),{yaw:-.6+k*.45,pitch:.3+.06*(k%2),dist:1000,tx:gx(k)}]));keys.push([b,{yaw:.42,pitch:.52,dist:3000,tx:0}]);camAt(t,keys);
+ floor3();CFG.blocks.forEach((s,k)=>{const p=io(P(t,a+.3+seg*k,a+.9+seg*k));if(k)g.strokeStyle=FX.FG,g.lineWidth=2,line3([gx(k-1)+95,0,0],[gx(k)-95,0,0],p)});
+ CFG.blocks.map((s,k)=>[k,pj(gx(k),0,0)[3]]).sort((x,y)=>y[1]-x[1]).forEach(([k])=>{const s=CFG.blocks[k],p=io(P(t,a+.3+seg*k,a+.9+seg*k));if(p<=0)return;const col=s.acc?FX.acc:FX.FG,h=170*ob(p);
+  box3(gx(k),0,170,h,col,1.5);bill(gx(k),30,-150,()=>{g.globalAlpha*=p;txt(s.l,0,0,48,800,col);mono(s.e,0,42,15,FX.rgba(.55),'center',3)});
+  g.save();g.strokeStyle=col;g.lineWidth=1;g.globalAlpha*=.6;orbitRing3(gx(k),-h/2,0,170,io(P(t,a+.6+seg*k,a+1.3+seg*k)),0,t);g.restore()});
+ g.restore()}
+// S2 point-cloud morph: word -> silhouette, then the solid silhouette builds; waveform follows narration loudness
+const SH={};function S2(t,A){if(A<=0)return;g.save();g.globalAlpha=A;const a=B(3),b=Be(3)+.8;if(!SH.w){SH.w=sampleText(CFG.morphFrom,W*.3,H*.48,300,900);SH.m=silhouettePts(W*.3,H*.12,.92)}
+ const k=P(t,a,a+1.6);if(k<1)cloud(SH.w,SH.m,k,t,22,FX.rgba(.85),FX.acc,.5);
+ silhouette(P(t,a+1.1,a+2.7),W*.3,H*.12,.92,.25*Math.cos((t-a)*.6)*(1-P(t,a,b)));
+ txt('느끼고 · 생각하고 · 판단하는',W*.68,H*.42,52,400,FX.FG);wave(t,W*.5,W*.88,H*.56,40,io(P(t,a+.5,a+1.5)));g.restore()}
+// S3 moiré clock + ink branches + flower of life
+const NODES=[...Array(14)].map((_,i)=>[W*.55+hash(i*1.7)*W*.38,H*.18+hash(i*2.9+50)*H*.6]);
+function S3(t,A){if(A<=0)return;g.save();g.globalAlpha=A;const a=B(4);flowerOfLife(W*.72,H*.48,90,P(t,a,a+3));moireClock(W*.24,H*.48,260,t,io(P(t,a-.3,a+1)),P(t,a+.5,a+3.5)*.4);
+ inkBranches([W*.72,H*.48],NODES,P(t,a+.8,a+3.4),t,[3,7]);glyphDrop(CFG.payoff,W*.72,H*.86,72,900,FX.acc,a+2,t);g.restore()}
+function setT(t){g.setTransform(1,0,0,1,0,0);FX.theme(t);
+ const s=FX.punch(t)*FX.push(t,[B(1),B(3)]),wx=FX.whip(t,[B(2),B(4)]);g.save();g.translate(W/2+wx,H/2);g.scale(s,s);g.translate(-W/2,-H/2);
+ S0(t,FX.hard(t,0,B(1)-.04));S1(t,FX.win(t,B(1)-.04,B(3)-.1,.2));S2(t,FX.hard(t,B(3)-.04,B(4)-.04));S3(t,FX.win(t,B(4)-.04,TL.dur,.2));
+ g.restore();capFixed(t)}   // caption after restore = screen-fixed through every camera move
+</script></body></html>
