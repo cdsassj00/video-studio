@@ -1,0 +1,68 @@
+<html><head><meta charset="utf-8"></head><body style="margin:0;background:#F3EEE3"><canvas id="c"></canvas>
+<script src="/vm/vm.js" data-tl="tl.json"></script><script>
+// STYLE: blueprint / line-art assembly. Narrated: every beat starts on a tl.json line (L(i)) or word (Wd(i,k)).
+// Line plan this template expects (edit CFG + lines.json together):
+//   0 hook question | 1 core | 2..5 one module each | 6 loop/run | 7 payoff | 8 CTA (end card)
+const CFG={hook:['AI 에이전트는','무엇으로 움직일까?'],core:['코어 · 언어모델','A-01  LLM / REASONING'],
+ mods:[{n:'도구',e:'TOOLS',id:'A-02'},{n:'기억',e:'MEMORY',id:'A-03'},{n:'계획',e:'PLANNING',id:'A-04'},{n:'실행',e:'ACTION',id:'A-05'}],
+ loop:'LOOP  관찰 → 계획 → 실행 → 확인',payoff:['모델 하나로는 부족하다','도구·기억·계획이 붙어야','비로소 에이전트'],
+ block:['DWG  WBA-AG-01','개념도 · 실제 사양 아님'],tag:'AI 업무 설계 · 신성진',cta:'',payW:[0,3,7],
+ iHook:0,iCore:1,iMod:2,iLoop:6,iPay:7,iEnd:8};
+const BG='#F3EEE3',INK='#15171A',CU='#C2662D',FA='rgba(21,23,26,.07)',FB='rgba(21,23,26,.16)';
+const C=[540,1010],MW=240,MH=160;
+const POS=[[90,610,0],[750,610,1],[90,1260,2],[750,1260,3]];
+const T0=i=>L(CFG.iMod+i);
+function conn(i){const[x,y]=POS[i];const mx=x+(x<540?MW:0),my=y+MH/2;const ex=x<540?C[0]-150:C[0]+150;const yy=C[1]+(my<C[1]?-60:60);return[[mx,my],[(mx+ex)/2,my],[(mx+ex)/2,yy],[ex,yy]]}
+function buildCues(){for(let x=0;x<1.4;x+=.1)cue(x,'tick');cue(L(CFG.iCore)-.2,'swoosh',.7);cue(L(CFG.iCore)+.4,'hit');
+ for(let i=0;i<4;i++){cue(T0(i)+.05,'pop');cue(T0(i)+.9,'hit');}cue(L(CFG.iLoop),'hit');cue(L(CFG.iPay)-.3,'swoosh',.6);cue(L(CFG.iEnd),'stamp');}
+function icon(k,x,y,p,t){g.save();g.globalAlpha*=p;const cx=x+MW/2,cy=y+MH/2+20;g.lineWidth=1.5;g.strokeStyle=INK;
+ if(k==0){for(let i=0;i<3;i++)for(let j=0;j<3;j++){g.strokeRect(cx-42+i*30+.5,cy-36+j*26+.5,22,18)}g.fillStyle=CU;const a=Math.floor(t*4)%9;g.fillRect(cx-42+(a%3)*30+4,cy-36+Math.floor(a/3)*26+4,15,11)}
+ if(k==1){for(let i=0;i<3;i++){g.beginPath();g.ellipse(cx,cy-30+i*24,44,10,0,0,Math.PI*2);g.stroke()}line(cx-44,cy-30,cx-44,cy+18);line(cx+44,cy-30,cx+44,cy+18)}
+ if(k==2){for(let i=0;i<3;i++){g.strokeRect(cx-50+.5,cy-34+i*26+.5,16,16);line(cx-22,cy-26+i*26,cx+50-i*14,cy-26+i*26);if(t>T0(2)+1+i*.4){g.strokeStyle=CU;line(cx-47,cy-27+i*26,cx-42,cy-21+i*26);line(cx-42,cy-21+i*26,cx-36,cy-32+i*26);g.strokeStyle=INK}}}
+ if(k==3){for(let i=0;i<3;i++){g.save();g.globalAlpha*=(0.35+0.3*i);g.fillStyle=INK;g.beginPath();g.moveTo(cx-50+i*30,cy-30);g.lineTo(cx-24+i*30,cy-4);g.lineTo(cx-50+i*30,cy+22);g.stroke();g.restore()}}
+ g.restore()}
+function setT(t){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle=BG;g.fillRect(0,0,W,H);g.lineCap='butt';
+ const tCore=L(CFG.iCore),tLoop=L(CFG.iLoop),tPay=L(CFG.iPay),tEnd=L(CFG.iEnd);
+ const gp=io(P(t,0,1.4));grid(60,120,960,1700,30,gp,FA,FB);
+ g.strokeStyle=INK;g.lineWidth=2;poly(rr(60,120,960,1700),io(P(t,.2,1.6)),true);
+ g.lineWidth=1;for(let x=60;x<=1020;x+=15){const Lh=(x-60)%150==0?16:(x-60)%75==0?10:5;if((x-60)/960<gp)line(x+.5,120,x+.5,120-Lh)}
+ for(let y=120;y<=1820;y+=15){const Lh=(y-120)%150==0?16:(y-120)%75==0?10:5;if((y-120)/1700<gp)line(60,y+.5,60-Lh,y+.5)}
+ g.globalAlpha=gp;for(let x=60;x<=1020;x+=150)mono(String(x-60).padStart(4,'0'),x+4,96,13,INK);g.globalAlpha=1;
+ // title block + HUD
+ const tb=io(P(t,1,2.2));g.globalAlpha=tb;g.strokeStyle=INK;g.lineWidth=1.5;g.strokeRect(640.5,1700.5,380,120);line(640,1740,1020,1740);line(830,1740,830,1820);
+ mono(CFG.block[0],656,1720,15,INK);mono(CFG.block[1],1008,1720,14,CU,'right');mono('SCALE 1:1',846,1762,14,INK);mono('SHEET 01/01',846,1796,14,INK);mono('REV  B',656,1762,14,INK);mono('Work by AX',656,1796,14,INK);
+ const parts=t<tCore?0:1+[0,1,2,3].filter(i=>t>T0(i)+.9).length;counter('PARTS',parts,80,1720,INK,'rgba(21,23,26,.55)',1,'/5');
+ const asm=Math.round(cl((t-tCore)/(tLoop-tCore))*100);counter('ASSEMBLY',asm,230,1720,asm==100?CU:INK,'rgba(21,23,26,.55)',3,'%');
+ g.strokeStyle=INK;g.lineWidth=1;g.strokeRect(330.5,1742.5,200,10);g.fillStyle=INK;g.fillRect(332,1744,196*asm/100,7);
+ mono(t>tLoop?'STATUS ● RUNNING':'STATUS ○ BUILD',80,1800,14,t>tLoop?CU:INK);g.globalAlpha=1;
+ // hook -> payoff (match position, swap copy)
+ const ho=io(P(t,tPay-.5,tPay));
+ if(ho<1){g.save();g.globalAlpha=1-ho;ktext(CFG.hook[0],540,300-ho*40,64,300,INK,P(t,.3,1.3));ktext(CFG.hook[1],540,395-ho*40,92,900,INK,P(t,.7,1.8));g.restore()}
+ if(t>tPay-.1){ktext(CFG.payoff[0],540,290,52,300,INK,P(t,tPay-.1,tPay+.7));ktext(CFG.payoff[1],540,375,72,900,INK,P(t,Wd(CFG.iPay,CFG.payW[1])-.2,Wd(CFG.iPay,CFG.payW[1])+.7));ktext(CFG.payoff[2],540,460,72,900,CU,P(t,Wd(CFG.iPay,CFG.payW[2])-.2,Wd(CFG.iPay,CFG.payW[2])+.7))}
+ // machine
+ g.save();const sh=io(P(t,tEnd-.2,tEnd+.6));g.globalAlpha=1-sh*0.85;const A=g.globalAlpha;
+ g.strokeStyle=INK;const cp=io(P(t,tCore-.3,tCore+1.1));const rot=t>tLoop?(t-tLoop)*0.6:0;
+ g.lineWidth=2;arc(C[0],C[1],150,cp);g.lineWidth=1;g.setLineDash([6,6]);arc(C[0],C[1],122,cp,-Math.PI/2+rot);g.setLineDash([]);arc(C[0],C[1],46,io(P(t,tCore,tCore+1.1)));arc(C[0],C[1],8,io(P(t,tCore+.3,tCore+1.1)));
+ for(let a=0;a<120;a++){if(a/120>cp)break;const an=a/120*Math.PI*2+rot*0.3;const Lh=a%10==0?16:a%5==0?10:5;line(C[0]+Math.cos(an)*150,C[1]+Math.sin(an)*150,C[0]+Math.cos(an)*(150+Lh),C[1]+Math.sin(an)*(150+Lh))}
+ g.lineWidth=1;g.strokeStyle='rgba(21,23,26,.45)';g.setLineDash([14,5,3,5]);line(C[0]-230,C[1]+.5,C[0]+230,C[1]+.5,cp);line(C[0]+.5,C[1]-230,C[0]+.5,C[1]+230,cp);g.setLineDash([]);
+ // FIX v2: core callout runs through the free gap (y 950-1070) between the right connectors, text right of x=720 connector
+ const cl1=io(P(t,tCore+.5,tCore+1.3));if(cl1>0){const yA=C[1]-36,xA=C[0]+Math.sqrt(150*150-36*36);
+  g.strokeStyle=INK;g.fillStyle=INK;g.lineWidth=1;g.beginPath();g.arc(xA,yA,3.5,0,7);g.fill();line(xA,yA+.5,1000,yA+.5,cl1);
+  if(cl1>.6){g.save();g.globalAlpha*=P(cl1,.6,1);txt(CFG.core[0],1000,yA-26,26,800,INK,'right');mono(CFG.core[1],1000,yA+24,13,INK,'right');g.restore()}
+  dim(C[0]-150,C[1]+215,C[0]+150,C[1]+215,'Ø300',cl1,INK,BG)}
+ CFG.mods.forEach((m,i)=>{const[x,y,ic]=POS[i];const s=T0(i);const p=io(P(t,s,s+.9));if(p<=0)return;g.strokeStyle=INK;g.lineWidth=2;poly(rr(x+.5,y+.5,MW,MH),p,true);
+  g.lineWidth=1;const q=io(P(t,s+.5,s+1.1));line(x,y+44.5,x+MW,y+44.5,q);corners(x,y,MW,MH,q);
+  if(q>0){g.save();g.globalAlpha*=q;txt(m.n,x+14,y+24,26,800,INK,'left');mono(m.e,x+MW-12,y+24,13,INK,'right');mono(m.id,x+4,y+MH+24,12,'rgba(21,23,26,.6)');mono(`${MW}×${MH}`,x+MW,y+MH+24,12,'rgba(21,23,26,.6)','right');g.restore()}
+  icon(ic,x,y,q,t);bubble(x+(x<540?MW+28:-28),y-24,i+2,P(t,s+.6,s+1),CU,BG);
+  g.strokeStyle=INK;g.lineWidth=1.5;poly(conn(i),io(P(t,s+.8,s+1.6)));});
+ dim(90,575,330,575,'240',io(P(t,tLoop-.8,tLoop-.1)),INK,BG,8);dim(750,575,990,575,'240',io(P(t,tLoop-.8,tLoop-.1)),INK,BG,8);
+ if(t>tLoop){for(let i=0;i<4;i++)packets(conn(i),t-tLoop,3,.7,CU,10,i%2==1,i*.13);
+  const pul=((t-tLoop)*1.2)%1;g.strokeStyle=CU;g.lineWidth=1.5;g.globalAlpha=A*(1-pul);arc(C[0],C[1],150+pul*90,1);g.globalAlpha=A;
+  g.fillStyle=CU;g.beginPath();g.arc(C[0],C[1],8+3*Math.sin(t*8),0,7);g.fill()}
+ const ln=io(P(t,tLoop+.2,tLoop+1));if(ln>0){g.save();g.globalAlpha*=ln;mono(CFG.loop,540,1470,16,INK,'center');g.restore()}
+ g.restore();
+ // caption (narration line) in the free band between modules and title block
+ if(t<tEnd)caption(t,1610,INK,'rgba(243,238,227,.94)');
+ endCard(t,tEnd,{ink:INK,acc:CU,bg:BG,tag:CFG.tag,cta:CFG.cta||(TL.lines[CFG.iEnd]||{}).cap||''});
+}
+</script></body></html>

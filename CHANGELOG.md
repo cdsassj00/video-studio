@@ -5,6 +5,11 @@ minor, fix = patch, layout change = major.
 
 
 
+## 2.11.0 — 2026-10-30 — vector-motion skill
+- New `skills/vector-motion/`: narrated vertical vector motion Shorts as a style library (blueprint / line-art assembly, isometric flow, kinetic type + morph) on one primitive lib `web/vm.js` (grid, dimension lines, callouts, bubbles, counters, packets on paths, morphs, iso boxes, overshoot easing, captions, Work by AX end card with one CTA).
+- Brief-first: the skill always asks which style/approach before building. Narration first (ElevenLabs Bin, ssjvoice refused) -> `tl.json`, cuts on line/word timings, music ducked (voice >= +14 dB), faster-whisper STT sync check, full-res line-sharpness QA (`scripts/make.sh`).
+- Blueprint template v2 fixes the core-callout/connector overlap. Same skill as video-marketplace `vector-motion` 1.0.0.
+- start-here: new routing row.
 ## 2.10.1 — 2026-10-29 — Claude upload clean-up
 - Vendored CDN paths no longer contain '@' (Claude upload rule): `core/web/vendor/cdn.jsdelivr.net/npm/three@x` -> `three_at_x`, `@fontsource/inter@x` -> `_at_fontsource/inter_at_x`. `core/web/browser.mjs` maps CDN URLs to the local path with '@' -> '_at_'; HTML/import URLs are unchanged.
 - `episodes/ai_news_style_log.txt` untracked (file kept locally); .gitignore also covers `__pycache__/`, `node_modules/`, `out/`.

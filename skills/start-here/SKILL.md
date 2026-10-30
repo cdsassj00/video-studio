@@ -59,6 +59,7 @@ Skip any question the request already answers (e.g. "매일 AI 뉴스" answers a
 | 끊김 없는 원테이크 3D 모션 쇼츠 (카메라 이동 + 모핑 + 나레이션 키워드 반응 + 효과음) | `narrated-video` + `templates/fx-presets/onetake` | one-take camera / reactions / finish pass / SFX | `templates/fx-presets/onetake/README.md` |
 | 손그림 라인드로우 설명 쇼츠 (CC0 일러스트) / 떠다니는 3D 아이콘 카드 설명 쇼츠 | `narrated-video` + `templates/anime-seek` | anime.js seek adapter + `assets/vendor` | `templates/anime-seek/README.md` |
 | 시네마틱 홍보영상 (브랜드·기관·교육 홍보 쇼츠, 트레일러풍 광고, 진지한 톤, 60-70 s) | `cinematic-promo` | CDSA v7: 5막 트레일러, ~1 s 컷, Pretendard 플랫 타이포, 오케스트라 스코어, 검색창 엔딩 | `skills/cinematic-promo/references/cdsa-v7/scenario.md` |
+| 벡터 모션그래픽 쇼츠 (선·도면·아이소메트릭·키네틱 타이포, Motion Theory 느낌, 나레이션+엔딩) — 먼저 어떤 방식으로 만들지 질문 | `vector-motion` | blueprint / isoflow / kinetic (+ new) | `skills/vector-motion/SKILL.md` |
 | Q1-6 자료 설명 | `narrated-video` (content only, no slideshow) | Q3 1/2/3 | `examples/motion-morph` |
 | Q2-1 / Q2-2 | — | 9:16 <60 s / 16:9 3-10 min | — |
 | Q3-1 그래픽 | — | motion (MS.K components) | `examples/motion-ainews`, `examples/motion-morph`, `examples/motion-panicbar` |

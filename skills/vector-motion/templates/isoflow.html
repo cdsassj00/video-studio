@@ -1,0 +1,69 @@
+<html><head><meta charset="utf-8"></head><body style="margin:0"><canvas id="c"></canvas><script src="/vm/vm.js"></script><script>
+const BG='#EFF1EC',INK='#16181C',CU='#D2552B',TOP='#FFFFFF',FL='#D9DCD4',R='#B9BDB3';
+const S=58,c30=Math.cos(Math.PI/6),s30=.5;
+function isoP(x,y,z=0){return[(x-y)*c30*S,(x+y)*s30*S-z*S]}
+const N=[{n:'요청',e:'REQUEST',x:0,y:0},{n:'분류',e:'SORT',x:4,y:0},{n:'자료 찾기',e:'SEARCH',x:4,y:4},{n:'초안 작성',e:'DRAFT',x:8,y:4},{n:'검토',e:'REVIEW',x:8,y:8},{n:'완료',e:'DONE',x:12,y:8}];
+const NEW={n:'AI 1차 검토',e:'PRE-CHECK',x:8,y:6};
+const path=N.map(n=>[n.x,n.y]);
+let segL=[],TLK=0;for(let i=1;i<path.length;i++){const d=Math.abs(path[i][0]-path[i-1][0])+Math.abs(path[i][1]-path[i-1][1]);segL.push(d);TLK+=d}
+const GATE=TLK-4-0.9; // just before review node
+function at(d){let r=d;for(let i=1;i<path.length;i++){if(r<=segL[i-1]){const k=r/segL[i-1];return[path[i-1][0]+(path[i][0]-path[i-1][0])*k,path[i-1][1]+(path[i][1]-path[i-1][1])*k]}r-=segL[i-1]}return path[path.length-1]}
+function box(x,y,w,d,h,hl,lab){const p=(a,b,c)=>isoP(a,b,c);const A=p(x,y,h),B=p(x+w,y,h),C=p(x+w,y+d,h),D=p(x,y+d,h),E=p(x+w,y,0),F=p(x+w,y+d,0),G=p(x,y+d,0);
+ g.lineJoin='round';g.lineWidth=2;g.strokeStyle=INK;
+ g.fillStyle=R;g.beginPath();g.moveTo(...B);g.lineTo(...C);g.lineTo(...F);g.lineTo(...E);g.closePath();g.fill();g.stroke();
+ g.fillStyle=FL;g.beginPath();g.moveTo(...D);g.lineTo(...C);g.lineTo(...F);g.lineTo(...G);g.closePath();g.fill();g.stroke();
+ g.fillStyle=hl||TOP;g.beginPath();g.moveTo(...A);g.lineTo(...B);g.lineTo(...C);g.lineTo(...D);g.closePath();g.fill();g.stroke();
+ // top detail lines
+ if(lab){g.lineWidth=1;g.strokeStyle='rgba(22,24,28,.5)';for(let i=1;i<4;i++){const a=p(x+.25,y+d*i/4,h),b=p(x+w*.6,y+d*i/4,h);line(a[0],a[1],b[0],b[1])}}}
+function setT(t){g.setTransform(1,0,0,1,0,0);g.fillStyle=BG;g.fillRect(0,0,W,H);
+ // sim
+ let pk=[],done=0;const dt=1/30,v=6.2;
+ for(let st=0;st<=Math.round(t*30);st++){const tt=st*dt;if(tt>=3.6&&tt<16.5&&Math.abs((tt-3.6)/0.3-Math.round((tt-3.6)/0.3))<1e-6)pk.push({d:0,id:pk.length+done,b:tt});
+  const slow=tt>7.5&&tt<12.6;let lastPass=0;
+  for(let i=0;i<pk.length;i++){const q=pk[i];let nd=q.d+v*dt;const ahead=i>0?pk[i-1].d-0.55:1e9;nd=Math.min(nd,ahead);
+   if(slow&&q.d<=GATE&&nd>GATE){if(!q.w)q.w=tt;if(tt-q.w<1.4){nd=GATE}} q.d=Math.max(q.d,nd)}
+  pk=pk.filter(q=>{if(q.d>=TLK){done++;return false}return true})}
+ const queue=pk.filter(q=>q.d>GATE-6&&q.d<=GATE+.01&&t>7.5).length;
+ // camera
+ const cam=[[0,2.3,.5,.5],[3.2,2.3,.5,.5],[4.6,1.2,6,4],[8.4,1.2,6,4],[9.8,1.9,7.6,6.4],[12.4,1.9,7.6,6.4],[13.6,1.2,6,4],[16.2,1.2,6,4],[17.4,.75,6,4]];
+ let cs=cam[0];for(let i=1;i<cam.length;i++){if(t>=cam[i-1][0]){const k=io(P(t,cam[i-1][0],cam[i][0]));cs=[0,...[1,2,3].map(j=>cam[i-1][j]+(cam[i][j]-cam[i-1][j])*k)]}}
+ const [,zm,fx,fy]=cs;const f=isoP(fx,fy);g.save();g.translate(540,1120);g.scale(zm,zm);g.translate(-f[0],-f[1]);
+ // iso grid
+ g.lineWidth=1/zm;const gp=io(P(t,0,1.5));
+ for(let i=-6;i<=18;i++){g.strokeStyle=i%4==0?'rgba(22,24,28,.16)':'rgba(22,24,28,.06)';let a=isoP(i,-6),b=isoP(i,-6+24*gp);line(a[0],a[1],b[0],b[1]);a=isoP(-6,i);b=isoP(-6+24*gp,i);line(a[0],a[1],b[0],b[1])}
+ // ground coords labels
+ g.globalAlpha=gp;for(let i=-4;i<=16;i+=4){const a=isoP(i,-6.6);mono(String(i).padStart(2,'0'),a[0],a[1],12/1,'rgba(22,24,28,.45)','center')}g.globalAlpha=1;
+ // path
+ const pp=io(P(t,1.2,3.6));g.strokeStyle=INK;g.lineWidth=2.5/zm*1.2;poly(path.map(q=>isoP(q[0]+.5,q[1]+.5)),pp);
+ g.setLineDash([4,8]);g.lineDashOffset=-t*30;g.lineWidth=1;g.strokeStyle='rgba(22,24,28,.5)';poly(path.map(q=>isoP(q[0]+.5+.35,q[1]+.5-.35)),pp);g.setLineDash([]);
+ // nodes
+ const items=[];N.forEach((n,i)=>items.push({...n,i,k:n.x+n.y}));const np=t>12.4?ob(P(t,12.4,13.1)):0;if(np>0)items.push({...NEW,i:9,k:NEW.x+NEW.y-.01,nw:1});
+ pk.forEach(q=>{const [x,y]=at(q.d);items.push({pk:1,x,y,k:x+y+.5,q})});
+ items.sort((a,b)=>a.k-b.k);
+ items.forEach(it=>{if(it.pk){const sp=ob(P(t,it.q.b,it.q.b+.4));const s=.36*sp;const w=it.q.d>=GATE-6&&it.q.d<=GATE+.01&&t>7.5&&t<13.2;box(it.x+.5-s/2,it.y+.5-s/2,s,s,s*1.0,w?CU:'#FFD9C7');return}
+  const app=it.nw?np:ob(P(t,.6+it.i*.25,1.2+it.i*.25));if(app<=0)return;const hi=it.i==4&&t>7.5&&t<12.6?'#F6D2C3':it.nw?'#FFE6D9':TOP;
+  box(it.x-.1,it.y-.1,1.2,1.2,.55*app,hi,1);
+  // label with leader
+  const a=isoP(it.x+.5,it.y-.1,.55*app);const lx=a[0]+(it.i%2?70:-70),ly=a[1]-90;g.strokeStyle=INK;g.lineWidth=1;line(a[0],a[1],a[0],ly+20);line(a[0],ly+20,lx,ly+20);
+  g.fillStyle=INK;g.beginPath();g.arc(a[0],a[1],3,0,7);g.fill();
+  txt(it.n,lx,ly-4,30,800,it.nw?CU:INK,it.i%2?'left':'right');mono((it.nw?'N-07':'N-0'+(it.i+1))+' · '+it.e,lx,ly+36,13,'rgba(22,24,28,.65)',it.i%2?'left':'right')});
+ g.restore();
+ // HUD
+ {const gr=g.createLinearGradient(0,140,0,520);gr.addColorStop(0,'rgba(239,241,236,.96)');gr.addColorStop(.75,'rgba(239,241,236,.9)');gr.addColorStop(1,'rgba(239,241,236,0)');g.fillStyle=gr;g.fillRect(0,140,W,380)}
+ g.fillStyle=BG;g.fillRect(0,0,W,140);g.fillRect(0,1700,W,220);g.strokeStyle=INK;g.lineWidth=1;line(60,140.5,1020,140.5,gp);line(60,1700.5,1020,1700.5,gp);
+ for(let x=60;x<=1020;x+=24)line(x+.5,1700,x+.5,1700+(x%96==60?12:6));
+ mono('FLOW MAP · 업무 흐름 예시도',60,110,15,INK);mono('ZOOM '+zm.toFixed(2)+'×',1020,110,15,INK,'right');
+ mono('완료 (예시 카운터)',60,1740,14,'rgba(22,24,28,.6)');mono(String(done).padStart(3,'0'),60,1790,48,INK,'left',3);
+ mono('진행 중',330,1740,14,'rgba(22,24,28,.6)');mono(String(pk.length).padStart(3,'0'),330,1790,48,INK,'left',3);
+ mono('대기열',580,1740,14,'rgba(22,24,28,.6)');mono(String(t>7.5?queue:0).padStart(2,'0'),580,1790,48,queue>2?CU:INK,'left',3);
+ mono('t='+t.toFixed(2)+'s',1020,1850,13,'rgba(22,24,28,.5)','right');mono('※ 숫자는 화면 속 시뮬레이션 값',60,1850,13,'rgba(22,24,28,.5)');
+ // bottleneck warning
+ if(t>8.2&&t<12.8){const a=[870,1860];const bl=Math.floor(t*4)%2;g.strokeStyle=CU;g.lineWidth=2;g.setLineDash([6,4]);g.strokeRect(a[0]-170,a[1]-240,200,62);g.setLineDash([]);mono('QUEUE  '+String(queue).padStart(2,'0'),a[0]-160,a[1]-222,16,CU);mono(bl?'● 대기 중':'○ 대기 중',a[0]-160,a[1]-196,15,CU)}
+ // text
+ const ho=io(P(t,4.2,4.8));if(ho<1){g.save();g.globalAlpha=1-ho;ktext('일은 왜',540,300,64,300,INK,P(t,.3,1.2));ktext('늘 같은 곳에서 막힐까?',540,395,84,900,INK,P(t,.7,1.9));g.restore()}
+ if(t>8.6&&t<12.4){g.save();g.globalAlpha=1-io(P(t,11.8,12.3));ktext('사람이 느려서가 아니라',540,290,52,300,INK,P(t,8.6,9.4));ktext('흐름이 한 곳에 몰려서',540,375,76,900,CU,P(t,9,10));g.restore()}
+ if(t>13.2&&t<17){g.save();g.globalAlpha=1-io(P(t,16.4,16.9));ktext('사람을 늘리기 전에',540,290,52,300,INK,P(t,13.2,14));ktext('흐름부터 다시 그린다',540,375,80,900,INK,P(t,13.6,14.6));g.restore()}
+ if(t>17.3){const e=ob(P(t,17.3,18));g.save();g.globalAlpha=cl(e*2);g.fillStyle=BG;g.fillRect(140,230,800,250);g.strokeStyle=INK;g.lineWidth=2;g.strokeRect(140.5,230.5,800,250);
+  txt('Work by AX',540,330,104*(.8+.2*e),900,INK);mono('AI 업무 흐름 설계 · 신성진',540,420,18,CU,'center',3);g.restore()}
+}
+</script></body></html>
