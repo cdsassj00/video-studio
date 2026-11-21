@@ -39,6 +39,7 @@ Skip any question the request already answers (e.g. "매일 AI 뉴스" answers a
 5. 그래프·순위 변화 — 숫자가 시간에 따라 바뀌는 차트
 6. 그림책·스토리 — AI가 그린 그림으로 이야기처럼
 7. 실사 영상 — 실제 촬영 영상 위에 자막+나레이션
+8. 손그림 졸라맨 — 막대 인간이 기계를 만지며 개념을 설명
 
 4번(실제 영상 해설)을 고른 경우 질문 3 대신:
 1. 자막만 붙이기 — 원본 장면에 한국어 자막
@@ -60,6 +61,7 @@ Skip any question the request already answers (e.g. "매일 AI 뉴스" answers a
 | 손그림 라인드로우 설명 쇼츠 (CC0 일러스트) / 떠다니는 3D 아이콘 카드 설명 쇼츠 | `narrated-video` + `templates/anime-seek` | anime.js seek adapter + `assets/vendor` | `templates/anime-seek/README.md` |
 | 시네마틱 홍보영상 (브랜드·기관·교육 홍보 쇼츠, 트레일러풍 광고, 진지한 톤, 60-70 s) | `cinematic-promo` | CDSA v7: 5막 트레일러, ~1 s 컷, Pretendard 플랫 타이포, 오케스트라 스코어, 검색창 엔딩 | `skills/cinematic-promo/references/cdsa-v7/scenario.md` |
 | 벡터 모션그래픽 쇼츠 (선·도면·아이소메트릭·키네틱 타이포, Motion Theory 느낌, 나레이션+엔딩) — 먼저 어떤 방식으로 만들지 질문 | `vector-motion` | blueprint / isoflow / kinetic / champion 3D orbit (+ new) | `skills/vector-motion/SKILL.md` |
+| 손그림 졸라맨 설명 쇼츠/영상 (막대 인간이 기계를 조작하며 개념·제품 기능을 설명, 랜딩 위젯도) | `stick-scene` | widget (landing) / film (Bin 나레이션, Pretendard, 9:16 또는 16:9, 90 px 세이프, −14 LUFS) | `skills/stick-scene/SKILL.md`, `examples/agent-explainer` |
 | Q1-6 자료 설명 | `narrated-video` (content only, no slideshow) | Q3 1/2/3 | `examples/motion-morph` |
 | Q2-1 / Q2-2 | — | 9:16 <60 s / 16:9 3-10 min | — |
 | Q3-1 그래픽 | — | motion (MS.K components) | `examples/motion-ainews`, `examples/motion-morph`, `examples/motion-panicbar` |
@@ -69,6 +71,7 @@ Skip any question the request already answers (e.g. "매일 AI 뉴스" answers a
 | Q3-5 차트 | — | chart | `examples/chart-speedrun` |
 | Q3-6 스토리 | — | story | `examples/story-foilseal` |
 | Q3-7 실사 | — | footage | — |
+| Q3-8 졸라맨 | `stick-scene` | film (default) or widget | `skills/stick-scene/SKILL.md` |
 Defaults if the user says "알아서": Q2 세로 쇼츠, Q3 깔끔한 그래픽.
 
 ## 1. Route (input × goal → skill + style)
@@ -83,6 +86,7 @@ Defaults if the user says "알아서": Q2 세로 쇼츠, Q3 깔끔한 그래픽.
 | brand / institution / course to promote, serious trailer tone | cinematic promo Short (9:16, 60-70 s) | `cinematic-promo` | CDSA v7 trailer recipe |
 | topic / trend explained with premium 3D (three.js product-film look, narration) | narrated 3D Short (9:16, < 60 s) | `narrated-video` | piece3d (narrated) — open `examples/narrated-3d` first |
 | logo, brand loop, UI launch shot, no narration | motion piece (1:1 / 9:16 / 16:9 loop) | `motion-piece` | piece2d / piece3d |
+| a concept or product feature to show as a hand-drawn stick figure (졸라맨, 막대 인간) | narrated stick-scene Short or 16:9 film, or a landing-page widget | `stick-scene` | film (Bin, Pretendard) / widget |
 | a real recording someone else filmed (hearing, speech, NASA, archive) | clip Short with Korean subtitles | `clip-shorts` | — (license gate first) |
 | an article about motion / video technique | improve the studio | `ingest-article` | — |
 Unsure between two rows: use the plain menu in section 0 (never more than 3 questions) and go.

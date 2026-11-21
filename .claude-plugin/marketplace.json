@@ -1,13 +1,15 @@
 {
   "name": "work-by-ax",
   "description": "Work by AX plugins",
-  "owner": {"name": "Work by AX"},
+  "owner": {
+    "name": "Work by AX"
+  },
   "plugins": [
     {
       "name": "video-studio",
       "source": "./",
-      "description": "Korean video studio: narrated videos, daily news Shorts, product Shorts, motion pieces, clip Shorts, cinematic brand promos. Start with the start-here skill.",
-      "version": "2.10.1"
+      "description": "Korean video studio: narrated videos, daily news Shorts, product Shorts, motion pieces, clip Shorts, cinematic brand promos, stick-figure explainers. Start with the start-here skill.",
+      "version": "2.13.0"
     }
   ]
 }

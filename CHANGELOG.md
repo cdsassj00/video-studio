@@ -5,6 +5,12 @@ minor, fix = patch, layout change = major.
 
 
 
+## 2.13.0 — 2026-11-21 — stick-scene skill
+- New `skills/stick-scene/`: Kamran Ahmed's MIT stick-figure runtime vendored from nilbuild/stick-scene (`runtime/stick.js`, widget templates, `scripts/frames.mjs` + `motion.mjs`, `references/craft.md`, three diffity examples, LICENSE kept). Site/showcase GIFs not vendored.
+- Video-studio extensions: `runtime/stick-ko.js` (Pretendard 700 — Balsamiq is Latin-only), 9:16 1080×1920 / 16:9 1920×1080 headless Chromium capture at 30 fps (`scripts/render.mjs`, `scripts/make.sh`), 90 px safe margin, Bin narration, BGM ducking, −14 LUFS, `_m720` preview (TTS/mix/encode reused from `skills/vector-motion/scripts`).
+- Lessons from the 2026-11-21 agent-explainer sample, checked in as `examples/agent-explainer` (source only): scale the stage to fill the frame (that take's K=2.6 sat in the middle third; in-box type ~23 px on a phone — too small), minimum in-frame label 36 px, no empty half-screen beats, keep both closing takeaway lines on screen. Details in `references/video.md` and `docs/recipes/stick-scene.md`.
+- start-here routing + README skill list. Manifests bumped to 2.13.0 (plugin.json, .claude-plugin, .cursor-plugin, .codex-plugin, .claude-plugin/marketplace.json).
+
 ## 2.12.0 — 2026-10-30 — vector-motion: champion techniques
 - New `skills/vector-motion/web/fx.js` helper library extracted from champion-message v3 / champion-message-wide v2: flip cuts + emphasis bounce, 3D perspective camera (`pj, line3, box3` opaque boxes, `bill, floor3, orbitRing3, net3`, `camAt` orbit/push-in/pull-back keys, `FX.whip`, `FX.push`), screen-fixed `capFixed`, curl-noise point-cloud morphs (`sampleText, sampleStrokes, silhouettePts, cloud, burst`), `glyphDrop`, `strike`, `moireClock`, `inkBranches`, `flowerOfLife`, narration-loudness `wave` + `scripts/envelope.py` (env.js), clean modern `silhouette()` (never stick figures / Da Vinci).
 - New `templates/champion.html` (wide by default; previews on a 3 s grid without tl.json). SKILL.md: style option 4 (챔피언), aspect question, technique catalog, 3D-orbit-serves-the-story rule, voice >= +16 dB.
