@@ -5,6 +5,10 @@ minor, fix = patch, layout change = major.
 
 
 
+## 2.13.1 — 2026-11-21 — Claude description: no XML tags
+- `skills/stick-scene/SKILL.md` frontmatter description no longer contains `<stick-scene>` (Claude plugin validation: "description cannot contain XML tags"). Other skill descriptions were checked; only comparison operators (`>=`, `->`) remain, which are not tags.
+- Manifests bumped to 2.13.1.
+
 ## 2.13.0 — 2026-11-21 — stick-scene skill
 - New `skills/stick-scene/`: Kamran Ahmed's MIT stick-figure runtime vendored from nilbuild/stick-scene (`runtime/stick.js`, widget templates, `scripts/frames.mjs` + `motion.mjs`, `references/craft.md`, three diffity examples, LICENSE kept). Site/showcase GIFs not vendored.
 - Video-studio extensions: `runtime/stick-ko.js` (Pretendard 700 — Balsamiq is Latin-only), 9:16 1080×1920 / 16:9 1920×1080 headless Chromium capture at 30 fps (`scripts/render.mjs`, `scripts/make.sh`), 90 px safe margin, Bin narration, BGM ducking, −14 LUFS, `_m720` preview (TTS/mix/encode reused from `skills/vector-motion/scripts`).

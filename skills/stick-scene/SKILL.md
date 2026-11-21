@@ -1,7 +1,7 @@
 ---
 name: stick-scene
 description: >-
-  Hand-drawn stick-figure scenes: a landing-page <stick-scene> canvas widget, or a narrated
+  Hand-drawn stick-figure scenes: a landing-page stick-scene canvas widget, or a narrated
   9:16 / 16:9 explainer film. Korean labels use Pretendard (Balsamiq is Latin-only). Use for
   졸라맨, 막대 인간, stick figure, doodle explainer, worker/crew scene, or a product feature shown
   as a little animated machine. Widget: idles, then one 5–8 s action on click or view. Film:
