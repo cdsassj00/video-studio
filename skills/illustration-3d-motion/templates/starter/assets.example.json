@@ -1,0 +1,12 @@
+{
+  "images": {
+    "paper":  {"src": "raw/paper.png",  "fit": [1080, 1920]},
+    "cosmos": {"src": "raw/cosmos.png", "fit": [1440, 2560]},
+    "ink":    {"src": "raw/ink.png",    "cut": "white", "fit": [900, 900]}
+  },
+  "fonts": {"Title": "fonts/Title.ttf", "Body": "fonts/Body.ttf"},
+  "text_files": ["script.txt"],
+  "labels": ["단어A", "단어B", "단어C", "정답?"],
+  "extra_chars": "0123456789",
+  "words": "words.json"
+}

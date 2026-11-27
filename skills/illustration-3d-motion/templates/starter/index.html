@@ -1,0 +1,209 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Starter for an illustration + Three.js piece. Every frame is a pure function of t (window.renderAt).
+     Stripped from a real 48 s Short; the timeline here is a 16 s demo. Replace T, the text, the layers and CH. -->
+<script src="assets.js" onerror="window.ASSETS={img:{},fonts:{},words:[]}"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#0b1026}
+.L{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.ttl{position:absolute;left:90px;width:900px;text-align:center;white-space:nowrap}
+.ch{display:inline-block}
+#paper,#paper2{background-size:cover;background-position:center}
+#subs{position:absolute;left:90px;width:900px;top:1500px;height:130px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:56px;line-height:1.25}
+#flash{background:#fffaf0;opacity:0}
+</style></head><body><div id="stage">
+<div id="paper" class="L"></div>
+<img id="splash" style="position:absolute;width:760px;height:760px;mix-blend-mode:multiply">
+<canvas id="c2d" class="L" width="1080" height="1920"></canvas>
+<div id="drop" style="position:absolute;width:44px;height:60px;border-radius:50%/60% 60% 40% 40%;background:#111"></div>
+<div id="hook" class="L"><div class="ttl" id="h1" style="top:900px;font-size:110px"></div><div class="ttl" id="h2" style="top:1060px;font-size:150px"></div></div>
+<div id="glwrap" class="L"><canvas id="gl" width="1080" height="1920" style="width:1080px;height:1920px;display:block"></canvas></div>
+<div id="paper2" class="L">
+ <svg class="L" viewBox="0 0 1080 1920">
+  <text id="k1" x="540" y="900" text-anchor="middle" font-size="96" stroke-width="2.5"></text>
+  <text id="k2" x="540" y="1060" text-anchor="middle" font-size="150" stroke-width="3"></text>
+  <g id="seal"><rect x="-60" y="-60" width="120" height="120" rx="10"/><text id="sealT" x="0" y="22" text-anchor="middle" font-size="60"></text></g>
+  <text id="e1" x="540" y="1320" text-anchor="middle" font-size="110" font-weight="800"></text>
+ </svg>
+</div>
+<div id="subs"></div>
+<div id="flash" class="L"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+// ---------- channel settings (generic defaults; put your brand in channel.json, never hard-code it below) ----------
+const CH = Object.assign({ ink: '#1b1714', accent: '#c8901e', glow: [1, .78, .42], cool: [.45, .85, .8], seal: '#b8322a', sealText: 'AI',
+  titleFont: 'Title', bodyFont: 'Body', endLine: 'example.com', hook: ['한 단어가', '어디로 갈까?'], takeaway: ['핵심 한 줄을', '여기에'] }, window.CHANNEL || {});
+const A = window.ASSETS, Q = new URLSearchParams(location.search), W = +(Q.get('w') || 1080);
+const $ = (id) => document.getElementById(id); $('stage').style.transform = `scale(${W / 1080})`;
+// ---------- math: everything below is a function of t only ----------
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (t, a, b) => cl((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k;
+const eo = (k) => 1 - Math.pow(1 - k, 3), ei = (k) => k * k * k, eio = (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, ss = (k) => k * k * (3 - 2 * k);
+const eoBack = (k) => 1 + 2.9 * Math.pow(k - 1, 3) + 1.9 * Math.pow(k - 1, 2);
+const pulse = (t, a, up, down) => t < a - up ? 0 : t < a ? ss((t - a + up) / up) : Math.max(0, 1 - (t - a) / down);
+function hash(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// ---------- timeline: anchor every beat to a narration word time (words.json), never to guesses ----------
+const T = { drop: .42, h1: .25, h2: 1.0, out1: 3.4, bleed: 3.6, space: 4.3, beams: 6.0, strong: 7.5, pick: 9.4, burst: 10.2, flash: 11.0, end: 13.2, DUR: 16 };
+// ---------- fonts + images (data URIs from prep_assets.py; procedural placeholders if missing) ----------
+for (const [n, d] of Object.entries(A.fonts || {})) { const f = new FontFace(n, `url(${d})`); document.fonts.add(f); await f.load(); }
+await document.fonts.ready;
+const FF = (n) => `${n}, "Noto Serif CJK KR", serif`;
+function placeholder(kind) { const c = document.createElement('canvas'); c.width = 540; c.height = 960; const g = c.getContext('2d');
+  if (kind === 'ink') { c.width = c.height = 512; g.fillStyle = '#000'; for (let i = 0; i < 90; i++) { const r = 20 + 120 * hash(i); g.globalAlpha = .9; g.beginPath(); g.arc(256 + (hash(i + 9) - .5) * 300 * hash(i * 3), 256 + (hash(i + 5) - .5) * 300 * hash(i * 7), r * hash(i * 2), 0, 7); g.fill(); } }
+  else { const gr = g.createLinearGradient(0, 0, 0, 960); gr.addColorStop(0, kind === 'paper' ? '#efe6d2' : '#0d1638'); gr.addColorStop(1, kind === 'paper' ? '#ddd2bb' : '#2a2346'); g.fillStyle = gr; g.fillRect(0, 0, 540, 960);
+    for (let i = 0; i < 400; i++) { g.fillStyle = kind === 'paper' ? 'rgba(120,100,70,.08)' : 'rgba(255,200,110,.5)'; g.fillRect(hash(i) * 540, hash(i + 1) * 960, 2, 2); } }
+  return c.toDataURL(); }
+const IMG = (k) => A.img[k] || placeholder(k);
+$('paper').style.backgroundImage = $('paper2').style.backgroundImage = `url(${IMG('paper')})`; $('splash').src = IMG('ink');
+const loadImg = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = src; });
+const imCosmos = await loadImg(IMG('cosmos')); await $('splash').decode();
+// text setup
+function chars(el, s) { el.innerHTML = [...s].map((c) => `<span class="ch">${c === ' ' ? '&nbsp;' : c}</span>`).join(''); return [...el.children]; }
+const H1 = chars($('h1'), CH.hook[0]), H2 = chars($('h2'), CH.hook[1]);
+$('h1').style.cssText += `;font-family:${FF(CH.titleFont)};color:${CH.ink}`; $('h2').style.cssText += `;font-family:${FF(CH.titleFont)};color:${CH.seal}`;
+[['k1', CH.takeaway[0]], ['k2', CH.takeaway[1]], ['e1', CH.endLine], ['sealT', CH.sealText]].forEach(([id, s]) => { $(id).textContent = s; });
+for (const id of ['k1', 'k2']) Object.assign($(id).style, { fontFamily: FF(CH.titleFont), fill: CH.ink, stroke: CH.ink, strokeDasharray: '2600' });
+$('e1').style.fill = CH.ink; $('e1').style.fontFamily = FF(CH.bodyFont); $('seal').querySelector('rect').setAttribute('fill', CH.seal); $('sealT').style.fill = '#fbefe0';
+$('subs').style.fontFamily = FF(CH.bodyFont);
+// subtitles from word timings: break at sentence ends, or a comma after 7+ chars, or past 15 chars
+const SUBS = []; { let cur = [], len = 0; (A.words || []).forEach((w, i, arr) => { cur.push(w); len += w.word.length + 1;
+  if (/[.?!]["”]?$/.test(w.word) || (/,$/.test(w.word) && len > 7) || len > 15 || i === arr.length - 1) { SUBS.push({ a: cur[0].start, b: cur[cur.length - 1].end + .3, s: cur.map((x) => x.word).join(' ').replace(/"/g, '') }); cur = []; len = 0; } }); }
+for (let i = 0; i < SUBS.length - 1; i++) SUBS[i].b = Math.min(SUBS[i].b, SUBS[i + 1].a);
+// ---------- three.js ----------
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(1080, 1920, false); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(), labelScene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1080 / 1920, .1, 600);
+// painted background as a screen quad: parallax = UV offset driven by the camera (cheap, never shows edges)
+const bgScene = new THREE.Scene(), bgCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const texC = new THREE.Texture(imCosmos); texC.colorSpace = THREE.SRGBColorSpace; texC.needsUpdate = true; texC.wrapS = texC.wrapT = THREE.MirroredRepeatWrapping;
+const bgMat = new THREE.ShaderMaterial({ uniforms: { tex: { value: texC }, off: { value: new THREE.Vector2() }, zoom: { value: .82 } }, depthWrite: false,
+  vertexShader: 'varying vec2 vUv; void main(){vUv=uv; gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader: `uniform sampler2D tex; uniform vec2 off; uniform float zoom; varying vec2 vUv; void main(){ vec3 c=texture2D(tex,(vUv-.5)*zoom+.5+off).rgb;
+    float v=smoothstep(1.15,.35,length((vUv-.5)*vec2(1.,1.25))); gl_FragColor=vec4(c*mix(.45,.8,v),1.);}` });   // darkened so glow reads on top
+bgScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat));
+function radialTex(stops) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const haloTex = radialTex([[0, 'rgba(255,255,255,1)'], [.12, 'rgba(255,240,200,.85)'], [.35, 'rgba(255,200,120,.25)'], [1, 'rgba(255,180,90,0)']]);
+const dotTex = radialTex([[0, 'rgba(255,255,255,1)'], [.3, 'rgba(255,255,255,.6)'], [1, 'rgba(255,255,255,0)']]);
+// text sprite. RULE: labels live in labelScene, drawn AFTER the bloom pass, so no halo or bloom can wash a word out.
+function label(s, h, color = '#fff4dc', glow = 'rgba(255,190,90,.9)') { const c = document.createElement('canvas'), g = c.getContext('2d'), px = 160; g.font = `${px}px ${FF(CH.titleFont)}`;
+  const w = Math.ceil(g.measureText(s).width + px * .8); c.width = w; c.height = px * 1.5; g.font = `${px}px ${FF(CH.titleFont)}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = glow; g.shadowBlur = px * .25; g.fillStyle = color; g.fillText(s, w / 2, c.height / 2); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false })); sp.userData = { h, aspect: w / c.height }; sp.scale.set(h * w / c.height, h, 1); labelScene.add(sp); return sp; }
+function setLabel(sp, p, op, s = 1) { sp.position.copy(p); sp.material.opacity = op; sp.visible = op > .01; sp.scale.set(sp.userData.h * sp.userData.aspect * s, sp.userData.h * s, 1); }
+function pointsMat() { return new THREE.ShaderMaterial({ uniforms: { tex: { value: dotTex }, op: { value: 1 }, time: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true,
+  vertexShader: 'attribute float sz; uniform float time; varying vec3 vC; varying float vT; void main(){ vC=color; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=sz*520./-mv.z; vT=.6+.4*sin(time*2.+position.x*3.1+position.y*1.7); gl_Position=projectionMatrix*mv; }',
+  fragmentShader: 'uniform sampler2D tex; uniform float op; varying vec3 vC; varying float vT; void main(){ vec4 d=texture2D(tex,gl_PointCoord); gl_FragColor=vec4(vC*d.a*op*vT,1.); }' }); }
+function pointCloud(n, seed, place) { const R = rng(seed), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), sz = new Float32Array(n);
+  for (let i = 0; i < n; i++) { pos.set(place(R, i), i * 3); col.set(R() < .6 ? CH.glow : CH.cool, i * 3); sz[i] = .25 + R() * R() * 1.1; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('sz', new THREE.BufferAttribute(sz, 1));
+  const p = new THREE.Points(g, pointsMat()); scene.add(p); return p; }
+const gauss = (R) => (R() + R() + R() + R() - 2) * 1.2;
+const CLUSTERS = [[-2.5, 6, -1], [2.6, -1, 1], [-3, -6, -5]];   // portrait frame is narrow: stack clusters vertically
+const cloud = pointCloud(2000, 7, (R, i) => i < 1300 ? CLUSTERS[i % 3].map((v) => v + gauss(R) * 2) : [(R() - .5) * 50, (R() - .5) * 60, (R() - .5) * 40 - 5]);
+// orbs = core + additive halo + label
+const WORDS = ['단어A', '단어B', '단어C'], TRI = [[-2.4, 3.8, 0], [2.6, .6, 0], [-1.4, -3.2, 0]];
+const orbs = WORDS.map((w) => { const core = new THREE.Mesh(new THREE.SphereGeometry(.55, 32, 16), new THREE.MeshBasicMaterial({ color: 0xffffff })); scene.add(core);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); halo.renderOrder = 1; scene.add(halo);
+  return { core, halo, lab: label(w, 1.3) }; });
+// beams: curved tubes rebuilt per frame (radius = strength). Flow pattern is subtle (.8+.2 sin) so a thick beam reads as one stroke, not a dotted sausage.
+const beamMat = () => new THREE.ShaderMaterial({ uniforms: { time: { value: 0 }, amp: { value: 1 }, col: { value: new THREE.Color(...CH.glow) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: 'varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: 'uniform float time, amp; uniform vec3 col; varying vec2 vUv; void main(){ float f=.9+.1*sin(vUv.x*14.-time*6.); float e=smoothstep(0.,.08,vUv.x)*smoothstep(1.,.92,vUv.x); gl_FragColor=vec4(col*amp*f*e,1.);}' });
+const PAIRS = [[0, 1], [0, 2], [1, 2]], beams = PAIRS.map(() => { const m = new THREE.Mesh(new THREE.BufferGeometry(), beamMat()); m.renderOrder = 1; scene.add(m); return m; });
+function setBeam(mesh, a, b, r, amp, t) { mesh.geometry.dispose(); mesh.visible = r > .002 && amp > .002; if (!mesh.visible) { mesh.geometry = new THREE.BufferGeometry(); return; }
+  const d = b.clone().sub(a), mid = a.clone().add(b).multiplyScalar(.5).add(new THREE.Vector3(-d.y, d.x, 0).normalize().multiplyScalar(d.length() * .18)).add(new THREE.Vector3(0, 0, 1.5));
+  mesh.geometry = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, b), 48, r, 10, false); mesh.material.uniforms.time.value = t; mesh.material.uniforms.amp.value = amp; }
+// hero shatter: instanced shards + sparks + shockwave. Time inside the burst = tau(t) (slow-motion ramp).
+const PICK = new THREE.Vector3(0, 7, 1.5), pickLab = label('정답?', 2.2); const pickHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffc060 })); pickHalo.renderOrder = 1; scene.add(pickHalo);
+const NS = 420, shardGeo = new THREE.BufferGeometry(); shardGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, .6, 0, -.45, -.35, .1, .5, -.3, -.1]), 3));
+const shards = new THREE.InstancedMesh(shardGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), NS); scene.add(shards);
+const SR = rng(99), SD = []; for (let i = 0; i < NS; i++) { const v = new THREE.Vector3(SR() - .5, SR() - .5, SR() - .5).normalize(); v.z = Math.abs(v.z) * .8 + .1; v.normalize();
+  SD.push({ v: v.multiplyScalar(3 + SR() * 15), ax: new THREE.Vector3(SR() - .5, SR() - .5, SR() - .5).normalize(), w: 2 + SR() * 10, s: .15 + SR() * SR() * .9, c: new THREE.Color().setHSL(.1 + SR() * .04, .85, .5 + SR() * .35) }); shards.setColorAt(i, SD[i].c); }
+const sparks = pointCloud(600, 5, (R) => [0, 0, 0]); const SPD = Array.from({ length: 600 }, () => new THREE.Vector3(SR() - .5, SR() - .5, SR() - .5).normalize().multiplyScalar(4 + SR() * 22));
+const shock = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xfff0c0 })); scene.add(shock);
+const composer = new EffectComposer(renderer); composer.setPixelRatio(1); composer.setSize(1080, 1920);
+composer.addPass(new RenderPass(bgScene, bgCam)); const mp = new RenderPass(scene, cam); mp.clear = false; mp.clearDepth = true; composer.addPass(mp);
+const bloom = new UnrealBloomPass(new THREE.Vector2(540, 960), .6, .4, .78); composer.addPass(bloom);
+const lp = new RenderPass(labelScene, cam); lp.clear = false; lp.clearDepth = true; composer.addPass(lp); composer.addPass(new OutputPass());   // strength .6 / threshold .78: start here, raise carefully
+// slow motion: speed curve 1 -> .12 -> 1.6, tau = its integral (fixed-step sum, so still a pure function of t)
+function speed(t) { const b = T.burst; if (t < b + .1) return 1; if (t < b + .28) return lerp(1, .12, ss(seg(t, b + .1, b + .28))); if (t < b + .72) return .12; return lerp(.12, 1.6, ss(seg(t, b + .72, b + .88))); }
+function tau(t) { if (t <= T.burst) return t - T.burst; const n = 240, h = (t - T.burst) / n; let s = 0; for (let i = 0; i < n; i++) s += speed(T.burst + (i + .5) * h); return s * h; }
+// camera: one function per segment + smoothstep blends at the joins = one continuous take
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function camSeg(t, s) {
+  if (s === 0) { const k = eio(seg(t, T.space - .7, T.beams + 1)); const a = .35 * k, r = lerp(30, 22, k); return { pos: V(r * Math.sin(a), lerp(0, 1.5, k), r * Math.cos(a)), look: V(0, .5 * k, 0) }; }
+  if (s === 1) { const k = seg(t, T.beams, T.pick), a = lerp(.35, -.3, eio(k)); return { pos: V(17 * Math.sin(a), 2, 17 * Math.cos(a)), look: V(0, 1.6, 0) }; }
+  const push = cl(Math.max(0, tau(t)) * .6); return { pos: V(0, 5, 16 - 4 * push), look: V(0, 6.5 + .8 * push, 0) }; }
+function camAt(t) { for (const [tb, d, a, b] of [[T.beams, 1.2, 0, 1], [T.pick, .9, 1, 2]]) if (t >= tb && t < tb + d) { const A0 = camSeg(t, a), B0 = camSeg(t, b), k = ss(seg(t, tb, tb + d)); return { pos: A0.pos.lerp(B0.pos, k), look: A0.look.lerp(B0.look, k) }; }
+  return camSeg(t, t < T.beams ? 0 : t < T.pick ? 1 : 2); }
+const P0 = [V(-3, .6, 10), V(0, .6, 10), V(3, .6, 10)], Qc = [V(-1, 5, 1), V(3.4, .4, 1.5), V(-.6, -3.4, -2)];
+function orbPos(i, t) { const fl = V(Math.sin(t * 1.3 + i * 2) * .25, Math.sin(t * 1.1 + i) * .3, 0);
+  if (t < T.beams) return P0[i].clone().lerp(Qc[i], eio(seg(t, T.space - .2, T.space + 1.6))).add(fl.multiplyScalar(seg(t, T.space + 1.6, T.space + 2.2)));
+  return Qc[i].clone().lerp(V(...TRI[i]), eio(seg(t, T.beams, T.beams + 1.1))).add(fl); }
+// ---------- 2D canvas helpers ----------
+const g2 = $('c2d').getContext('2d');
+function glowDot(g, x, y, r, a) { if (a <= 0) return; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,252,235,${a})`); gr.addColorStop(.18, `rgba(255,196,90,${a * .9})`); gr.addColorStop(.5, `rgba(255,196,90,${a * .25})`); gr.addColorStop(1, 'rgba(255,196,90,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); }
+const vis = (el, on) => { el.style.display = on ? '' : 'none'; };
+function revealChars(arr, t0, per, t) { arr.forEach((c, i) => { const k = seg(t, t0 + i * per, t0 + i * per + .22); c.style.opacity = k; c.style.transform = `translateY(${(1 - eo(k)) * 26}px) scale(${lerp(1.25, 1, eo(k))})`; c.style.filter = `blur(${(1 - k) * 8}px)`; }); }
+// ---------- the frame ----------
+window.renderAt = function (t) {
+  const p1 = t < T.bleed + 1, glOn = t >= T.bleed - .05 && t < T.flash + .05, p2 = t >= T.flash;
+  vis($('paper'), p1); vis($('c2d'), p1); vis($('hook'), t < T.out1 + .4); vis($('drop'), t < T.drop + .02); vis($('splash'), t >= T.drop && t < T.out1 + .5);
+  if (p1) { g2.clearRect(0, 0, 1080, 1920);
+    if (t < T.drop + .02) { const k = cl(t / T.drop); $('drop').style.transform = `translate(518px,${-70 + 600 * k * k}px) scale(${lerp(.9, .7, k)},${lerp(1, 1.5, k)})`; }
+    for (let i = 0; i < 4; i++) { const tt = t - T.drop - i * .22; if (tt < 0 || tt > 2.6) continue; const r = 60 + tt * 260 * (1 - tt / 6); g2.strokeStyle = `rgba(30,25,20,${.35 * (1 - tt / 2.6)})`; g2.lineWidth = 3 + 3 * (1 - tt / 2.6); g2.beginPath(); g2.ellipse(540, 560, r, r * .34, 0, 0, 6.2832); g2.stroke(); }
+    const out = seg(t, T.out1, T.out1 + .4);
+    if (t >= T.drop) { const s = lerp(.15, 1, eoBack(seg(t, T.drop, T.drop + .38))); $('splash').style.transform = `translate(160px,180px) scale(${s}) rotate(${-8 + 4 * seg(t, 0, 4)}deg)`; $('splash').style.opacity = 1 - out; }
+    if (t > .9) { const a = seg(t, .9, 1.4) * (1 - out); glowDot(g2, 540, 560, 150 + 18 * Math.sin(t * 4), a); }   // drawn ABOVE the multiply splash, or it disappears
+    revealChars(H1, T.h1, .05, t); revealChars(H2, T.h2, .08, t); $('hook').style.opacity = 1 - out; $('hook').style.filter = `blur(${out * 10}px)`; }
+  vis($('glwrap'), glOn);
+  if (glOn) {
+    const mk = seg(t, T.bleed, T.bleed + .85), gw = $('glwrap').style;   // ink-shaped mask grows from the paper into the 3D world
+    if (mk < 1) { const s = 180 + 5200 * ei(mk); gw.webkitMaskImage = `url(${IMG('ink')})`; gw.webkitMaskRepeat = 'no-repeat'; gw.webkitMaskSize = `${s}px ${s}px`; gw.webkitMaskPosition = `${540 - s / 2}px ${880 - s / 2}px`; } else gw.webkitMaskImage = 'none';
+    const c = camAt(t); cam.position.copy(c.pos); cam.lookAt(c.look);
+    if (t > T.burst && t < T.burst + .5) { const sk = (1 - seg(t, T.burst, T.burst + .5)) * .25; cam.position.x += Math.sin(t * 93) * sk; cam.position.y += Math.sin(t * 71 + 1) * sk; }
+    cam.updateMatrixWorld(); bgMat.uniforms.off.value.set(c.pos.x * .004, -c.pos.y * .0045 + .05);
+    cloud.material.uniforms.op.value = .5 * seg(t, T.bleed + .2, T.space + .4) * lerp(1, .3, seg(t, T.beams, T.beams + 1)); cloud.material.uniforms.time.value = t; cloud.rotation.y = .02 * t;
+    orbs.forEach((o, i) => { const p = orbPos(i, t), app = seg(t, T.bleed + .3, T.bleed + .8), atn = i !== 1 ? pulse(t, T.strong + .2, .3, 2.5) : 0;
+      o.core.position.copy(p); o.halo.position.copy(p); const hs = (3.2 + atn) * app; o.halo.scale.set(hs, hs, 1); o.halo.material.opacity = .4;   // halo <= 3.4 units: keep it smaller than the label gap
+      o.core.scale.setScalar(app * (1 + .3 * atn) * (1 - .45 * seg(t, T.pick, T.pick + .8)));
+      setLabel(o.lab, p.clone().add(V(0, -1.45, 0)), app * seg(t, T.space + .9, T.space + 1.5) * (1 - seg(t, T.pick, T.pick + .5))); });
+    PAIRS.forEach(([a, b], j) => { let r = .06 * seg(t, T.beams, T.beams + .5), amp = seg(t, T.beams, T.beams + .5); const st = ss(seg(t, T.strong, T.strong + .6));
+      if (j === 1) { r = lerp(r, .2, st); amp = lerp(amp, 1.4, st); } else { r = lerp(r, .03, st); amp = lerp(amp, .55, st); }
+      const out = 1 - seg(t, T.pick, T.pick + .6); setBeam(beams[j], orbs[a].core.position, orbs[b].core.position, r * out, amp * out, t); });
+    const pk = seg(t, T.pick, T.pick + .5), live = t < T.burst ? 1 : 0;
+    setLabel(pickLab, PICK, pk * live, eoBack(pk) * (1 + .15 * seg(t, T.burst - .6, T.burst))); pickHalo.position.copy(PICK).add(V(0, 0, -.3)); const hh = 5 * eoBack(pk) * (1 + seg(t, T.burst - .5, T.burst)); pickHalo.scale.set(hh, hh, 1); pickHalo.material.opacity = .7 * pk * live; pickHalo.visible = pk * live > .01;
+    const tb = tau(t), on = t >= T.burst; shards.visible = sparks.visible = shock.visible = on;
+    if (on) { const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = new THREE.Vector3(), tc = new THREE.Color();
+      for (let i = 0; i < NS; i++) { const d = SD[i], p = PICK.clone().addScaledVector(d.v, tb * (1 - tb * .08)).add(V(0, -1.2 * tb * tb, 0)); q.setFromAxisAngle(d.ax, d.w * tb + i); const s = d.s * (1 - cl(tb / 3.5)); s3.set(s, s, s); m.compose(p, q, s3); shards.setMatrixAt(i, m);
+        shards.setColorAt(i, tc.copy(d.c).multiplyScalar(1.0 + .7 * Math.max(0, Math.sin(d.w * tb * 2 + i)))); }   // Color temp, NOT a Vector3 (NaN -> black blocky bloom)
+      shards.instanceMatrix.needsUpdate = shards.instanceColor.needsUpdate = true;
+      const pa = sparks.geometry.attributes.position; SPD.forEach((v, i) => pa.setXYZ(i, PICK.x + v.x * tb * .9, PICK.y + v.y * tb * .9 - .8 * tb * tb, PICK.z + v.z * tb * .9)); pa.needsUpdate = true;
+      sparks.material.uniforms.op.value = .5 * (1 - cl(tb / 3)); shock.position.copy(PICK); const sw = 2 + tb * 34; shock.scale.set(sw, sw, 1); shock.material.opacity = .3 * Math.max(0, 1 - tb * 1.6); }
+    bloom.strength = lerp(.6, .3, pulse(t, T.burst, .15, 1.2));   // RULE: burst frames must stay readable (frame_check.py --white)
+    composer.render(); }
+  vis($('paper2'), p2);
+  if (p2) { const draw = (id, a, d) => { const k = seg(t, a, a + d), el = $(id); el.style.strokeDashoffset = 2600 * (1 - k); el.style.fillOpacity = seg(t, a + d * .55, a + d + .2); el.style.opacity = t > a ? 1 - seg(t, T.end, T.end + .35) : 0; };
+    draw('k1', T.flash + .2, 1.1); draw('k2', T.flash + 1, 1.2);
+    const sk = seg(t, T.flash + 2.1, T.flash + 2.28); $('seal').style.opacity = sk; $('seal').setAttribute('transform', `translate(900 1150) rotate(-7) scale(${lerp(2.2, 1, eo(sk))})`);
+    const e = seg(t, T.end + .25, T.end + .7); $('e1').style.opacity = e; $('e1').setAttribute('transform', `translate(0 ${30 * (1 - eo(e))})`); }
+  const fl = t < T.flash ? ss(seg(t, T.flash - .28, T.flash)) : Math.max(0, 1 - (t - T.flash) / .45); $('flash').style.opacity = fl * .97;   // flash comes ~0.8 s AFTER the burst, never on its first frames
+  const sb = SUBS.find((s) => t >= s.a && t < s.b); const el = $('subs'); el.textContent = sb && t < T.flash ? sb.s : ''; const dark = p1 && t < T.bleed + .5 || p2;
+  el.style.color = dark ? CH.ink : '#fff6e2'; el.style.textShadow = dark ? '0 0 18px rgba(250,240,220,1)' : '0 3px 14px rgba(0,0,10,.95)';
+};
+// sound cues = the VISUAL frames; mix.py plays each one 1 frame later
+const cues = []; const C = (t, kind, gain = 1) => cues.push({ t: +t.toFixed(3), kind, gain });
+C(T.drop, 'drop'); C(T.h2, 'brush', .6); C(T.bleed, 'whoosh', .8); C(T.beams, 'beam', .7); C(T.strong, 'beam', .9); C(T.pick, 'shimmer', .6); C(T.burst - 1.5, 'riser', .7);
+C(T.burst, 'shatter'); C(T.burst, 'boom', .9); C(T.flash + .2, 'brush', .6); C(T.flash + 2.1, 'stamp'); C(T.end + .25, 'shimmer', .6);
+window.META = { fps: 30, duration: T.DUR, loop: false, cues, stills: { hook: 45, space: 160, beams: 240, pick: 290, burst: 312, end: 430 } };
+window.audit = () => []; window.probe = () => ({ hero: [0, 0] });
+const t0 = Q.get('t'); window.renderAt(t0 !== null ? +t0 : 0); window.__ready = true;
+if (t0 === null) { const st = performance.now(); const loop = () => { window.renderAt(((performance.now() - st) / 1000) % T.DUR); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script></body></html>

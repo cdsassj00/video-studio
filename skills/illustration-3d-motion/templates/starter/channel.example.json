@@ -1,0 +1,7 @@
+{
+  "_comment": "Channel-only look. Copy to channel.json, then prep_assets.py / your build injects it as window.CHANNEL. Keep brand colours, fonts, voice and end card here, never in index.html.",
+  "ink": "#1b1714", "accent": "#c8901e", "glow": [1, 0.78, 0.42], "cool": [0.45, 0.85, 0.8], "seal": "#b8322a", "sealText": "AI",
+  "titleFont": "Title", "bodyFont": "Body",
+  "hook": ["한 단어가", "어디로 갈까?"], "takeaway": ["핵심 한 줄을", "여기에"], "endLine": "example.com",
+  "voice_id": "<your ElevenLabs voice id>"
+}

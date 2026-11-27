@@ -5,6 +5,13 @@ minor, fix = patch, layout change = major.
 
 
 
+## 2.14.0 — 2026-11-28 — illustration-3d-motion skill (일러스트+3D 아트 모션)
+- New `skills/illustration-3d-motion/`: painted AI illustration layers + HTML/SVG + Three.js in one continuous camera take, every frame a pure function of t, rendered frame by frame in headless Chromium, then ffmpeg. Method from the 2026-11-27 transformer explainer Short (48.5 s, 9:16), written generic (brand colours, fonts, voice and end card live in `channel.json`).
+- `templates/starter/`: a 16 s working piece stripped from that Short: paper + ink drop + brush title, ink-mask reveal into a painted Three.js background (UV parallax), point cloud, orbs with halos, attention-style tube beams, labels drawn after bloom, slow-motion shatter via an integrated speed ramp, SVG stroke calligraphy, subtitles from word timings, `META.cues`. Runs with procedural placeholders when no art exists yet.
+- `scripts/`: `gen_image.py` (OpenRouter 2K native, refuses < 1080 px), `prep_assets.py` (rembg / white→alpha cut-outs, no upscaling, font subsets, everything inlined as data URIs), `tts.py` (one-take ElevenLabs with timestamps, `--cut` dead pauses), `music_gen.py`, `sfx_gen.py`, `render.mjs` (motion-lab renderer), `check.mjs` (seconds-fast error check), `mix.py` (ducked BGM, 3 s fade-out, SFX 1 frame after the visual, -14 LUFS / -2 dBTP, H.264 Main + `_m720`), `qa_check.py`, `frame_check.py --white` (burst frames < 15 % near-white), `sheet.sh`, `make.sh`.
+- `references/pitfalls.md`: 15 rules from that render (glow must not cover labels, the burst's first frames must not be mostly white, upscaled art looks soft, faded labels must not drift, edge-on groups, portrait framing, NaN bloom blocks, dotted beams, ...). `references/story-and-shots.md`: shot-list template + the worked example.
+- start-here: Q3 option 9 "일러스트+3D 아트 모션" + routing rows. README skill list (11 skills), `docs/recipes/illustration-3d-motion.md`. Manifests bumped to 2.14.0.
+
 ## 2.13.1 — 2026-11-21 — Claude description: no XML tags
 - `skills/stick-scene/SKILL.md` frontmatter description no longer contains `<stick-scene>` (Claude plugin validation: "description cannot contain XML tags"). Other skill descriptions were checked; only comparison operators (`>=`, `->`) remain, which are not tags.
 - Manifests bumped to 2.13.1.

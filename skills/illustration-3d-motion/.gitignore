@@ -1,0 +1,5 @@
+scripts/node_modules/
+scripts/vendor/
+templates/starter/out/
+templates/starter/layers/
+templates/starter/assets.js

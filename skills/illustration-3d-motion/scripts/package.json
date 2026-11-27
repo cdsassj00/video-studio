@@ -1,0 +1,7 @@
+{
+  "name": "illustration-3d-motion-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Frame-by-frame headless Chromium renderer for illustration + Three.js pieces",
+  "dependencies": { "playwright": "1.64.0" }
+}
