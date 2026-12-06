@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "video-studio",
-  "version": "2.14.0",
-  "description": "Korean video studio: narrated videos, daily news Shorts, product Shorts, motion pieces, clip Shorts, cinematic brand promos, stick-figure explainers. Start with the start-here skill. Needs Node, ffmpeg, Python and an ElevenLabs key.",
+  "version": "2.15.0",
+  "description": "Korean video studio: narrated videos, daily news Shorts, product Shorts, motion pieces, clip Shorts, cinematic brand promos, stick-figure explainers. Start with the start-here skill. Needs Node, ffmpeg, Python and an ElevenLabs key, and pop-up papercraft dioramas.",
   "author": {
     "name": "Work by AX"
   },

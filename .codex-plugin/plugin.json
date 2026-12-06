@@ -1,7 +1,7 @@
 {
   "name": "video-studio",
-  "version": "2.14.0",
-  "description": "Korean video studio: narrated videos, daily news Shorts, product Shorts, motion pieces, clip Shorts, cinematic brand promos, stick-figure explainers. Start with the start-here skill. Needs Node, ffmpeg, Python and an ElevenLabs key.",
+  "version": "2.15.0",
+  "description": "Korean video studio: narrated videos, daily news Shorts, product Shorts, motion pieces, clip Shorts, cinematic brand promos, stick-figure explainers. Start with the start-here skill. Needs Node, ffmpeg, Python and an ElevenLabs key, and pop-up papercraft dioramas.",
   "author": {
     "name": "Work by AX"
   },
@@ -17,7 +17,7 @@
   "interface": {
     "displayName": "Video Studio",
     "shortDescription": "Korean narrated videos, Shorts, motion graphics and stick-figure explainers",
-    "longDescription": "Korean video studio: narrated videos, daily news Shorts, product Shorts, motion pieces, clip Shorts, cinematic brand promos, stick-figure explainers. Start with the start-here skill. Needs Node, ffmpeg, Python and an ElevenLabs key.",
+    "longDescription": "Korean video studio: narrated videos, daily news Shorts, product Shorts, motion pieces, clip Shorts, cinematic brand promos, stick-figure explainers. Start with the start-here skill. Needs Node, ffmpeg, Python and an ElevenLabs key, and pop-up papercraft dioramas.",
     "developerName": "Work by AX",
     "category": "Productivity",
     "capabilities": [

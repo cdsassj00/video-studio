@@ -5,6 +5,11 @@ minor, fix = patch, layout change = major.
 
 
 
+## 2.15.0 — 2026-12-07 — papercraft skill (팝업 페이퍼크래프트)
+- New `skills/papercraft/`: vendored from [xikhar/papercraft](https://github.com/xikhar/papercraft) 0.7.0 (`30e9aaff`, MIT, Copyright (c) 2026 Shikhar). Pop-up cardstock worlds in three.js / Canvas, tilt-shift macro lens, measure/capture scripts, look references. Upstream `LICENSE` kept; see `ATTRIBUTION.md`.
+- Work by AX hook in `VIDEO_STUDIO.md` + a short gate on `SKILL.md`: Korean narrated 9:16 Shorts through the shared engine, real BGM with a fade-out, no paper SFX unless asked, episode-folder outputs, no auto-install of pip/Playwright, image generation only when asked.
+- start-here: Q3 option 10 "팝업 종이 디오라마" + routing rows. README skill list (12 skills). Manifests bumped to 2.15.0.
+
 ## 2.14.0 — 2026-11-28 — illustration-3d-motion skill (일러스트+3D 아트 모션)
 - New `skills/illustration-3d-motion/`: painted AI illustration layers + HTML/SVG + Three.js in one continuous camera take, every frame a pure function of t, rendered frame by frame in headless Chromium, then ffmpeg. Method from the 2026-11-27 transformer explainer Short (48.5 s, 9:16), written generic (brand colours, fonts, voice and end card live in `channel.json`).
 - `templates/starter/`: a 16 s working piece stripped from that Short: paper + ink drop + brush title, ink-mask reveal into a painted Three.js background (UV parallax), point cloud, orbs with halos, attention-style tube beams, labels drawn after bloom, slow-motion shatter via an integrated speed ramp, SVG stroke calligraphy, subtitles from word timings, `META.cues`. Runs with procedural placeholders when no art exists yet.
