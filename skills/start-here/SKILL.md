@@ -42,6 +42,7 @@ Skip any question the request already answers (e.g. "매일 AI 뉴스" answers a
 8. 손그림 졸라맨 — 막대 인간이 기계를 만지며 개념을 설명
 9. 일러스트+3D 아트 모션 — AI가 그린 수묵·수채 그림 위로 3D 빛·입자·카메라가 한 번에 흐르는 작품 같은 영상
 10. 팝업 종이 디오라마 — 카드지가 힌지로 접혀 올라오는 페이퍼크래프트, 틸트시프트 미니어처 느낌
+11. 끊김 없는 전환 모션그래픽 (가로 16:9 전용) — 컷 없이 카메라가 화면·창문 속으로 계속 파고들며 장면이 이어지는 HTML 코드 영상, 나레이션 없음(원하면 나중에 추가)
 
 4번(실제 영상 해설)을 고른 경우 질문 3 대신:
 1. 자막만 붙이기 — 원본 장면에 한국어 자막
@@ -64,6 +65,7 @@ Skip any question the request already answers (e.g. "매일 AI 뉴스" answers a
 | 시네마틱 홍보영상 (브랜드·기관·교육 홍보 쇼츠, 트레일러풍 광고, 진지한 톤, 60-70 s) | `cinematic-promo` | CDSA v7: 5막 트레일러, ~1 s 컷, Pretendard 플랫 타이포, 오케스트라 스코어, 검색창 엔딩 | `skills/cinematic-promo/references/cdsa-v7/scenario.md` |
 | 벡터 모션그래픽 쇼츠 (선·도면·아이소메트릭·키네틱 타이포, Motion Theory 느낌, 나레이션+엔딩) — 먼저 어떤 방식으로 만들지 질문 | `vector-motion` | blueprint / isoflow / kinetic / champion 3D orbit (+ new) | `skills/vector-motion/SKILL.md` |
 | 일러스트+3D 아트 모션 ("Claude가 HTML로만 만들었다는 그 영상처럼", 수묵·수채·금박 그림 + 3D 빛·입자, 원테이크 카메라, 작품 같은 설명 쇼츠) | `illustration-3d-motion` | 2K AI illustration layers + Three.js + headless frame render | `skills/illustration-3d-motion/SKILL.md` |
+| 끊김 없는 전환 모션그래픽 ("버터처럼 부드러운 화면 전환", 컷 없이 화면·창문 속으로 파고들기, 구름·거품으로 덮기, 처음으로 루프, "HTML 코드로 영상") | `seamless-transition-motion` | painted stills + one-take code camera, 16:9, no AI video, no narration by default | `skills/seamless-transition-motion/SKILL.md`, `templates/starter` |
 | 팝업 종이 디오라마 / 페이퍼크래프트 (카드지가 힌지로 접혀 올라오는 팝업북, 틸트시프트 매크로) | `papercraft` | popup-3d harness + capture.py `--size reel` | `skills/papercraft/SKILL.md`, `skills/papercraft/VIDEO_STUDIO.md` |
 | 손그림 졸라맨 설명 쇼츠/영상 (막대 인간이 기계를 조작하며 개념·제품 기능을 설명, 랜딩 위젯도) | `stick-scene` | widget (landing) / film (Bin 나레이션, Pretendard, 9:16 또는 16:9, 90 px 세이프, −14 LUFS) | `skills/stick-scene/SKILL.md`, `examples/agent-explainer` |
 | Q1-6 자료 설명 | `narrated-video` (content only, no slideshow) | Q3 1/2/3 | `examples/motion-morph` |
@@ -78,6 +80,7 @@ Skip any question the request already answers (e.g. "매일 AI 뉴스" answers a
 | Q3-8 졸라맨 | `stick-scene` | film (default) or widget | `skills/stick-scene/SKILL.md` |
 | Q3-9 일러스트+3D 아트 모션 | `illustration-3d-motion` | painted AI layers (2K, rembg) + Three.js one-take camera, bloom, slow-mo shatter, SVG brush text; Bin-style one-take narration | `skills/illustration-3d-motion/SKILL.md`, `references/story-and-shots.md` |
 | Q3-10 팝업 종이 디오라마 | `papercraft` | popup-3d + `capture.py --size reel`; real BGM, no paper SFX unless asked | `skills/papercraft/SKILL.md`, `skills/papercraft/VIDEO_STUDIO.md` |
+| Q3-11 끊김 없는 전환 모션그래픽 | `seamless-transition-motion` | painted 2K stills + one code camera (Canvas 2D), transitions: push-in through screen/window · tilt-up · cloud cover · panel wipe + motion blur · foam/white cover · white circle → lamp · loop; Playwright frame render + ffmpeg, 16:9 | `skills/seamless-transition-motion/SKILL.md`, `references/transition-catalog.md`, `templates/starter` |
 Defaults if the user says "알아서": Q2 세로 쇼츠, Q3 깔끔한 그래픽.
 
 ## 1. Route (input × goal → skill + style)
@@ -93,6 +96,7 @@ Defaults if the user says "알아서": Q2 세로 쇼츠, Q3 깔끔한 그래픽.
 | topic / trend explained with premium 3D (three.js product-film look, narration) | narrated 3D Short (9:16, < 60 s) | `narrated-video` | piece3d (narrated) — open `examples/narrated-3d` first |
 | logo, brand loop, UI launch shot, no narration | motion piece (1:1 / 9:16 / 16:9 loop) | `motion-piece` | piece2d / piece3d |
 | a concept to show as a moving painting (AI illustration layers + 3D light, particles, one-take camera, hero shatter) | art-piece narrated Short or 16:9 film | `illustration-3d-motion` | starter `skills/illustration-3d-motion/templates/starter` |
+| a seamless one-take motion graphic where each scene flows into the next (push through a screen/window, cloud or foam cover, loop back; "HTML로 만든 끊김 없는 전환") | silent 16:9 motion graphic, 30-40 s (add narration later if asked) | `seamless-transition-motion` | starter `skills/seamless-transition-motion/templates/starter` |
 | a place or idea that should look like a handmade pop-up book / paper diorama (팝업, 페이퍼크래프트, 종이 디오라마) | narrated papercraft Short or 16:9 film | `papercraft` | `skills/papercraft/VIDEO_STUDIO.md` |
 | a concept or product feature to show as a hand-drawn stick figure (졸라맨, 막대 인간) | narrated stick-scene Short or 16:9 film, or a landing-page widget | `stick-scene` | film (Bin, Pretendard) / widget |
 | a real recording someone else filmed (hearing, speech, NASA, archive) | clip Short with Korean subtitles | `clip-shorts` | — (license gate first) |

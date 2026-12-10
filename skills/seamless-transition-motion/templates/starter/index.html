@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>seamless transition starter</title>
+<style>
+html,body{margin:0;background:#000;overflow:hidden}
+canvas{display:block}
+#ui[hidden]{display:none}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:10px 16px;background:rgba(0,0,0,.55);color:#eee;font:13px sans-serif;display:flex;gap:12px;align-items:center}
+#ui input{flex:1}
+#ui button{background:#222;color:#eee;border:1px solid #555;border-radius:4px;padding:4px 10px}
+</style></head><body>
+<canvas id="c"></canvas>
+<!-- 재생바(#ui)는 ?t= 없이 열었을 때만 보여요. 렌더러는 항상 ?t=0 으로 열기 때문에 프레임에 안 찍혀요. -->
+<div id="ui" hidden><button id="pp">⏸</button><input id="sc" type="range" min="0" max="22" step="0.01" value="0"><span id="tt">0.00s</span></div>
+<script src="main.js"></script>
+</body></html>

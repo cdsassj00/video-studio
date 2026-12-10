@@ -1,0 +1,8 @@
+node_modules/
+renders/
+final/
+layers/*.png
+layers/*.jpg
+layers/*.webp
+raw/
+review/

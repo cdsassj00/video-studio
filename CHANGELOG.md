@@ -5,6 +5,11 @@ minor, fix = patch, layout change = major.
 
 
 
+## 2.16.0 — 2026-12-10 — seamless-transition-motion skill (끊김 없는 전환 모션그래픽)
+- New `skills/seamless-transition-motion/`: one continuous code camera over painted 2K stills (Canvas 2D, no AI video). Transition catalog (push-in through screen/window, tilt-up, cloud parallax cover, panel wipe + motion-blur sub-frames, foam/white cover, white circle → lamp shape match, loop), QA lessons (clouds too early, square cut-out backgrounds, cover not fully covering, hard wave edges, play bar captured, upscaled blur), a runnable 16:9 starter (procedural placeholder art, 22 s loop) and scripts (`prep_layers.py`, `contact_sheet.py`, `seam_scan.py`). Worked example: butter-motion paper-plane (36 s) main.js kept under `references/`.
+- start-here: Q3 option 11 "끊김 없는 전환 모션그래픽" + routing rows. README skill list (13 skills). Manifests bumped to 2.16.0.
+- Sister skill: `illustration-3d-motion` (same "pictures + code camera" idea, 3D light/particles + narration).
+
 ## 2.15.0 — 2026-12-07 — papercraft skill (팝업 페이퍼크래프트)
 - New `skills/papercraft/`: vendored from [xikhar/papercraft](https://github.com/xikhar/papercraft) 0.7.0 (`30e9aaff`, MIT, Copyright (c) 2026 Shikhar). Pop-up cardstock worlds in three.js / Canvas, tilt-shift macro lens, measure/capture scripts, look references. Upstream `LICENSE` kept; see `ATTRIBUTION.md`.
 - Work by AX hook in `VIDEO_STUDIO.md` + a short gate on `SKILL.md`: Korean narrated 9:16 Shorts through the shared engine, real BGM with a fade-out, no paper SFX unless asked, episode-folder outputs, no auto-install of pip/Playwright, image generation only when asked.

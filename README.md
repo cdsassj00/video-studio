@@ -12,7 +12,7 @@
 ```
 3층  skills/      일의 종류별 스킬 (얇은 SKILL.md, 아래 층을 불러 씀)
      start-here(라우터) · narrated-video · daily-news-shorts · product-shorts · motion-piece · clip-shorts · ingest-article
-     · cinematic-promo · vector-motion · stick-scene · illustration-3d-motion · papercraft
+     · cinematic-promo · vector-motion · stick-scene · illustration-3d-motion · papercraft · seamless-transition-motion
 2층  styles/ + templates/   그림 스타일·프리셋 (옵션, 한 영상 안에서 섞기 가능)
      story(생성 이미지·영상) · motion · whiteboard · scrapbook · capture · chart · footage
      + 모션 피스 룩 piece2d / piece3d(three.js·레이마칭)
@@ -21,6 +21,7 @@
      + 졸라맨 스킬 skills/stick-scene (손그림 막대 인간 위젯·나레이션 필름, Pretendard, 9:16/16:9)
      + 일러스트+3D 아트 모션 skills/illustration-3d-motion (2K AI 그림 레이어 + Three.js 원테이크 카메라·블룸·슬로모션 파편, 프레임 단위 렌더, 스타터 템플릿)
      + 페이퍼크래프트 skills/papercraft (팝업 종이 디오라마, xikhar/papercraft 0.7.0 MIT; VIDEO_STUDIO.md 로 공유 엔진에 연결)
+     + 끊김 없는 전환 모션그래픽 skills/seamless-transition-motion (정지 일러스트 + 코드 카메라 한 컷: 화면·창문 파고들기·틸트업·구름/거품 덮기·패널 와이프·루프, 16:9 스타터)
 1층  core/        공용 엔진 (한 벌만): 형식(9:16·16:9·1:1) · 내레이션+단어 타이밍 · 자막 · 음악/효과음 믹스
      · 헤드리스 렌더(core/web) · QA · 업로드 · 피스 도구(core/piece) · 클립 도구(core/clip)
      core/rules/  모든 스타일이 따르는 공통 규칙: 숫자 프롬프트 · 모션 숫자표 · 프레임 비평 루프
@@ -32,7 +33,7 @@
 video-studio/
 ├─ .claude-plugin/              Claude Code 플러그인 + 마켓플레이스 매니페스트
 ├─ .cursor-plugin/plugin.json   Cursor 플러그인 매니페스트 (skills/ 를 스킬로 인식)
-├─ skills/<job>/SKILL.md         3층 스킬 12개 (start-here 가 입구)
+├─ skills/<job>/SKILL.md         3층 스킬 13개 (start-here 가 입구)
 ├─ studio.py                     명령 입구: python -m studio ... (예전 shorts-studio 와 같은 명령 + piece ...)
 ├─ core/                         1층: config, formats, tts, music, mux, qa, upload, crosspost, chapters, excerpt, web.py
 │   ├─ web/                      render.mjs(에피소드 계약) · piece.mjs(피스 계약) · browser.mjs(크로미움·CDN 캐시) · overlay.js · fonts/ · vendor/
@@ -104,7 +105,7 @@ story·footage·chart 는 렌더러가 달라서 아직 섞을 수 없어요.
 
 ### 수동 복사 (플러그인 없이)
 저장소를 한 폴더에 두고, 스킬 폴더만 스킬 위치에 복사해요. 스킬이 저장소 루트를 "두 단계 위"로 찾으므로 저장소 전체를 같이 두는 게 안전해요
-(예: 저장소를 `~/.claude/skills/video-studio` 에 두고 `skills/*` 12개를 `~/.claude/skills/` 로 복사하면 경로가 어긋날 수 있어요. 어긋나면 저장소 전체를 심볼릭 링크로 연결).
+(예: 저장소를 `~/.claude/skills/video-studio` 에 두고 `skills/*` 13개를 `~/.claude/skills/` 로 복사하면 경로가 어긋날 수 있어요. 어긋나면 저장소 전체를 심볼릭 링크로 연결).
 - Claude Code: `~/.claude/skills/` (윈도우 `%USERPROFILE%\.claude\skills\`)
 - Codex: `%USERPROFILE%\.agents\skills\` (맥/리눅스 `~/.agents/skills/`)
 복사 후 세션을 새로 열어야 보여요.
@@ -120,7 +121,7 @@ GitHub 에서 설치하세요. 로컬 폴더를 통째로 복사하지 마세요
 
 ## Cursor 플러그인으로 쓰기
 - 로컬: 저장소 폴더를 `~/.cursor/plugins/local/video-studio/` 에 두고(복사 또는 심볼릭 링크) Developer: Reload Window.
-  `.cursor-plugin/plugin.json` 의 `"skills": "./skills/"` 로 스킬 12개가 잡혀요 (입구: start-here). 명령은 저장소 루트에서 실행해요.
+  `.cursor-plugin/plugin.json` 의 `"skills": "./skills/"` 로 스킬 13개가 잡혀요 (입구: start-here). 명령은 저장소 루트에서 실행해요.
 - 다른 에이전트(Claude 등): `skills/<job>/` 폴더를 스킬 폴더(`~/.agents/skills/` 등)에 넣되, 스킬이 저장소 루트를
   "두 단계 위"로 찾으므로 저장소 전체를 함께 두거나 SKILL.md 의 경로를 고쳐 주세요.
 - 팀 배포: GitHub 비공개 저장소에 올린 뒤 Cursor 팀 마켓플레이스로 추가 (`.cursor-plugin/marketplace.json` 필요, 아직 없음).

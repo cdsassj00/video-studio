@@ -1,0 +1,13 @@
+{
+  "name": "seamless-transition-starter",
+  "version": "1.0.0",
+  "description": "Code-rendered one-take motion graphic: painted stills + one continuous camera (16:9)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node serve.mjs",
+    "look": "node render.mjs --scale 0.5 --step 15 --tag look",
+    "render": "node render.mjs --tag final --workers 6 --blur 3 --encode"
+  },
+  "dependencies": { "playwright-core": "^1.65.2" }
+}
